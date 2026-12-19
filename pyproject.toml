@@ -1,0 +1,32 @@
+[project]
+name = "openviking-agent"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Ilya", email = "ilya.s.popov@mail.ru" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "langchain-core>=1.8.5",
+    "langchain-openai>=1.8.5",
+    "langchain-openviking>=0.2.0",
+    "langgraph>=1.2.25",
+    "openviking-sdk>=0.1.22",
+    "pydantic-settings>=2.16.3",
+    "python-dotenv>=1.2.4",
+    "rank-bm25>=0.2.2",
+]
+
+[project.scripts]
+openviking-agent = "openviking_agent:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]

@@ -1,0 +1,23 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local secrets / config
+.env
+
+# Local files
+data
+tests
+notes.txt
+traces
+DATASET.md
+OPENVIKING.md
+
+01-openviking-langgraph.md
