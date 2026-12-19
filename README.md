@@ -11,9 +11,9 @@ LangGraph.
 OPENVIKING_URL=http://localhost:1933
 OPENVIKING_API_KEY=
 
-LLM_URL=https://api.kodikrouter.ru/v1
-LLM_API_KEY=sk-...
-MODEL=qwen/qwen3.5-flash-02-23
+LLM_URL=https://{BASE_URL}/v1
+LLM_API_KEY={API_KEY}
+MODEL={MODEL}
 ```
 
 ## Run

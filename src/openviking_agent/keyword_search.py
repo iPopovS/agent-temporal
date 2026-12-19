@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from collections.abc import Sequence
 from typing import Annotated
 
 from langchain_core.tools import tool
@@ -27,12 +28,19 @@ def search_documents(
     target_uri: str = "",
     min_score: float | None = None,
     *,
+    document_ids: Sequence[str] | None = None,
     corpus_root: str | None = None,
     rebuild: bool = False,
 ) -> list[Hit]:
     """Run BM25 over the local corpus and return document-level hits."""
     index = get_index(corpus_root, rebuild=rebuild)
-    return index.search(query, k=k, target_uri=target_uri, min_score=min_score)
+    return index.search(
+        query,
+        k=k,
+        target_uri=target_uri,
+        min_score=min_score,
+        document_ids=document_ids,
+    )
 
 
 def format_hits(hits: list[Hit], query: str) -> str:

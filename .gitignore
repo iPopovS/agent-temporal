@@ -17,5 +17,6 @@ data
 tests
 notes.txt
 traces
+reports
 docs
 temporal_example

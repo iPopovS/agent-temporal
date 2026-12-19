@@ -140,6 +140,33 @@ def derive_uri(path: Path | str, corpus_root: Path | str) -> str:
     return f"{VIKING_ROOT}/{relative}"
 
 
+def document_in_scope(uri: str, document_ids: Sequence[str] | None) -> bool:
+    """True when ``uri`` belongs to one of the opaque ``document_ids``.
+
+    The Workflow treats document ids as opaque strings; this retrieval-layer
+    helper is where they are matched against the corpus URI layout. An id
+    matches when it equals the URI, is a prefix of the URI, or matches a path
+    segment exactly or as a ``<id>_`` prefix (e.g. ``doc-0066`` matches
+    ``.../doc-0066_ozempic/article.md``).
+    """
+    if not document_ids:
+        return True
+    path = uri.removeprefix("viking://").strip("/")
+    segments = path.split("/") if path else []
+    for raw in document_ids:
+        doc_id = str(raw).strip()
+        if not doc_id:
+            continue
+        if uri == doc_id or uri.startswith(doc_id):
+            return True
+        if any(
+            segment == doc_id or segment.startswith(f"{doc_id}_")
+            for segment in segments
+        ):
+            return True
+    return False
+
+
 def make_snippet(text: str, tokens: Sequence[str], radius: int = SNIPPET_RADIUS) -> str:
     """Return a whitespace-normalised window around the first query term match."""
     flat = _WS_RE.sub(" ", text).strip()
@@ -227,6 +254,7 @@ class KeywordIndex:
         k: int = 10,
         target_uri: str = "",
         min_score: float | None = None,
+        document_ids: Sequence[str] | None = None,
     ) -> list[Hit]:
         """Rank documents by their best-matching chunk.
 
@@ -234,7 +262,8 @@ class KeywordIndex:
         corpus-wide: scores inside a subtree stay comparable to the whole corpus
         but are not re-normalised for it. Only chunks that share at least one
         query token are considered, so BM25Plus' per-document delta never ranks
-        unrelated chunks on its own.
+        unrelated chunks on its own. ``document_ids`` restricts hits to the
+        given opaque document ids (see :func:`document_in_scope`).
         """
         tokens = tokenize(query)
         if not tokens or self._bm25 is None or k <= 0:
@@ -253,6 +282,8 @@ class KeywordIndex:
                 continue
             chunk = self.chunks[index]
             if prefix and not chunk.uri.startswith(prefix):
+                continue
+            if not document_in_scope(chunk.uri, document_ids):
                 continue
             current = best.get(chunk.uri)
             if current is None or score > current[0]:

@@ -118,6 +118,26 @@ def make_model() -> ChatOpenAI:
     )
 
 
+def next_ai_message(
+    messages: Sequence[AnyMessage],
+    model: BaseChatModel,
+    tools: Sequence[BaseTool],
+    *,
+    force_finalize: bool = False,
+) -> AIMessage:
+    """Run one model turn, binding tools unless the run must finalize.
+
+    Shared by the LangGraph agent and the Temporal decision Activity so both
+    use the same system prompt, finalize rule and tool binding.
+    """
+    prompt = [SystemMessage(content=SYSTEM_PROMPT), *messages]
+    if force_finalize or _should_finalize(messages):
+        # No tools are bound here, so the model cannot keep searching.
+        prompt.append(HumanMessage(content=FINALIZE_PROMPT))
+        return model.invoke(prompt)
+    return model.bind_tools(list(tools)).invoke(prompt)
+
+
 def build_agent(
     model: BaseChatModel | None = None,
     tools: Sequence[BaseTool] | None = None,
@@ -125,15 +145,9 @@ def build_agent(
     """Compile the agent graph: model -> tools -> model, until no tool calls."""
     tool_list = list(tools) if tools is not None else list(ALL_TOOLS)
     base_model = model or make_model()
-    llm = base_model.bind_tools(tool_list)
 
     def call_model(state: AgentState) -> dict[str, list[AnyMessage]]:
-        messages = [SystemMessage(content=SYSTEM_PROMPT), *state["messages"]]
-        if _should_finalize(state["messages"]):
-            # No tools are bound here, so the model cannot keep searching.
-            messages.append(HumanMessage(content=FINALIZE_PROMPT))
-            return {"messages": [base_model.invoke(messages)]}
-        return {"messages": [llm.invoke(messages)]}
+        return {"messages": [next_ai_message(state["messages"], base_model, tool_list)]}
 
     graph = StateGraph(AgentState)
     graph.add_node("agent", call_model)
@@ -144,4 +158,10 @@ def build_agent(
     return graph.compile()
 
 
-__all__ = ["SYSTEM_PROMPT", "AgentState", "build_agent", "make_model"]
+__all__ = [
+    "SYSTEM_PROMPT",
+    "AgentState",
+    "build_agent",
+    "make_model",
+    "next_ai_message",
+]
