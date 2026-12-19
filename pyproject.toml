@@ -4,18 +4,26 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 authors = [
-    { name = "Ilya", email = "ilya.s.popov@mail.ru" }
+    { name = "def", email = "def@gmail.com" }
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "asyncpg>=0.32.0",
+    "fastapi>=0.168.3",
+    "httpx>=0.29.0",
     "langchain-core>=1.8.5",
     "langchain-openai>=1.8.5",
     "langchain-openviking>=0.2.0",
     "langgraph>=1.2.25",
+    "openai>=3.62.2",
     "openviking-sdk>=0.1.22",
+    "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
     "python-dotenv>=1.2.4",
     "rank-bm25>=0.2.2",
+    "temporalio>=1.38.0",
+    "temporalio-langgraph>=1.0.0",
+    "uvicorn>=0.58.0",
 ]
 
 [project.scripts]
@@ -27,6 +35,9 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "matplotlib>=3.11.2",
+    "pandas>=3.1.2",
     "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
     "ruff>=0.17.6",
 ]

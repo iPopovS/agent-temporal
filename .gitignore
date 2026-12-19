@@ -17,7 +17,5 @@ data
 tests
 notes.txt
 traces
-DATASET.md
-OPENVIKING.md
-
-01-openviking-langgraph.md
+docs
+temporal_example
