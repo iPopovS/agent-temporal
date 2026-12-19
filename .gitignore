@@ -14,7 +14,6 @@ wheels/
 
 # Local files
 data
-tests
 notes.txt
 traces
 reports

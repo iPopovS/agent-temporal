@@ -15,8 +15,8 @@ from datetime import UTC, datetime, timedelta
 
 from temporalio.client import Client
 
-from .models import TASK_QUEUE, JobInput
-from .workflows import AgentJobWorkflow
+from .job_registry import IdempotencyConflictError, create_job, get_job_registry
+from .models import JobInput, JobResult
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -45,7 +45,35 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Document id in scope (repeatable).",
     )
     parser.add_argument("--job-id", default=None, help="Explicit job id.")
+    parser.add_argument(
+        "--idempotency-key",
+        default=None,
+        help=(
+            "Idempotency key for job creation, scoped to the tenant. "
+            "Defaults to '<tenant>:<job_id>'."
+        ),
+    )
     return parser.parse_args(argv)
+
+
+def _build_job(
+    args: argparse.Namespace, question: str, *, now: datetime | None = None
+) -> JobInput:
+    now = now or datetime.now(UTC)
+    job_id = args.job_id or f"job-{uuid.uuid4()}"
+    idempotency_key = args.idempotency_key or f"{args.tenant}:{job_id}"
+    return JobInput(
+        job_id=job_id,
+        tenant_id=args.tenant,
+        created_at=now,
+        deadline_at=now + timedelta(seconds=args.deadline_seconds),
+        priority=args.priority,
+        idempotency_key=idempotency_key,
+        document_ids=list(args.document_id),
+        question=question,
+        require_approval=args.require_approval,
+        max_steps=args.max_steps,
+    )
 
 
 async def main(argv: list[str] | None = None) -> int:
@@ -54,29 +82,16 @@ async def main(argv: list[str] | None = None) -> int:
     if not question:
         raise SystemExit("the question must not be empty")
 
-    now = datetime.now(UTC)
-    job_id = args.job_id or f"job-{uuid.uuid4()}"
-    job = JobInput(
-        job_id=job_id,
-        tenant_id=args.tenant,
-        created_at=now,
-        deadline_at=now + timedelta(seconds=args.deadline_seconds),
-        priority=args.priority,
-        idempotency_key=f"{args.tenant}:{job_id}",
-        document_ids=list(args.document_id),
-        question=question,
-        require_approval=args.require_approval,
-        max_steps=args.max_steps,
-    )
-
+    job = _build_job(args, question)
     address = os.getenv("TEMPORAL_ADDRESS", "localhost:7233")
     client = await Client.connect(address)
-    result = await client.execute_workflow(
-        AgentJobWorkflow.run,
-        job,
-        id=job.job_id,
-        task_queue=TASK_QUEUE,
-    )
+    try:
+        registered = await create_job(client, job, registry=get_job_registry())
+    except IdempotencyConflictError as exc:
+        raise SystemExit(str(exc)) from exc
+    handle = client.get_workflow_handle(registered.job_id, result_type=JobResult)
+    result = await handle.result()
+    print(f"job_id: {registered.job_id}")
     print(f"status: {result.status}")
     if result.report:
         print(result.report)
