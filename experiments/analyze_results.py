@@ -497,85 +497,6 @@ def plot_recovery_time(simulated: dict[str, Any], charts_dir: Path) -> Path | No
     return path
 
 
-def plot_repeated_calls(simulated: dict[str, Any], charts_dir: Path) -> Path:
-    rows = []
-    for name, scenario in simulated["scenarios"].items():
-        repeated = scenario["repeated_calls"]
-        rows.append(
-            {
-                "scenario": name,
-                "llm_mean": repeated["llm"]["mean"],
-                "tool_mean": repeated["tool"]["mean"],
-                "publish_mean": repeated["publish"]["mean"],
-            }
-        )
-    df = pd.DataFrame(rows)
-    fig, ax = plt.subplots(figsize=(12, 6))
-    x = list(range(len(df)))
-    width = 0.25
-    for offset, (key, label, color) in enumerate(
-        [
-            ("llm_mean", "Repeated LLM calls", "#4C78A8"),
-            ("tool_mean", "Repeated tool calls", "#F58518"),
-            ("publish_mean", "Repeated publish calls", "#54A24B"),
-        ]
-    ):
-        positions = [value + (offset - 1) * width for value in x]
-        ax.bar(positions, df[key], width=width, color=color, label=label)
-    ax.set_xticks(x)
-    ax.set_xticklabels(df["scenario"], rotation=15, ha="right")
-    ax.set_ylabel("Mean repeated calls per run")
-    ax.set_title("Repeated physical calls by scenario (mean per run; n=5)")
-    ax.legend()
-    fig.tight_layout()
-    path = charts_dir / "repeated_calls_by_scenario.png"
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
-    return path
-
-
-def plot_duplicate_publications(simulated: dict[str, Any], charts_dir: Path) -> Path:
-    rows = []
-    for name, scenario in simulated["scenarios"].items():
-        rows.append(
-            {
-                "scenario": name,
-                "sqlite_rows_for_key_max": scenario["sqlite_rows_for_key"]["max"],
-                "duplicate_logical_publications_total": scenario[
-                    "duplicate_logical_publications"
-                ]["total"],
-            }
-        )
-    df = pd.DataFrame(rows)
-    fig, ax = plt.subplots(figsize=(12, 6))
-    x = list(range(len(df)))
-    width = 0.35
-    ax.bar(
-        [value - width / 2 for value in x],
-        df["sqlite_rows_for_key_max"],
-        width=width,
-        color="#4C78A8",
-        label="SQLite rows for key (max)",
-    )
-    ax.bar(
-        [value + width / 2 for value in x],
-        df["duplicate_logical_publications_total"],
-        width=width,
-        color="#E45756",
-        label="Duplicate logical publications (total)",
-    )
-    ax.set_xticks(x)
-    ax.set_xticklabels(df["scenario"], rotation=15, ha="right")
-    ax.set_ylabel("Count")
-    ax.set_title("Publication idempotency by scenario (n=5)")
-    ax.legend()
-    fig.tight_layout()
-    path = charts_dir / "duplicate_publications.png"
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
-    return path
-
-
 def plot_real_llm_tokens(
     real_llm: dict[str, Any] | None, charts_dir: Path
 ) -> Path | None:
@@ -920,8 +841,6 @@ def main(argv: list[str] | None = None) -> int:
     chart_paths = [
         plot_completion_time(simulated, charts_dir),
         plot_recovery_time(simulated, charts_dir),
-        plot_repeated_calls(simulated, charts_dir),
-        plot_duplicate_publications(simulated, charts_dir),
         plot_real_llm_tokens(real_llm, charts_dir),
     ]
     print(f"Wrote {summary_path}")

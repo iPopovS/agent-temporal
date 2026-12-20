@@ -196,10 +196,6 @@ is in `experiments/results/summary.md`):
 
 ![Recovery time components](experiments/charts/recovery_time_components.png)
 
-![Repeated physical calls by scenario](experiments/charts/repeated_calls_by_scenario.png)
-
-![Publication idempotency by scenario](experiments/charts/duplicate_publications.png)
-
 ### 3.7 Explanation and limitations
 
 - The baseline completes in ~0.14s. Failure scenarios add ~2.2-4.2s, dominated
@@ -479,8 +475,6 @@ Charts:
 
 - `experiments/charts/completion_time_by_scenario.png`
 - `experiments/charts/recovery_time_components.png`
-- `experiments/charts/repeated_calls_by_scenario.png`
-- `experiments/charts/duplicate_publications.png`
 - `experiments/charts/real_llm_tokens.png`
 
 Verification:
