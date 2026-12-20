@@ -1,0 +1,4117 @@
+{
+  "generated_at": "2026-12-20T14:41:25.591+00:00",
+  "temporal_address": "localhost:7233",
+  "runs": 1,
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "temporalio": "1.38.0"
+  },
+  "results": [
+    {
+      "scenario": "baseline",
+      "temporal_address": "localhost:7233",
+      "task_queue": "recovery-baseline-88d6fd17",
+      "job_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+      "workflow_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+      "status": "SUCCEEDED",
+      "error": null,
+      "steps_completed": 2,
+      "report": "The answer.",
+      "report_uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-baseline-8a6dki7c/storage/reports/tenant-recovery/job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be/final.md",
+      "publication": {
+        "publication_id": "pub-21c9855d761de168",
+        "idempotency_key": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be:publish:final",
+        "uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-baseline-8a6dki7c/storage/reports/publications/pub-21c9855d761de168.json",
+        "duplicate": false
+      },
+      "result": {
+        "job_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+        "status": "SUCCEEDED",
+        "steps_completed": 2,
+        "report": "The answer.",
+        "report_uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-baseline-8a6dki7c/storage/reports/tenant-recovery/job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be/final.md",
+        "publication": {
+          "publication_id": "pub-21c9855d761de168",
+          "idempotency_key": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be:publish:final",
+          "uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-baseline-8a6dki7c/storage/reports/publications/pub-21c9855d761de168.json",
+          "duplicate": false
+        },
+        "error": null,
+        "draft_id": null,
+        "draft_uri": null,
+        "rejection_reason": null
+      },
+      "measurements": {
+        "completion_time_seconds": 0.15700000000651926,
+        "kill_to_restart_seconds": null,
+        "kill_completion_to_restart_seconds": null,
+        "restart_to_resumed_seconds": null,
+        "restart_to_completion_seconds": null,
+        "trigger_to_kill_seconds": null,
+        "repeated_llm_calls": 0,
+        "repeated_tool_calls": 0,
+        "repeated_publish_calls": 0,
+        "duplicate_logical_publications": 0,
+        "publication_duplicate_flag": false,
+        "llm_attempts_by_step": {
+          "0": [
+            1
+          ],
+          "1": [
+            1
+          ]
+        },
+        "tool_attempts_by_step": {
+          "0": [
+            1
+          ]
+        },
+        "publish_attempts": [
+          1
+        ],
+        "attempt_timestamps": [
+          {
+            "timestamp": "2026-12-20T14:40:41.918+00:00",
+            "monotonic": 104802.75,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "started",
+            "pid": 20416
+          },
+          {
+            "timestamp": "2026-12-20T14:40:41.919+00:00",
+            "monotonic": 104802.75,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "succeeded",
+            "pid": 20416
+          },
+          {
+            "timestamp": "2026-12-20T14:40:41.934+00:00",
+            "monotonic": 104802.765,
+            "activity": "execute_tool",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "started",
+            "pid": 20416
+          },
+          {
+            "timestamp": "2026-12-20T14:40:41.936+00:00",
+            "monotonic": 104802.765,
+            "activity": "execute_tool",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "succeeded",
+            "pid": 20416
+          },
+          {
+            "timestamp": "2026-12-20T14:40:41.950+00:00",
+            "monotonic": 104802.781,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 1,
+            "outcome": "started",
+            "pid": 20416
+          },
+          {
+            "timestamp": "2026-12-20T14:40:41.952+00:00",
+            "monotonic": 104802.781,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 1,
+            "outcome": "succeeded",
+            "pid": 20416
+          },
+          {
+            "timestamp": "2026-12-20T14:40:41.983+00:00",
+            "monotonic": 104802.812,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "started",
+            "pid": 20416
+          },
+          {
+            "timestamp": "2026-12-20T14:40:42.019+00:00",
+            "monotonic": 104802.859,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "published",
+            "pid": 20416
+          },
+          {
+            "timestamp": "2026-12-20T14:40:42.019+00:00",
+            "monotonic": 104802.859,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "succeeded",
+            "pid": 20416
+          }
+        ]
+      },
+      "simulator_log": [
+        {
+          "timestamp": "2026-12-20T14:40:41.918+00:00",
+          "monotonic": 104802.75,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+          "outcome": "started",
+          "pid": 20416,
+          "activity_id": "1",
+          "workflow_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+          "workflow_run_id": "01a293e5-d1a5-76d4-8248-7fff12cd4a65",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:40:41.919+00:00",
+          "monotonic": 104802.75,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+          "outcome": "succeeded",
+          "pid": 20416,
+          "activity_id": "1",
+          "workflow_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+          "workflow_run_id": "01a293e5-d1a5-76d4-8248-7fff12cd4a65",
+          "decision": "CALL_TOOL",
+          "tool_name": "keyword_search"
+        },
+        {
+          "timestamp": "2026-12-20T14:40:41.934+00:00",
+          "monotonic": 104802.765,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+          "outcome": "started",
+          "pid": 20416,
+          "activity_id": "2",
+          "workflow_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+          "workflow_run_id": "01a293e5-d1a5-76d4-8248-7fff12cd4a65",
+          "tool_name": "keyword_search",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:40:41.936+00:00",
+          "monotonic": 104802.765,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+          "outcome": "succeeded",
+          "pid": 20416,
+          "activity_id": "2",
+          "workflow_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+          "workflow_run_id": "01a293e5-d1a5-76d4-8248-7fff12cd4a65",
+          "tool_name": "keyword_search",
+          "is_error": false,
+          "content_length": 25
+        },
+        {
+          "timestamp": "2026-12-20T14:40:41.950+00:00",
+          "monotonic": 104802.781,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "job_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+          "outcome": "started",
+          "pid": 20416,
+          "activity_id": "3",
+          "workflow_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+          "workflow_run_id": "01a293e5-d1a5-76d4-8248-7fff12cd4a65",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:40:41.952+00:00",
+          "monotonic": 104802.781,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "job_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+          "outcome": "succeeded",
+          "pid": 20416,
+          "activity_id": "3",
+          "workflow_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+          "workflow_run_id": "01a293e5-d1a5-76d4-8248-7fff12cd4a65",
+          "decision": "COMPLETE",
+          "tool_name": null
+        },
+        {
+          "timestamp": "2026-12-20T14:40:41.983+00:00",
+          "monotonic": 104802.812,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+          "outcome": "started",
+          "pid": 20416,
+          "activity_id": "5",
+          "workflow_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+          "workflow_run_id": "01a293e5-d1a5-76d4-8248-7fff12cd4a65",
+          "idempotency_key": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be:publish:final",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:40:42.019+00:00",
+          "monotonic": 104802.859,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+          "outcome": "published",
+          "pid": 20416,
+          "activity_id": "5",
+          "workflow_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+          "workflow_run_id": "01a293e5-d1a5-76d4-8248-7fff12cd4a65",
+          "publication_id": "pub-21c9855d761de168",
+          "duplicate": false,
+          "idempotency_key": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be:publish:final"
+        },
+        {
+          "timestamp": "2026-12-20T14:40:42.019+00:00",
+          "monotonic": 104802.859,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+          "outcome": "succeeded",
+          "pid": 20416,
+          "activity_id": "5",
+          "workflow_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+          "workflow_run_id": "01a293e5-d1a5-76d4-8248-7fff12cd4a65",
+          "publication_id": "pub-21c9855d761de168",
+          "duplicate": false,
+          "idempotency_key": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be:publish:final"
+        }
+      ],
+      "attempt_timestamps": [
+        {
+          "timestamp": "2026-12-20T14:40:41.918+00:00",
+          "monotonic": 104802.75,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "started",
+          "pid": 20416
+        },
+        {
+          "timestamp": "2026-12-20T14:40:41.919+00:00",
+          "monotonic": 104802.75,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "succeeded",
+          "pid": 20416
+        },
+        {
+          "timestamp": "2026-12-20T14:40:41.934+00:00",
+          "monotonic": 104802.765,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "started",
+          "pid": 20416
+        },
+        {
+          "timestamp": "2026-12-20T14:40:41.936+00:00",
+          "monotonic": 104802.765,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "succeeded",
+          "pid": 20416
+        },
+        {
+          "timestamp": "2026-12-20T14:40:41.950+00:00",
+          "monotonic": 104802.781,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "outcome": "started",
+          "pid": 20416
+        },
+        {
+          "timestamp": "2026-12-20T14:40:41.952+00:00",
+          "monotonic": 104802.781,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "outcome": "succeeded",
+          "pid": 20416
+        },
+        {
+          "timestamp": "2026-12-20T14:40:41.983+00:00",
+          "monotonic": 104802.812,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "started",
+          "pid": 20416
+        },
+        {
+          "timestamp": "2026-12-20T14:40:42.019+00:00",
+          "monotonic": 104802.859,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "published",
+          "pid": 20416
+        },
+        {
+          "timestamp": "2026-12-20T14:40:42.019+00:00",
+          "monotonic": 104802.859,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "succeeded",
+          "pid": 20416
+        }
+      ],
+      "sqlite_rows_total": 1,
+      "sqlite_rows_for_key": 1,
+      "worker_pids": [
+        20416
+      ],
+      "worker_starts": [
+        {
+          "pid": 20416,
+          "ready_at": "2026-12-20T14:40:41.861+00:00",
+          "ready_monotonic": 104802.703
+        }
+      ],
+      "trigger_entry": null,
+      "trigger_source": null,
+      "history_at_kill": null,
+      "kill_point": null,
+      "kill_landed_during": null,
+      "task_timeout_seconds": null,
+      "timeout_overrides": {
+        "decide_timeout_seconds": 2.0,
+        "tool_timeout_seconds": 2.0,
+        "storage_timeout_seconds": 2.0
+      },
+      "job": {
+        "job_id": "job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+        "tenant_id": "tenant-recovery",
+        "created_at": "2026-12-20T14:40:39.726772+00:00",
+        "deadline_at": "2026-12-20T14:42:39.726772+00:00",
+        "priority": 0,
+        "idempotency_key": "tenant-recovery:job-753227ad-9d8a-4e7d-b9c5-9d1a80d271be",
+        "document_ids": [],
+        "question": "Who is the individual?",
+        "require_approval": false,
+        "max_steps": 16,
+        "decide_timeout_seconds": 2.0,
+        "tool_timeout_seconds": 2.0,
+        "storage_timeout_seconds": 2.0
+      },
+      "config": {
+        "decisions": [
+          {
+            "step": 0,
+            "action": "CALL_TOOL",
+            "tool_name": "keyword_search",
+            "arguments": {
+              "query": "ozempic"
+            },
+            "tool_call_id": "call-1"
+          },
+          {
+            "step": 1,
+            "action": "COMPLETE",
+            "report": "The answer."
+          }
+        ],
+        "tool_results": [
+          {
+            "step": 0,
+            "tool_name": "keyword_search",
+            "content": "result for keyword_search"
+          }
+        ]
+      },
+      "metadata": {
+        "expected_status": "SUCCEEDED"
+      },
+      "workflow_started_at": "2026-12-20T14:40:41.889+00:00",
+      "completed_at": "2026-12-20T14:40:42.038+00:00",
+      "kill_issued_at": null,
+      "kill_completed_at": null,
+      "restart_ready_at": null,
+      "started_at": "2026-12-20T14:40:39.757+00:00",
+      "finished_at": "2026-12-20T14:40:42.325+00:00",
+      "run_index": 0,
+      "baseline_completion_time_seconds": 0.15700000000651926,
+      "completion_time_overhead_seconds": 0.0
+    },
+    {
+      "scenario": "between_steps_kill",
+      "temporal_address": "localhost:7233",
+      "task_queue": "recovery-between_steps_kill-780715c9",
+      "job_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+      "workflow_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+      "status": "SUCCEEDED",
+      "error": null,
+      "steps_completed": 2,
+      "report": "The answer.",
+      "report_uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-between_steps_kill-8so_u7s_/storage/reports/tenant-recovery/job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e/final.md",
+      "publication": {
+        "publication_id": "pub-29eb18feb5d4b80f",
+        "idempotency_key": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e:publish:final",
+        "uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-between_steps_kill-8so_u7s_/storage/reports/publications/pub-29eb18feb5d4b80f.json",
+        "duplicate": false
+      },
+      "result": {
+        "job_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+        "status": "SUCCEEDED",
+        "steps_completed": 2,
+        "report": "The answer.",
+        "report_uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-between_steps_kill-8so_u7s_/storage/reports/tenant-recovery/job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e/final.md",
+        "publication": {
+          "publication_id": "pub-29eb18feb5d4b80f",
+          "idempotency_key": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e:publish:final",
+          "uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-between_steps_kill-8so_u7s_/storage/reports/publications/pub-29eb18feb5d4b80f.json",
+          "duplicate": false
+        },
+        "error": null,
+        "draft_id": null,
+        "draft_uri": null,
+        "rejection_reason": null
+      },
+      "measurements": {
+        "completion_time_seconds": 2.5,
+        "kill_to_restart_seconds": 2.2810000000026776,
+        "kill_completion_to_restart_seconds": 1.9680000000080327,
+        "restart_to_resumed_seconds": 0.046999999991385266,
+        "restart_to_completion_seconds": 0.14100000000325963,
+        "trigger_to_kill_seconds": 0.031000000002677552,
+        "repeated_llm_calls": 0,
+        "repeated_tool_calls": 0,
+        "repeated_publish_calls": 0,
+        "duplicate_logical_publications": 0,
+        "publication_duplicate_flag": false,
+        "llm_attempts_by_step": {
+          "0": [
+            1
+          ],
+          "1": [
+            1
+          ]
+        },
+        "tool_attempts_by_step": {
+          "0": [
+            1
+          ]
+        },
+        "publish_attempts": [
+          1
+        ],
+        "attempt_timestamps": [
+          {
+            "timestamp": "2026-12-20T14:40:44.501+00:00",
+            "monotonic": 104805.343,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "started",
+            "pid": 7624
+          },
+          {
+            "timestamp": "2026-12-20T14:40:44.502+00:00",
+            "monotonic": 104805.343,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "succeeded",
+            "pid": 7624
+          },
+          {
+            "timestamp": "2026-12-20T14:40:44.520+00:00",
+            "monotonic": 104805.359,
+            "activity": "execute_tool",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "started",
+            "pid": 7624
+          },
+          {
+            "timestamp": "2026-12-20T14:40:44.521+00:00",
+            "monotonic": 104805.359,
+            "activity": "execute_tool",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "succeeded",
+            "pid": 7624
+          },
+          {
+            "timestamp": "2026-12-20T14:40:46.880+00:00",
+            "monotonic": 104807.718,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 1,
+            "outcome": "started",
+            "pid": 12680
+          },
+          {
+            "timestamp": "2026-12-20T14:40:46.880+00:00",
+            "monotonic": 104807.718,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 1,
+            "outcome": "succeeded",
+            "pid": 12680
+          },
+          {
+            "timestamp": "2026-12-20T14:40:46.913+00:00",
+            "monotonic": 104807.75,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "started",
+            "pid": 12680
+          },
+          {
+            "timestamp": "2026-12-20T14:40:46.953+00:00",
+            "monotonic": 104807.796,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "published",
+            "pid": 12680
+          },
+          {
+            "timestamp": "2026-12-20T14:40:46.954+00:00",
+            "monotonic": 104807.796,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "succeeded",
+            "pid": 12680
+          }
+        ]
+      },
+      "simulator_log": [
+        {
+          "timestamp": "2026-12-20T14:40:44.501+00:00",
+          "monotonic": 104805.343,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+          "outcome": "started",
+          "pid": 7624,
+          "activity_id": "1",
+          "workflow_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+          "workflow_run_id": "01a293e5-dbbc-7142-930f-75120a4b917e",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:40:44.502+00:00",
+          "monotonic": 104805.343,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+          "outcome": "succeeded",
+          "pid": 7624,
+          "activity_id": "1",
+          "workflow_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+          "workflow_run_id": "01a293e5-dbbc-7142-930f-75120a4b917e",
+          "decision": "CALL_TOOL",
+          "tool_name": "keyword_search"
+        },
+        {
+          "timestamp": "2026-12-20T14:40:44.520+00:00",
+          "monotonic": 104805.359,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+          "outcome": "started",
+          "pid": 7624,
+          "activity_id": "2",
+          "workflow_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+          "workflow_run_id": "01a293e5-dbbc-7142-930f-75120a4b917e",
+          "tool_name": "keyword_search",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:40:44.521+00:00",
+          "monotonic": 104805.359,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+          "outcome": "succeeded",
+          "pid": 7624,
+          "activity_id": "2",
+          "workflow_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+          "workflow_run_id": "01a293e5-dbbc-7142-930f-75120a4b917e",
+          "tool_name": "keyword_search",
+          "is_error": false,
+          "content_length": 25
+        },
+        {
+          "timestamp": "2026-12-20T14:40:46.880+00:00",
+          "monotonic": 104807.718,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "job_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+          "outcome": "started",
+          "pid": 12680,
+          "activity_id": "3",
+          "workflow_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+          "workflow_run_id": "01a293e5-dbbc-7142-930f-75120a4b917e",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:40:46.880+00:00",
+          "monotonic": 104807.718,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "job_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+          "outcome": "succeeded",
+          "pid": 12680,
+          "activity_id": "3",
+          "workflow_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+          "workflow_run_id": "01a293e5-dbbc-7142-930f-75120a4b917e",
+          "decision": "COMPLETE",
+          "tool_name": null
+        },
+        {
+          "timestamp": "2026-12-20T14:40:46.913+00:00",
+          "monotonic": 104807.75,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+          "outcome": "started",
+          "pid": 12680,
+          "activity_id": "5",
+          "workflow_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+          "workflow_run_id": "01a293e5-dbbc-7142-930f-75120a4b917e",
+          "idempotency_key": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e:publish:final",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:40:46.953+00:00",
+          "monotonic": 104807.796,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+          "outcome": "published",
+          "pid": 12680,
+          "activity_id": "5",
+          "workflow_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+          "workflow_run_id": "01a293e5-dbbc-7142-930f-75120a4b917e",
+          "publication_id": "pub-29eb18feb5d4b80f",
+          "duplicate": false,
+          "idempotency_key": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e:publish:final"
+        },
+        {
+          "timestamp": "2026-12-20T14:40:46.954+00:00",
+          "monotonic": 104807.796,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+          "outcome": "succeeded",
+          "pid": 12680,
+          "activity_id": "5",
+          "workflow_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+          "workflow_run_id": "01a293e5-dbbc-7142-930f-75120a4b917e",
+          "publication_id": "pub-29eb18feb5d4b80f",
+          "duplicate": false,
+          "idempotency_key": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e:publish:final"
+        }
+      ],
+      "attempt_timestamps": [
+        {
+          "timestamp": "2026-12-20T14:40:44.501+00:00",
+          "monotonic": 104805.343,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "started",
+          "pid": 7624
+        },
+        {
+          "timestamp": "2026-12-20T14:40:44.502+00:00",
+          "monotonic": 104805.343,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "succeeded",
+          "pid": 7624
+        },
+        {
+          "timestamp": "2026-12-20T14:40:44.520+00:00",
+          "monotonic": 104805.359,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "started",
+          "pid": 7624
+        },
+        {
+          "timestamp": "2026-12-20T14:40:44.521+00:00",
+          "monotonic": 104805.359,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "succeeded",
+          "pid": 7624
+        },
+        {
+          "timestamp": "2026-12-20T14:40:46.880+00:00",
+          "monotonic": 104807.718,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "outcome": "started",
+          "pid": 12680
+        },
+        {
+          "timestamp": "2026-12-20T14:40:46.880+00:00",
+          "monotonic": 104807.718,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "outcome": "succeeded",
+          "pid": 12680
+        },
+        {
+          "timestamp": "2026-12-20T14:40:46.913+00:00",
+          "monotonic": 104807.75,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "started",
+          "pid": 12680
+        },
+        {
+          "timestamp": "2026-12-20T14:40:46.953+00:00",
+          "monotonic": 104807.796,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "published",
+          "pid": 12680
+        },
+        {
+          "timestamp": "2026-12-20T14:40:46.954+00:00",
+          "monotonic": 104807.796,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "succeeded",
+          "pid": 12680
+        }
+      ],
+      "sqlite_rows_total": 1,
+      "sqlite_rows_for_key": 1,
+      "worker_pids": [
+        7624,
+        12680
+      ],
+      "worker_starts": [
+        {
+          "pid": 7624,
+          "ready_at": "2026-12-20T14:40:44.445+00:00",
+          "ready_monotonic": 104805.281
+        },
+        {
+          "pid": 12680,
+          "ready_at": "2026-12-20T14:40:46.841+00:00",
+          "ready_monotonic": 104807.671
+        }
+      ],
+      "trigger_entry": {
+        "timestamp": "2026-12-20T14:40:44.528+00:00",
+        "monotonic": 104805.359,
+        "pid": 7624,
+        "activity": "workflow_task_pause",
+        "outcome": "paused",
+        "match_index": 1,
+        "on": "tool_result",
+        "tool_name": "keyword_search",
+        "activation_jobs": [
+          "resolve_activity"
+        ],
+        "run_id": "01a293e5-dbbc-7142-930f-75120a4b917e",
+        "timeout_seconds": 30.0,
+        "marker_file": "C:\\Users\\Илья\\AppData\\Local\\Temp\\recovery-between_steps_kill-8so_u7s_\\workflow_task_pause.json"
+      },
+      "trigger_source": "file",
+      "history_at_kill": [
+        {
+          "event_id": 1,
+          "type": "WorkflowExecutionStarted"
+        },
+        {
+          "event_id": 2,
+          "type": "WorkflowTaskScheduled"
+        },
+        {
+          "event_id": 3,
+          "type": "WorkflowTaskStarted"
+        },
+        {
+          "event_id": 4,
+          "type": "WorkflowTaskCompleted"
+        },
+        {
+          "event_id": 5,
+          "type": "ActivityTaskScheduled",
+          "activity": "decide_next_action"
+        },
+        {
+          "event_id": 6,
+          "type": "ActivityTaskStarted",
+          "activity": "decide_next_action",
+          "attempt": 1
+        },
+        {
+          "event_id": 7,
+          "type": "ActivityTaskCompleted",
+          "activity": "decide_next_action"
+        },
+        {
+          "event_id": 8,
+          "type": "WorkflowTaskScheduled"
+        },
+        {
+          "event_id": 9,
+          "type": "WorkflowTaskStarted"
+        },
+        {
+          "event_id": 10,
+          "type": "WorkflowTaskCompleted"
+        },
+        {
+          "event_id": 11,
+          "type": "ActivityTaskScheduled",
+          "activity": "execute_tool"
+        },
+        {
+          "event_id": 12,
+          "type": "ActivityTaskStarted",
+          "activity": "execute_tool",
+          "attempt": 1
+        },
+        {
+          "event_id": 13,
+          "type": "ActivityTaskCompleted",
+          "activity": "execute_tool"
+        },
+        {
+          "event_id": 14,
+          "type": "WorkflowTaskScheduled"
+        },
+        {
+          "event_id": 15,
+          "type": "WorkflowTaskStarted"
+        }
+      ],
+      "kill_point": "after execute_tool step 0 ActivityTaskCompleted; before decide_next_action step 1 ActivityTaskScheduled/Started (workflow task paused before processing)",
+      "kill_landed_during": "workflow task activation for execute_tool step 0 result (paused before workflow code runs)",
+      "task_timeout_seconds": 2.0,
+      "timeout_overrides": {
+        "decide_timeout_seconds": 2.0,
+        "tool_timeout_seconds": 2.0,
+        "storage_timeout_seconds": 2.0
+      },
+      "job": {
+        "job_id": "job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+        "tenant_id": "tenant-recovery",
+        "created_at": "2026-12-20T14:40:39.726772+00:00",
+        "deadline_at": "2026-12-20T14:42:39.726772+00:00",
+        "priority": 0,
+        "idempotency_key": "tenant-recovery:job-86d82bf4-279e-4bf5-b9c1-f1fc3fbab98e",
+        "document_ids": [],
+        "question": "Who is the individual?",
+        "require_approval": false,
+        "max_steps": 16,
+        "decide_timeout_seconds": 2.0,
+        "tool_timeout_seconds": 2.0,
+        "storage_timeout_seconds": 2.0
+      },
+      "config": {
+        "decisions": [
+          {
+            "step": 0,
+            "action": "CALL_TOOL",
+            "tool_name": "keyword_search",
+            "arguments": {
+              "query": "ozempic"
+            },
+            "tool_call_id": "call-1"
+          },
+          {
+            "step": 1,
+            "action": "COMPLETE",
+            "report": "The answer."
+          }
+        ],
+        "tool_results": [
+          {
+            "step": 0,
+            "tool_name": "keyword_search",
+            "content": "result for keyword_search"
+          }
+        ],
+        "workflow_task_pause": {
+          "on": "tool_result",
+          "tool_name": "keyword_search",
+          "index": 1,
+          "timeout_seconds": 30.0,
+          "marker_file": "C:\\Users\\Илья\\AppData\\Local\\Temp\\recovery-between_steps_kill-8so_u7s_\\workflow_task_pause.json"
+        }
+      },
+      "metadata": {
+        "strict_between_steps": true,
+        "next_activity_started_at_kill": false
+      },
+      "workflow_started_at": "2026-12-20T14:40:44.474+00:00",
+      "completed_at": "2026-12-20T14:40:46.972+00:00",
+      "kill_issued_at": "2026-12-20T14:40:44.547+00:00",
+      "kill_completed_at": "2026-12-20T14:40:44.861+00:00",
+      "restart_ready_at": "2026-12-20T14:40:46.841+00:00",
+      "started_at": "2026-12-20T14:40:42.334+00:00",
+      "finished_at": "2026-12-20T14:40:47.504+00:00",
+      "run_index": 0,
+      "baseline_completion_time_seconds": 0.15700000000651926,
+      "completion_time_overhead_seconds": 2.3429999999934807
+    },
+    {
+      "scenario": "next_activity_gated_kill",
+      "temporal_address": "localhost:7233",
+      "task_queue": "recovery-next_activity_gated_kill-0d1aad77",
+      "job_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+      "workflow_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+      "status": "SUCCEEDED",
+      "error": null,
+      "steps_completed": 2,
+      "report": "The answer.",
+      "report_uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-next_activity_gated_kill-1f_71827/storage/reports/tenant-recovery/job-8fadf032-dfbb-4ead-9caa-db29494076df/final.md",
+      "publication": {
+        "publication_id": "pub-9738e2c2812f18fc",
+        "idempotency_key": "job-8fadf032-dfbb-4ead-9caa-db29494076df:publish:final",
+        "uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-next_activity_gated_kill-1f_71827/storage/reports/publications/pub-9738e2c2812f18fc.json",
+        "duplicate": false
+      },
+      "result": {
+        "job_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+        "status": "SUCCEEDED",
+        "steps_completed": 2,
+        "report": "The answer.",
+        "report_uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-next_activity_gated_kill-1f_71827/storage/reports/tenant-recovery/job-8fadf032-dfbb-4ead-9caa-db29494076df/final.md",
+        "publication": {
+          "publication_id": "pub-9738e2c2812f18fc",
+          "idempotency_key": "job-8fadf032-dfbb-4ead-9caa-db29494076df:publish:final",
+          "uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-next_activity_gated_kill-1f_71827/storage/reports/publications/pub-9738e2c2812f18fc.json",
+          "duplicate": false
+        },
+        "error": null,
+        "draft_id": null,
+        "draft_uri": null,
+        "rejection_reason": null
+      },
+      "measurements": {
+        "completion_time_seconds": 4.156999999991967,
+        "kill_to_restart_seconds": 2.172000000005937,
+        "kill_completion_to_restart_seconds": 1.9220000000059372,
+        "restart_to_resumed_seconds": 0.8279999999940628,
+        "restart_to_completion_seconds": 1.9219999999913853,
+        "trigger_to_kill_seconds": 0.01600000000325963,
+        "repeated_llm_calls": 1,
+        "repeated_tool_calls": 0,
+        "repeated_publish_calls": 0,
+        "duplicate_logical_publications": 0,
+        "publication_duplicate_flag": false,
+        "llm_attempts_by_step": {
+          "0": [
+            1
+          ],
+          "1": [
+            1,
+            2
+          ]
+        },
+        "tool_attempts_by_step": {
+          "0": [
+            1
+          ]
+        },
+        "publish_attempts": [
+          1
+        ],
+        "attempt_timestamps": [
+          {
+            "timestamp": "2026-12-20T14:40:49.857+00:00",
+            "monotonic": 104810.687,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "started",
+            "pid": 2796
+          },
+          {
+            "timestamp": "2026-12-20T14:40:49.858+00:00",
+            "monotonic": 104810.687,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "succeeded",
+            "pid": 2796
+          },
+          {
+            "timestamp": "2026-12-20T14:40:49.872+00:00",
+            "monotonic": 104810.703,
+            "activity": "execute_tool",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "started",
+            "pid": 2796
+          },
+          {
+            "timestamp": "2026-12-20T14:40:49.872+00:00",
+            "monotonic": 104810.703,
+            "activity": "execute_tool",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "succeeded",
+            "pid": 2796
+          },
+          {
+            "timestamp": "2026-12-20T14:40:49.887+00:00",
+            "monotonic": 104810.718,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 1,
+            "outcome": "started",
+            "pid": 2796
+          },
+          {
+            "timestamp": "2026-12-20T14:40:49.887+00:00",
+            "monotonic": 104810.718,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 1,
+            "outcome": "gated",
+            "pid": 2796
+          },
+          {
+            "timestamp": "2026-12-20T14:40:52.891+00:00",
+            "monotonic": 104813.734,
+            "activity": "decide_next_action",
+            "attempt": 2,
+            "step": 1,
+            "outcome": "started",
+            "pid": 18640
+          },
+          {
+            "timestamp": "2026-12-20T14:40:52.891+00:00",
+            "monotonic": 104813.734,
+            "activity": "decide_next_action",
+            "attempt": 2,
+            "step": 1,
+            "outcome": "succeeded",
+            "pid": 18640
+          },
+          {
+            "timestamp": "2026-12-20T14:40:53.942+00:00",
+            "monotonic": 104814.781,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "started",
+            "pid": 18640
+          },
+          {
+            "timestamp": "2026-12-20T14:40:53.976+00:00",
+            "monotonic": 104814.812,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "published",
+            "pid": 18640
+          },
+          {
+            "timestamp": "2026-12-20T14:40:53.976+00:00",
+            "monotonic": 104814.812,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "succeeded",
+            "pid": 18640
+          }
+        ]
+      },
+      "simulator_log": [
+        {
+          "timestamp": "2026-12-20T14:40:49.857+00:00",
+          "monotonic": 104810.687,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "outcome": "started",
+          "pid": 2796,
+          "activity_id": "1",
+          "workflow_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "workflow_run_id": "01a293e5-f0aa-7568-8926-3c479daf685b",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:40:49.858+00:00",
+          "monotonic": 104810.687,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "outcome": "succeeded",
+          "pid": 2796,
+          "activity_id": "1",
+          "workflow_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "workflow_run_id": "01a293e5-f0aa-7568-8926-3c479daf685b",
+          "decision": "CALL_TOOL",
+          "tool_name": "keyword_search"
+        },
+        {
+          "timestamp": "2026-12-20T14:40:49.872+00:00",
+          "monotonic": 104810.703,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "outcome": "started",
+          "pid": 2796,
+          "activity_id": "2",
+          "workflow_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "workflow_run_id": "01a293e5-f0aa-7568-8926-3c479daf685b",
+          "tool_name": "keyword_search",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:40:49.872+00:00",
+          "monotonic": 104810.703,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "outcome": "succeeded",
+          "pid": 2796,
+          "activity_id": "2",
+          "workflow_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "workflow_run_id": "01a293e5-f0aa-7568-8926-3c479daf685b",
+          "tool_name": "keyword_search",
+          "is_error": false,
+          "content_length": 25
+        },
+        {
+          "timestamp": "2026-12-20T14:40:49.887+00:00",
+          "monotonic": 104810.718,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "job_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "outcome": "started",
+          "pid": 2796,
+          "activity_id": "3",
+          "workflow_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "workflow_run_id": "01a293e5-f0aa-7568-8926-3c479daf685b",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:40:49.887+00:00",
+          "monotonic": 104810.718,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "job_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "outcome": "gated",
+          "pid": 2796,
+          "activity_id": "3",
+          "workflow_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "workflow_run_id": "01a293e5-f0aa-7568-8926-3c479daf685b",
+          "gate_timeout_seconds": 30.0
+        },
+        {
+          "timestamp": "2026-12-20T14:40:52.891+00:00",
+          "monotonic": 104813.734,
+          "activity": "decide_next_action",
+          "attempt": 2,
+          "step": 1,
+          "job_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "outcome": "started",
+          "pid": 18640,
+          "activity_id": "3",
+          "workflow_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "workflow_run_id": "01a293e5-f0aa-7568-8926-3c479daf685b",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:40:52.891+00:00",
+          "monotonic": 104813.734,
+          "activity": "decide_next_action",
+          "attempt": 2,
+          "step": 1,
+          "job_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "outcome": "succeeded",
+          "pid": 18640,
+          "activity_id": "3",
+          "workflow_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "workflow_run_id": "01a293e5-f0aa-7568-8926-3c479daf685b",
+          "decision": "COMPLETE",
+          "tool_name": null
+        },
+        {
+          "timestamp": "2026-12-20T14:40:53.942+00:00",
+          "monotonic": 104814.781,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "outcome": "started",
+          "pid": 18640,
+          "activity_id": "5",
+          "workflow_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "workflow_run_id": "01a293e5-f0aa-7568-8926-3c479daf685b",
+          "idempotency_key": "job-8fadf032-dfbb-4ead-9caa-db29494076df:publish:final",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:40:53.976+00:00",
+          "monotonic": 104814.812,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "outcome": "published",
+          "pid": 18640,
+          "activity_id": "5",
+          "workflow_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "workflow_run_id": "01a293e5-f0aa-7568-8926-3c479daf685b",
+          "publication_id": "pub-9738e2c2812f18fc",
+          "duplicate": false,
+          "idempotency_key": "job-8fadf032-dfbb-4ead-9caa-db29494076df:publish:final"
+        },
+        {
+          "timestamp": "2026-12-20T14:40:53.976+00:00",
+          "monotonic": 104814.812,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "outcome": "succeeded",
+          "pid": 18640,
+          "activity_id": "5",
+          "workflow_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+          "workflow_run_id": "01a293e5-f0aa-7568-8926-3c479daf685b",
+          "publication_id": "pub-9738e2c2812f18fc",
+          "duplicate": false,
+          "idempotency_key": "job-8fadf032-dfbb-4ead-9caa-db29494076df:publish:final"
+        }
+      ],
+      "attempt_timestamps": [
+        {
+          "timestamp": "2026-12-20T14:40:49.857+00:00",
+          "monotonic": 104810.687,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "started",
+          "pid": 2796
+        },
+        {
+          "timestamp": "2026-12-20T14:40:49.858+00:00",
+          "monotonic": 104810.687,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "succeeded",
+          "pid": 2796
+        },
+        {
+          "timestamp": "2026-12-20T14:40:49.872+00:00",
+          "monotonic": 104810.703,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "started",
+          "pid": 2796
+        },
+        {
+          "timestamp": "2026-12-20T14:40:49.872+00:00",
+          "monotonic": 104810.703,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "succeeded",
+          "pid": 2796
+        },
+        {
+          "timestamp": "2026-12-20T14:40:49.887+00:00",
+          "monotonic": 104810.718,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "outcome": "started",
+          "pid": 2796
+        },
+        {
+          "timestamp": "2026-12-20T14:40:49.887+00:00",
+          "monotonic": 104810.718,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "outcome": "gated",
+          "pid": 2796
+        },
+        {
+          "timestamp": "2026-12-20T14:40:52.891+00:00",
+          "monotonic": 104813.734,
+          "activity": "decide_next_action",
+          "attempt": 2,
+          "step": 1,
+          "outcome": "started",
+          "pid": 18640
+        },
+        {
+          "timestamp": "2026-12-20T14:40:52.891+00:00",
+          "monotonic": 104813.734,
+          "activity": "decide_next_action",
+          "attempt": 2,
+          "step": 1,
+          "outcome": "succeeded",
+          "pid": 18640
+        },
+        {
+          "timestamp": "2026-12-20T14:40:53.942+00:00",
+          "monotonic": 104814.781,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "started",
+          "pid": 18640
+        },
+        {
+          "timestamp": "2026-12-20T14:40:53.976+00:00",
+          "monotonic": 104814.812,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "published",
+          "pid": 18640
+        },
+        {
+          "timestamp": "2026-12-20T14:40:53.976+00:00",
+          "monotonic": 104814.812,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "succeeded",
+          "pid": 18640
+        }
+      ],
+      "sqlite_rows_total": 1,
+      "sqlite_rows_for_key": 1,
+      "worker_pids": [
+        2796,
+        18640
+      ],
+      "worker_starts": [
+        {
+          "pid": 2796,
+          "ready_at": "2026-12-20T14:40:49.789+00:00",
+          "ready_monotonic": 104810.625
+        },
+        {
+          "pid": 18640,
+          "ready_at": "2026-12-20T14:40:52.074+00:00",
+          "ready_monotonic": 104812.906
+        }
+      ],
+      "trigger_entry": {
+        "timestamp": "2026-12-20T14:40:49.887+00:00",
+        "monotonic": 104810.718,
+        "activity": "decide_next_action",
+        "attempt": 1,
+        "step": 1,
+        "job_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+        "outcome": "gated",
+        "pid": 2796,
+        "activity_id": "3",
+        "workflow_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+        "workflow_run_id": "01a293e5-f0aa-7568-8926-3c479daf685b",
+        "gate_timeout_seconds": 30.0
+      },
+      "trigger_source": "log",
+      "history_at_kill": [
+        {
+          "event_id": 1,
+          "type": "WorkflowExecutionStarted"
+        },
+        {
+          "event_id": 2,
+          "type": "WorkflowTaskScheduled"
+        },
+        {
+          "event_id": 3,
+          "type": "WorkflowTaskStarted"
+        },
+        {
+          "event_id": 4,
+          "type": "WorkflowTaskCompleted"
+        },
+        {
+          "event_id": 5,
+          "type": "ActivityTaskScheduled",
+          "activity": "decide_next_action"
+        },
+        {
+          "event_id": 6,
+          "type": "ActivityTaskStarted",
+          "activity": "decide_next_action",
+          "attempt": 1
+        },
+        {
+          "event_id": 7,
+          "type": "ActivityTaskCompleted",
+          "activity": "decide_next_action"
+        },
+        {
+          "event_id": 8,
+          "type": "WorkflowTaskScheduled"
+        },
+        {
+          "event_id": 9,
+          "type": "WorkflowTaskStarted"
+        },
+        {
+          "event_id": 10,
+          "type": "WorkflowTaskCompleted"
+        },
+        {
+          "event_id": 11,
+          "type": "ActivityTaskScheduled",
+          "activity": "execute_tool"
+        },
+        {
+          "event_id": 12,
+          "type": "ActivityTaskStarted",
+          "activity": "execute_tool",
+          "attempt": 1
+        },
+        {
+          "event_id": 13,
+          "type": "ActivityTaskCompleted",
+          "activity": "execute_tool"
+        },
+        {
+          "event_id": 14,
+          "type": "WorkflowTaskScheduled"
+        },
+        {
+          "event_id": 15,
+          "type": "WorkflowTaskStarted"
+        },
+        {
+          "event_id": 16,
+          "type": "WorkflowTaskCompleted"
+        },
+        {
+          "event_id": 17,
+          "type": "ActivityTaskScheduled",
+          "activity": "decide_next_action"
+        }
+      ],
+      "kill_point": "after execute_tool step 0 completed; decide_next_action step 1 Activity started and held at simulator gate",
+      "kill_landed_during": "decide_next_action step 1 attempt 1 (gated)",
+      "task_timeout_seconds": null,
+      "timeout_overrides": {
+        "decide_timeout_seconds": 2.0,
+        "tool_timeout_seconds": 2.0,
+        "storage_timeout_seconds": 2.0
+      },
+      "job": {
+        "job_id": "job-8fadf032-dfbb-4ead-9caa-db29494076df",
+        "tenant_id": "tenant-recovery",
+        "created_at": "2026-12-20T14:40:39.726772+00:00",
+        "deadline_at": "2026-12-20T14:42:39.726772+00:00",
+        "priority": 0,
+        "idempotency_key": "tenant-recovery:job-8fadf032-dfbb-4ead-9caa-db29494076df",
+        "document_ids": [],
+        "question": "Who is the individual?",
+        "require_approval": false,
+        "max_steps": 16,
+        "decide_timeout_seconds": 2.0,
+        "tool_timeout_seconds": 2.0,
+        "storage_timeout_seconds": 2.0
+      },
+      "config": {
+        "decisions": [
+          {
+            "step": 0,
+            "action": "CALL_TOOL",
+            "tool_name": "keyword_search",
+            "arguments": {
+              "query": "ozempic"
+            },
+            "tool_call_id": "call-1"
+          },
+          {
+            "step": 1,
+            "action": "COMPLETE",
+            "report": "The answer."
+          }
+        ],
+        "tool_results": [
+          {
+            "step": 0,
+            "tool_name": "keyword_search",
+            "content": "result for keyword_search"
+          }
+        ],
+        "gates": [
+          {
+            "activity": "decide_next_action",
+            "step": 1,
+            "attempt": 1,
+            "timeout_seconds": 30.0
+          }
+        ]
+      },
+      "metadata": {
+        "strict_between_steps": false,
+        "next_activity_started_at_kill": true,
+        "gate_based": true
+      },
+      "workflow_started_at": "2026-12-20T14:40:49.832+00:00",
+      "completed_at": "2026-12-20T14:40:53.994+00:00",
+      "kill_issued_at": "2026-12-20T14:40:49.903+00:00",
+      "kill_completed_at": "2026-12-20T14:40:50.151+00:00",
+      "restart_ready_at": "2026-12-20T14:40:52.074+00:00",
+      "started_at": "2026-12-20T14:40:47.510+00:00",
+      "finished_at": "2026-12-20T14:40:54.500+00:00",
+      "run_index": 0,
+      "baseline_completion_time_seconds": 0.15700000000651926,
+      "completion_time_overhead_seconds": 3.999999999985448
+    },
+    {
+      "scenario": "tool_kill",
+      "temporal_address": "localhost:7233",
+      "task_queue": "recovery-tool_kill-0e0d8d3c",
+      "job_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+      "workflow_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+      "status": "SUCCEEDED",
+      "error": null,
+      "steps_completed": 2,
+      "report": "The answer.",
+      "report_uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-tool_kill-3n04qqxw/storage/reports/tenant-recovery/job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e/final.md",
+      "publication": {
+        "publication_id": "pub-396fb7a00d8570a6",
+        "idempotency_key": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e:publish:final",
+        "uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-tool_kill-3n04qqxw/storage/reports/publications/pub-396fb7a00d8570a6.json",
+        "duplicate": false
+      },
+      "result": {
+        "job_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+        "status": "SUCCEEDED",
+        "steps_completed": 2,
+        "report": "The answer.",
+        "report_uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-tool_kill-3n04qqxw/storage/reports/tenant-recovery/job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e/final.md",
+        "publication": {
+          "publication_id": "pub-396fb7a00d8570a6",
+          "idempotency_key": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e:publish:final",
+          "uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-tool_kill-3n04qqxw/storage/reports/publications/pub-396fb7a00d8570a6.json",
+          "duplicate": false
+        },
+        "error": null,
+        "draft_id": null,
+        "draft_uri": null,
+        "rejection_reason": null
+      },
+      "measurements": {
+        "completion_time_seconds": 4.172000000005937,
+        "kill_to_restart_seconds": 2.2969999999913853,
+        "kill_completion_to_restart_seconds": 2.0159999999887077,
+        "restart_to_resumed_seconds": 0.7030000000086147,
+        "restart_to_completion_seconds": 1.812000000005355,
+        "trigger_to_kill_seconds": 0.01600000000325963,
+        "repeated_llm_calls": 0,
+        "repeated_tool_calls": 1,
+        "repeated_publish_calls": 0,
+        "duplicate_logical_publications": 0,
+        "publication_duplicate_flag": false,
+        "llm_attempts_by_step": {
+          "0": [
+            1
+          ],
+          "1": [
+            1
+          ]
+        },
+        "tool_attempts_by_step": {
+          "0": [
+            1,
+            2
+          ]
+        },
+        "publish_attempts": [
+          1
+        ],
+        "attempt_timestamps": [
+          {
+            "timestamp": "2026-12-20T14:40:56.539+00:00",
+            "monotonic": 104817.375,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "started",
+            "pid": 24864
+          },
+          {
+            "timestamp": "2026-12-20T14:40:56.540+00:00",
+            "monotonic": 104817.375,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "succeeded",
+            "pid": 24864
+          },
+          {
+            "timestamp": "2026-12-20T14:40:56.556+00:00",
+            "monotonic": 104817.39,
+            "activity": "execute_tool",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "started",
+            "pid": 24864
+          },
+          {
+            "timestamp": "2026-12-20T14:40:59.563+00:00",
+            "monotonic": 104820.406,
+            "activity": "execute_tool",
+            "attempt": 2,
+            "step": 0,
+            "outcome": "started",
+            "pid": 19932
+          },
+          {
+            "timestamp": "2026-12-20T14:40:59.563+00:00",
+            "monotonic": 104820.406,
+            "activity": "execute_tool",
+            "attempt": 2,
+            "step": 0,
+            "outcome": "succeeded",
+            "pid": 19932
+          },
+          {
+            "timestamp": "2026-12-20T14:41:00.591+00:00",
+            "monotonic": 104821.421,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 1,
+            "outcome": "started",
+            "pid": 19932
+          },
+          {
+            "timestamp": "2026-12-20T14:41:00.591+00:00",
+            "monotonic": 104821.421,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 1,
+            "outcome": "succeeded",
+            "pid": 19932
+          },
+          {
+            "timestamp": "2026-12-20T14:41:00.626+00:00",
+            "monotonic": 104821.468,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "started",
+            "pid": 19932
+          },
+          {
+            "timestamp": "2026-12-20T14:41:00.665+00:00",
+            "monotonic": 104821.5,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "published",
+            "pid": 19932
+          },
+          {
+            "timestamp": "2026-12-20T14:41:00.665+00:00",
+            "monotonic": 104821.5,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "succeeded",
+            "pid": 19932
+          }
+        ]
+      },
+      "simulator_log": [
+        {
+          "timestamp": "2026-12-20T14:40:56.539+00:00",
+          "monotonic": 104817.375,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "outcome": "started",
+          "pid": 24864,
+          "activity_id": "1",
+          "workflow_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "workflow_run_id": "01a293e6-0ac4-7ac4-bd9b-8a1843709207",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:40:56.540+00:00",
+          "monotonic": 104817.375,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "outcome": "succeeded",
+          "pid": 24864,
+          "activity_id": "1",
+          "workflow_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "workflow_run_id": "01a293e6-0ac4-7ac4-bd9b-8a1843709207",
+          "decision": "CALL_TOOL",
+          "tool_name": "keyword_search"
+        },
+        {
+          "timestamp": "2026-12-20T14:40:56.556+00:00",
+          "monotonic": 104817.39,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "outcome": "started",
+          "pid": 24864,
+          "activity_id": "2",
+          "workflow_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "workflow_run_id": "01a293e6-0ac4-7ac4-bd9b-8a1843709207",
+          "tool_name": "keyword_search",
+          "delay_seconds": 30.0
+        },
+        {
+          "timestamp": "2026-12-20T14:40:59.563+00:00",
+          "monotonic": 104820.406,
+          "activity": "execute_tool",
+          "attempt": 2,
+          "step": 0,
+          "job_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "outcome": "started",
+          "pid": 19932,
+          "activity_id": "2",
+          "workflow_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "workflow_run_id": "01a293e6-0ac4-7ac4-bd9b-8a1843709207",
+          "tool_name": "keyword_search",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:40:59.563+00:00",
+          "monotonic": 104820.406,
+          "activity": "execute_tool",
+          "attempt": 2,
+          "step": 0,
+          "job_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "outcome": "succeeded",
+          "pid": 19932,
+          "activity_id": "2",
+          "workflow_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "workflow_run_id": "01a293e6-0ac4-7ac4-bd9b-8a1843709207",
+          "tool_name": "keyword_search",
+          "is_error": false,
+          "content_length": 25
+        },
+        {
+          "timestamp": "2026-12-20T14:41:00.591+00:00",
+          "monotonic": 104821.421,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "job_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "outcome": "started",
+          "pid": 19932,
+          "activity_id": "3",
+          "workflow_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "workflow_run_id": "01a293e6-0ac4-7ac4-bd9b-8a1843709207",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:00.591+00:00",
+          "monotonic": 104821.421,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "job_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "outcome": "succeeded",
+          "pid": 19932,
+          "activity_id": "3",
+          "workflow_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "workflow_run_id": "01a293e6-0ac4-7ac4-bd9b-8a1843709207",
+          "decision": "COMPLETE",
+          "tool_name": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:00.626+00:00",
+          "monotonic": 104821.468,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "outcome": "started",
+          "pid": 19932,
+          "activity_id": "5",
+          "workflow_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "workflow_run_id": "01a293e6-0ac4-7ac4-bd9b-8a1843709207",
+          "idempotency_key": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e:publish:final",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:00.665+00:00",
+          "monotonic": 104821.5,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "outcome": "published",
+          "pid": 19932,
+          "activity_id": "5",
+          "workflow_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "workflow_run_id": "01a293e6-0ac4-7ac4-bd9b-8a1843709207",
+          "publication_id": "pub-396fb7a00d8570a6",
+          "duplicate": false,
+          "idempotency_key": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e:publish:final"
+        },
+        {
+          "timestamp": "2026-12-20T14:41:00.665+00:00",
+          "monotonic": 104821.5,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "outcome": "succeeded",
+          "pid": 19932,
+          "activity_id": "5",
+          "workflow_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+          "workflow_run_id": "01a293e6-0ac4-7ac4-bd9b-8a1843709207",
+          "publication_id": "pub-396fb7a00d8570a6",
+          "duplicate": false,
+          "idempotency_key": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e:publish:final"
+        }
+      ],
+      "attempt_timestamps": [
+        {
+          "timestamp": "2026-12-20T14:40:56.539+00:00",
+          "monotonic": 104817.375,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "started",
+          "pid": 24864
+        },
+        {
+          "timestamp": "2026-12-20T14:40:56.540+00:00",
+          "monotonic": 104817.375,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "succeeded",
+          "pid": 24864
+        },
+        {
+          "timestamp": "2026-12-20T14:40:56.556+00:00",
+          "monotonic": 104817.39,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "started",
+          "pid": 24864
+        },
+        {
+          "timestamp": "2026-12-20T14:40:59.563+00:00",
+          "monotonic": 104820.406,
+          "activity": "execute_tool",
+          "attempt": 2,
+          "step": 0,
+          "outcome": "started",
+          "pid": 19932
+        },
+        {
+          "timestamp": "2026-12-20T14:40:59.563+00:00",
+          "monotonic": 104820.406,
+          "activity": "execute_tool",
+          "attempt": 2,
+          "step": 0,
+          "outcome": "succeeded",
+          "pid": 19932
+        },
+        {
+          "timestamp": "2026-12-20T14:41:00.591+00:00",
+          "monotonic": 104821.421,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "outcome": "started",
+          "pid": 19932
+        },
+        {
+          "timestamp": "2026-12-20T14:41:00.591+00:00",
+          "monotonic": 104821.421,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "outcome": "succeeded",
+          "pid": 19932
+        },
+        {
+          "timestamp": "2026-12-20T14:41:00.626+00:00",
+          "monotonic": 104821.468,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "started",
+          "pid": 19932
+        },
+        {
+          "timestamp": "2026-12-20T14:41:00.665+00:00",
+          "monotonic": 104821.5,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "published",
+          "pid": 19932
+        },
+        {
+          "timestamp": "2026-12-20T14:41:00.665+00:00",
+          "monotonic": 104821.5,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "succeeded",
+          "pid": 19932
+        }
+      ],
+      "sqlite_rows_total": 1,
+      "sqlite_rows_for_key": 1,
+      "worker_pids": [
+        24864,
+        19932
+      ],
+      "worker_starts": [
+        {
+          "pid": 24864,
+          "ready_at": "2026-12-20T14:40:56.462+00:00",
+          "ready_monotonic": 104817.296
+        },
+        {
+          "pid": 19932,
+          "ready_at": "2026-12-20T14:40:58.867+00:00",
+          "ready_monotonic": 104819.703
+        }
+      ],
+      "trigger_entry": {
+        "timestamp": "2026-12-20T14:40:56.556+00:00",
+        "monotonic": 104817.39,
+        "activity": "execute_tool",
+        "attempt": 1,
+        "step": 0,
+        "job_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+        "outcome": "started",
+        "pid": 24864,
+        "activity_id": "2",
+        "workflow_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+        "workflow_run_id": "01a293e6-0ac4-7ac4-bd9b-8a1843709207",
+        "tool_name": "keyword_search",
+        "delay_seconds": 30.0
+      },
+      "trigger_source": "log",
+      "history_at_kill": null,
+      "kill_point": "during execute_tool step 0 attempt 1",
+      "kill_landed_during": "execute_tool step 0 attempt 1",
+      "task_timeout_seconds": null,
+      "timeout_overrides": {
+        "decide_timeout_seconds": 2.0,
+        "tool_timeout_seconds": 2.0,
+        "storage_timeout_seconds": 2.0
+      },
+      "job": {
+        "job_id": "job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+        "tenant_id": "tenant-recovery",
+        "created_at": "2026-12-20T14:40:39.726772+00:00",
+        "deadline_at": "2026-12-20T14:42:39.726772+00:00",
+        "priority": 0,
+        "idempotency_key": "tenant-recovery:job-4d1bf09b-dca6-4f9c-b38b-130d9ae1f32e",
+        "document_ids": [],
+        "question": "Who is the individual?",
+        "require_approval": false,
+        "max_steps": 16,
+        "decide_timeout_seconds": 2.0,
+        "tool_timeout_seconds": 2.0,
+        "storage_timeout_seconds": 2.0
+      },
+      "config": {
+        "decisions": [
+          {
+            "step": 0,
+            "action": "CALL_TOOL",
+            "tool_name": "keyword_search",
+            "arguments": {
+              "query": "ozempic"
+            },
+            "tool_call_id": "call-1"
+          },
+          {
+            "step": 1,
+            "action": "COMPLETE",
+            "report": "The answer."
+          }
+        ],
+        "tool_results": [
+          {
+            "step": 0,
+            "tool_name": "keyword_search",
+            "content": "result for keyword_search"
+          }
+        ],
+        "delays": [
+          {
+            "activity": "execute_tool",
+            "step": 0,
+            "attempt": 1,
+            "seconds": 30.0
+          }
+        ]
+      },
+      "metadata": {},
+      "workflow_started_at": "2026-12-20T14:40:56.514+00:00",
+      "completed_at": "2026-12-20T14:41:00.683+00:00",
+      "kill_issued_at": "2026-12-20T14:40:56.576+00:00",
+      "kill_completed_at": "2026-12-20T14:40:56.843+00:00",
+      "restart_ready_at": "2026-12-20T14:40:58.867+00:00",
+      "started_at": "2026-12-20T14:40:54.507+00:00",
+      "finished_at": "2026-12-20T14:41:01.206+00:00",
+      "run_index": 0,
+      "baseline_completion_time_seconds": 0.15700000000651926,
+      "completion_time_overhead_seconds": 4.014999999999418
+    },
+    {
+      "scenario": "llm_kill",
+      "temporal_address": "localhost:7233",
+      "task_queue": "recovery-llm_kill-a4d2a1da",
+      "job_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+      "workflow_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+      "status": "SUCCEEDED",
+      "error": null,
+      "steps_completed": 2,
+      "report": "The answer.",
+      "report_uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-llm_kill-bycem4zl/storage/reports/tenant-recovery/job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b/final.md",
+      "publication": {
+        "publication_id": "pub-ace64254ba15ce57",
+        "idempotency_key": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b:publish:final",
+        "uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-llm_kill-bycem4zl/storage/reports/publications/pub-ace64254ba15ce57.json",
+        "duplicate": false
+      },
+      "result": {
+        "job_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+        "status": "SUCCEEDED",
+        "steps_completed": 2,
+        "report": "The answer.",
+        "report_uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-llm_kill-bycem4zl/storage/reports/tenant-recovery/job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b/final.md",
+        "publication": {
+          "publication_id": "pub-ace64254ba15ce57",
+          "idempotency_key": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b:publish:final",
+          "uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-llm_kill-bycem4zl/storage/reports/publications/pub-ace64254ba15ce57.json",
+          "duplicate": false
+        },
+        "error": null,
+        "draft_id": null,
+        "draft_uri": null,
+        "rejection_reason": null
+      },
+      "measurements": {
+        "completion_time_seconds": 4.172000000005937,
+        "kill_to_restart_seconds": 2.2339999999967404,
+        "kill_completion_to_restart_seconds": 1.9680000000080327,
+        "restart_to_resumed_seconds": 0.7189999999973224,
+        "restart_to_completion_seconds": 1.860000000000582,
+        "trigger_to_kill_seconds": 0.04700000000593718,
+        "repeated_llm_calls": 1,
+        "repeated_tool_calls": 0,
+        "repeated_publish_calls": 0,
+        "duplicate_logical_publications": 0,
+        "publication_duplicate_flag": false,
+        "llm_attempts_by_step": {
+          "0": [
+            1,
+            2
+          ],
+          "1": [
+            1
+          ]
+        },
+        "tool_attempts_by_step": {
+          "0": [
+            1
+          ]
+        },
+        "publish_attempts": [
+          1
+        ],
+        "attempt_timestamps": [
+          {
+            "timestamp": "2026-12-20T14:41:03.305+00:00",
+            "monotonic": 104824.14,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "started",
+            "pid": 10008
+          },
+          {
+            "timestamp": "2026-12-20T14:41:06.309+00:00",
+            "monotonic": 104827.14,
+            "activity": "decide_next_action",
+            "attempt": 2,
+            "step": 0,
+            "outcome": "started",
+            "pid": 2232
+          },
+          {
+            "timestamp": "2026-12-20T14:41:06.313+00:00",
+            "monotonic": 104827.156,
+            "activity": "decide_next_action",
+            "attempt": 2,
+            "step": 0,
+            "outcome": "succeeded",
+            "pid": 2232
+          },
+          {
+            "timestamp": "2026-12-20T14:41:07.341+00:00",
+            "monotonic": 104828.171,
+            "activity": "execute_tool",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "started",
+            "pid": 2232
+          },
+          {
+            "timestamp": "2026-12-20T14:41:07.342+00:00",
+            "monotonic": 104828.171,
+            "activity": "execute_tool",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "succeeded",
+            "pid": 2232
+          },
+          {
+            "timestamp": "2026-12-20T14:41:07.357+00:00",
+            "monotonic": 104828.187,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 1,
+            "outcome": "started",
+            "pid": 2232
+          },
+          {
+            "timestamp": "2026-12-20T14:41:07.358+00:00",
+            "monotonic": 104828.187,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 1,
+            "outcome": "succeeded",
+            "pid": 2232
+          },
+          {
+            "timestamp": "2026-12-20T14:41:07.390+00:00",
+            "monotonic": 104828.234,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "started",
+            "pid": 2232
+          },
+          {
+            "timestamp": "2026-12-20T14:41:07.432+00:00",
+            "monotonic": 104828.265,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "published",
+            "pid": 2232
+          },
+          {
+            "timestamp": "2026-12-20T14:41:07.432+00:00",
+            "monotonic": 104828.265,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "succeeded",
+            "pid": 2232
+          }
+        ]
+      },
+      "simulator_log": [
+        {
+          "timestamp": "2026-12-20T14:41:03.305+00:00",
+          "monotonic": 104824.14,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "outcome": "started",
+          "pid": 10008,
+          "activity_id": "1",
+          "workflow_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "workflow_run_id": "01a293e6-252f-7576-a056-c48cf93c07cf",
+          "delay_seconds": 30.0
+        },
+        {
+          "timestamp": "2026-12-20T14:41:06.309+00:00",
+          "monotonic": 104827.14,
+          "activity": "decide_next_action",
+          "attempt": 2,
+          "step": 0,
+          "job_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "outcome": "started",
+          "pid": 2232,
+          "activity_id": "1",
+          "workflow_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "workflow_run_id": "01a293e6-252f-7576-a056-c48cf93c07cf",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:06.313+00:00",
+          "monotonic": 104827.156,
+          "activity": "decide_next_action",
+          "attempt": 2,
+          "step": 0,
+          "job_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "outcome": "succeeded",
+          "pid": 2232,
+          "activity_id": "1",
+          "workflow_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "workflow_run_id": "01a293e6-252f-7576-a056-c48cf93c07cf",
+          "decision": "CALL_TOOL",
+          "tool_name": "keyword_search"
+        },
+        {
+          "timestamp": "2026-12-20T14:41:07.341+00:00",
+          "monotonic": 104828.171,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "outcome": "started",
+          "pid": 2232,
+          "activity_id": "2",
+          "workflow_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "workflow_run_id": "01a293e6-252f-7576-a056-c48cf93c07cf",
+          "tool_name": "keyword_search",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:07.342+00:00",
+          "monotonic": 104828.171,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "outcome": "succeeded",
+          "pid": 2232,
+          "activity_id": "2",
+          "workflow_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "workflow_run_id": "01a293e6-252f-7576-a056-c48cf93c07cf",
+          "tool_name": "keyword_search",
+          "is_error": false,
+          "content_length": 25
+        },
+        {
+          "timestamp": "2026-12-20T14:41:07.357+00:00",
+          "monotonic": 104828.187,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "job_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "outcome": "started",
+          "pid": 2232,
+          "activity_id": "3",
+          "workflow_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "workflow_run_id": "01a293e6-252f-7576-a056-c48cf93c07cf",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:07.358+00:00",
+          "monotonic": 104828.187,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "job_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "outcome": "succeeded",
+          "pid": 2232,
+          "activity_id": "3",
+          "workflow_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "workflow_run_id": "01a293e6-252f-7576-a056-c48cf93c07cf",
+          "decision": "COMPLETE",
+          "tool_name": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:07.390+00:00",
+          "monotonic": 104828.234,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "outcome": "started",
+          "pid": 2232,
+          "activity_id": "5",
+          "workflow_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "workflow_run_id": "01a293e6-252f-7576-a056-c48cf93c07cf",
+          "idempotency_key": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b:publish:final",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:07.432+00:00",
+          "monotonic": 104828.265,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "outcome": "published",
+          "pid": 2232,
+          "activity_id": "5",
+          "workflow_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "workflow_run_id": "01a293e6-252f-7576-a056-c48cf93c07cf",
+          "publication_id": "pub-ace64254ba15ce57",
+          "duplicate": false,
+          "idempotency_key": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b:publish:final"
+        },
+        {
+          "timestamp": "2026-12-20T14:41:07.432+00:00",
+          "monotonic": 104828.265,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "outcome": "succeeded",
+          "pid": 2232,
+          "activity_id": "5",
+          "workflow_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+          "workflow_run_id": "01a293e6-252f-7576-a056-c48cf93c07cf",
+          "publication_id": "pub-ace64254ba15ce57",
+          "duplicate": false,
+          "idempotency_key": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b:publish:final"
+        }
+      ],
+      "attempt_timestamps": [
+        {
+          "timestamp": "2026-12-20T14:41:03.305+00:00",
+          "monotonic": 104824.14,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "started",
+          "pid": 10008
+        },
+        {
+          "timestamp": "2026-12-20T14:41:06.309+00:00",
+          "monotonic": 104827.14,
+          "activity": "decide_next_action",
+          "attempt": 2,
+          "step": 0,
+          "outcome": "started",
+          "pid": 2232
+        },
+        {
+          "timestamp": "2026-12-20T14:41:06.313+00:00",
+          "monotonic": 104827.156,
+          "activity": "decide_next_action",
+          "attempt": 2,
+          "step": 0,
+          "outcome": "succeeded",
+          "pid": 2232
+        },
+        {
+          "timestamp": "2026-12-20T14:41:07.341+00:00",
+          "monotonic": 104828.171,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "started",
+          "pid": 2232
+        },
+        {
+          "timestamp": "2026-12-20T14:41:07.342+00:00",
+          "monotonic": 104828.171,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "succeeded",
+          "pid": 2232
+        },
+        {
+          "timestamp": "2026-12-20T14:41:07.357+00:00",
+          "monotonic": 104828.187,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "outcome": "started",
+          "pid": 2232
+        },
+        {
+          "timestamp": "2026-12-20T14:41:07.358+00:00",
+          "monotonic": 104828.187,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 1,
+          "outcome": "succeeded",
+          "pid": 2232
+        },
+        {
+          "timestamp": "2026-12-20T14:41:07.390+00:00",
+          "monotonic": 104828.234,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "started",
+          "pid": 2232
+        },
+        {
+          "timestamp": "2026-12-20T14:41:07.432+00:00",
+          "monotonic": 104828.265,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "published",
+          "pid": 2232
+        },
+        {
+          "timestamp": "2026-12-20T14:41:07.432+00:00",
+          "monotonic": 104828.265,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "succeeded",
+          "pid": 2232
+        }
+      ],
+      "sqlite_rows_total": 1,
+      "sqlite_rows_for_key": 1,
+      "worker_pids": [
+        10008,
+        2232
+      ],
+      "worker_starts": [
+        {
+          "pid": 10008,
+          "ready_at": "2026-12-20T14:41:03.207+00:00",
+          "ready_monotonic": 104824.046
+        },
+        {
+          "pid": 2232,
+          "ready_at": "2026-12-20T14:41:05.582+00:00",
+          "ready_monotonic": 104826.421
+        }
+      ],
+      "trigger_entry": {
+        "timestamp": "2026-12-20T14:41:03.305+00:00",
+        "monotonic": 104824.14,
+        "activity": "decide_next_action",
+        "attempt": 1,
+        "step": 0,
+        "job_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+        "outcome": "started",
+        "pid": 10008,
+        "activity_id": "1",
+        "workflow_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+        "workflow_run_id": "01a293e6-252f-7576-a056-c48cf93c07cf",
+        "delay_seconds": 30.0
+      },
+      "trigger_source": "log",
+      "history_at_kill": null,
+      "kill_point": "during decide_next_action step 0 attempt 1",
+      "kill_landed_during": "decide_next_action step 0 attempt 1",
+      "task_timeout_seconds": null,
+      "timeout_overrides": {
+        "decide_timeout_seconds": 2.0,
+        "tool_timeout_seconds": 2.0,
+        "storage_timeout_seconds": 2.0
+      },
+      "job": {
+        "job_id": "job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+        "tenant_id": "tenant-recovery",
+        "created_at": "2026-12-20T14:40:39.727765+00:00",
+        "deadline_at": "2026-12-20T14:42:39.727765+00:00",
+        "priority": 0,
+        "idempotency_key": "tenant-recovery:job-4914c28d-3ba7-4b9a-9dcf-63eb0e9df40b",
+        "document_ids": [],
+        "question": "Who is the individual?",
+        "require_approval": false,
+        "max_steps": 16,
+        "decide_timeout_seconds": 2.0,
+        "tool_timeout_seconds": 2.0,
+        "storage_timeout_seconds": 2.0
+      },
+      "config": {
+        "decisions": [
+          {
+            "step": 0,
+            "action": "CALL_TOOL",
+            "tool_name": "keyword_search",
+            "arguments": {
+              "query": "ozempic"
+            },
+            "tool_call_id": "call-1"
+          },
+          {
+            "step": 1,
+            "action": "COMPLETE",
+            "report": "The answer."
+          }
+        ],
+        "tool_results": [
+          {
+            "step": 0,
+            "tool_name": "keyword_search",
+            "content": "result for keyword_search"
+          }
+        ],
+        "delays": [
+          {
+            "activity": "decide_next_action",
+            "step": 0,
+            "attempt": 1,
+            "seconds": 30.0
+          }
+        ]
+      },
+      "metadata": {},
+      "workflow_started_at": "2026-12-20T14:41:03.276+00:00",
+      "completed_at": "2026-12-20T14:41:07.449+00:00",
+      "kill_issued_at": "2026-12-20T14:41:03.345+00:00",
+      "kill_completed_at": "2026-12-20T14:41:03.616+00:00",
+      "restart_ready_at": "2026-12-20T14:41:05.582+00:00",
+      "started_at": "2026-12-20T14:41:01.211+00:00",
+      "finished_at": "2026-12-20T14:41:07.966+00:00",
+      "run_index": 0,
+      "baseline_completion_time_seconds": 0.15700000000651926,
+      "completion_time_overhead_seconds": 4.014999999999418
+    },
+    {
+      "scenario": "lost_publish_ack",
+      "temporal_address": "localhost:7233",
+      "task_queue": "recovery-lost_publish_ack-914adc40",
+      "job_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+      "workflow_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+      "status": "SUCCEEDED",
+      "error": null,
+      "steps_completed": 1,
+      "report": "The answer.",
+      "report_uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-lost_publish_ack-xagoo02u/storage/reports/tenant-recovery/job-4f788d3e-8d39-458c-a96b-6eb8426c7225/final.md",
+      "publication": {
+        "publication_id": "pub-cb5c09416df7399c",
+        "idempotency_key": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225:publish:final",
+        "uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-lost_publish_ack-xagoo02u/storage/reports/publications/pub-cb5c09416df7399c.json",
+        "duplicate": true
+      },
+      "result": {
+        "job_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+        "status": "SUCCEEDED",
+        "steps_completed": 1,
+        "report": "The answer.",
+        "report_uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-lost_publish_ack-xagoo02u/storage/reports/tenant-recovery/job-4f788d3e-8d39-458c-a96b-6eb8426c7225/final.md",
+        "publication": {
+          "publication_id": "pub-cb5c09416df7399c",
+          "idempotency_key": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225:publish:final",
+          "uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-lost_publish_ack-xagoo02u/storage/reports/publications/pub-cb5c09416df7399c.json",
+          "duplicate": true
+        },
+        "error": null,
+        "draft_id": null,
+        "draft_uri": null,
+        "rejection_reason": null
+      },
+      "measurements": {
+        "completion_time_seconds": 1.125,
+        "kill_to_restart_seconds": null,
+        "kill_completion_to_restart_seconds": null,
+        "restart_to_resumed_seconds": null,
+        "restart_to_completion_seconds": null,
+        "trigger_to_kill_seconds": null,
+        "repeated_llm_calls": 0,
+        "repeated_tool_calls": 0,
+        "repeated_publish_calls": 1,
+        "duplicate_logical_publications": 0,
+        "publication_duplicate_flag": true,
+        "llm_attempts_by_step": {
+          "0": [
+            1
+          ]
+        },
+        "tool_attempts_by_step": {},
+        "publish_attempts": [
+          1,
+          2
+        ],
+        "attempt_timestamps": [
+          {
+            "timestamp": "2026-12-20T14:41:09.971+00:00",
+            "monotonic": 104830.812,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "started",
+            "pid": 23376
+          },
+          {
+            "timestamp": "2026-12-20T14:41:09.971+00:00",
+            "monotonic": 104830.812,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "succeeded",
+            "pid": 23376
+          },
+          {
+            "timestamp": "2026-12-20T14:41:10.004+00:00",
+            "monotonic": 104830.843,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "started",
+            "pid": 23376
+          },
+          {
+            "timestamp": "2026-12-20T14:41:10.037+00:00",
+            "monotonic": 104830.875,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "published",
+            "pid": 23376
+          },
+          {
+            "timestamp": "2026-12-20T14:41:10.037+00:00",
+            "monotonic": 104830.875,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "lost_ack",
+            "pid": 23376
+          },
+          {
+            "timestamp": "2026-12-20T14:41:11.049+00:00",
+            "monotonic": 104831.89,
+            "activity": "publish_report",
+            "attempt": 2,
+            "step": null,
+            "outcome": "started",
+            "pid": 23376
+          },
+          {
+            "timestamp": "2026-12-20T14:41:11.053+00:00",
+            "monotonic": 104831.89,
+            "activity": "publish_report",
+            "attempt": 2,
+            "step": null,
+            "outcome": "published",
+            "pid": 23376
+          },
+          {
+            "timestamp": "2026-12-20T14:41:11.053+00:00",
+            "monotonic": 104831.89,
+            "activity": "publish_report",
+            "attempt": 2,
+            "step": null,
+            "outcome": "succeeded",
+            "pid": 23376
+          }
+        ]
+      },
+      "simulator_log": [
+        {
+          "timestamp": "2026-12-20T14:41:09.971+00:00",
+          "monotonic": 104830.812,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+          "outcome": "started",
+          "pid": 23376,
+          "activity_id": "1",
+          "workflow_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+          "workflow_run_id": "01a293e6-3f3d-7468-aaf6-92df9c93e8b0",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:09.971+00:00",
+          "monotonic": 104830.812,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+          "outcome": "succeeded",
+          "pid": 23376,
+          "activity_id": "1",
+          "workflow_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+          "workflow_run_id": "01a293e6-3f3d-7468-aaf6-92df9c93e8b0",
+          "decision": "COMPLETE",
+          "tool_name": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:10.004+00:00",
+          "monotonic": 104830.843,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+          "outcome": "started",
+          "pid": 23376,
+          "activity_id": "3",
+          "workflow_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+          "workflow_run_id": "01a293e6-3f3d-7468-aaf6-92df9c93e8b0",
+          "idempotency_key": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225:publish:final",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:10.037+00:00",
+          "monotonic": 104830.875,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+          "outcome": "published",
+          "pid": 23376,
+          "activity_id": "3",
+          "workflow_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+          "workflow_run_id": "01a293e6-3f3d-7468-aaf6-92df9c93e8b0",
+          "publication_id": "pub-cb5c09416df7399c",
+          "duplicate": false,
+          "idempotency_key": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225:publish:final"
+        },
+        {
+          "timestamp": "2026-12-20T14:41:10.037+00:00",
+          "monotonic": 104830.875,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+          "outcome": "lost_ack",
+          "pid": 23376,
+          "activity_id": "3",
+          "workflow_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+          "workflow_run_id": "01a293e6-3f3d-7468-aaf6-92df9c93e8b0",
+          "error_type": "LostAck",
+          "error_message": "lost publication acknowledgment",
+          "publication_id": "pub-cb5c09416df7399c",
+          "duplicate": false
+        },
+        {
+          "timestamp": "2026-12-20T14:41:11.049+00:00",
+          "monotonic": 104831.89,
+          "activity": "publish_report",
+          "attempt": 2,
+          "step": null,
+          "job_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+          "outcome": "started",
+          "pid": 23376,
+          "activity_id": "3",
+          "workflow_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+          "workflow_run_id": "01a293e6-3f3d-7468-aaf6-92df9c93e8b0",
+          "idempotency_key": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225:publish:final",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:11.053+00:00",
+          "monotonic": 104831.89,
+          "activity": "publish_report",
+          "attempt": 2,
+          "step": null,
+          "job_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+          "outcome": "published",
+          "pid": 23376,
+          "activity_id": "3",
+          "workflow_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+          "workflow_run_id": "01a293e6-3f3d-7468-aaf6-92df9c93e8b0",
+          "publication_id": "pub-cb5c09416df7399c",
+          "duplicate": true,
+          "idempotency_key": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225:publish:final"
+        },
+        {
+          "timestamp": "2026-12-20T14:41:11.053+00:00",
+          "monotonic": 104831.89,
+          "activity": "publish_report",
+          "attempt": 2,
+          "step": null,
+          "job_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+          "outcome": "succeeded",
+          "pid": 23376,
+          "activity_id": "3",
+          "workflow_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+          "workflow_run_id": "01a293e6-3f3d-7468-aaf6-92df9c93e8b0",
+          "publication_id": "pub-cb5c09416df7399c",
+          "duplicate": true,
+          "idempotency_key": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225:publish:final"
+        }
+      ],
+      "attempt_timestamps": [
+        {
+          "timestamp": "2026-12-20T14:41:09.971+00:00",
+          "monotonic": 104830.812,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "started",
+          "pid": 23376
+        },
+        {
+          "timestamp": "2026-12-20T14:41:09.971+00:00",
+          "monotonic": 104830.812,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "succeeded",
+          "pid": 23376
+        },
+        {
+          "timestamp": "2026-12-20T14:41:10.004+00:00",
+          "monotonic": 104830.843,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "started",
+          "pid": 23376
+        },
+        {
+          "timestamp": "2026-12-20T14:41:10.037+00:00",
+          "monotonic": 104830.875,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "published",
+          "pid": 23376
+        },
+        {
+          "timestamp": "2026-12-20T14:41:10.037+00:00",
+          "monotonic": 104830.875,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "lost_ack",
+          "pid": 23376
+        },
+        {
+          "timestamp": "2026-12-20T14:41:11.049+00:00",
+          "monotonic": 104831.89,
+          "activity": "publish_report",
+          "attempt": 2,
+          "step": null,
+          "outcome": "started",
+          "pid": 23376
+        },
+        {
+          "timestamp": "2026-12-20T14:41:11.053+00:00",
+          "monotonic": 104831.89,
+          "activity": "publish_report",
+          "attempt": 2,
+          "step": null,
+          "outcome": "published",
+          "pid": 23376
+        },
+        {
+          "timestamp": "2026-12-20T14:41:11.053+00:00",
+          "monotonic": 104831.89,
+          "activity": "publish_report",
+          "attempt": 2,
+          "step": null,
+          "outcome": "succeeded",
+          "pid": 23376
+        }
+      ],
+      "sqlite_rows_total": 1,
+      "sqlite_rows_for_key": 1,
+      "worker_pids": [
+        23376
+      ],
+      "worker_starts": [
+        {
+          "pid": 23376,
+          "ready_at": "2026-12-20T14:41:09.921+00:00",
+          "ready_monotonic": 104830.765
+        }
+      ],
+      "trigger_entry": null,
+      "trigger_source": null,
+      "history_at_kill": null,
+      "kill_point": "after publish_report real publish, before ack (retryable error)",
+      "kill_landed_during": null,
+      "task_timeout_seconds": null,
+      "timeout_overrides": {
+        "decide_timeout_seconds": 2.0,
+        "tool_timeout_seconds": 2.0,
+        "storage_timeout_seconds": 2.0
+      },
+      "job": {
+        "job_id": "job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+        "tenant_id": "tenant-recovery",
+        "created_at": "2026-12-20T14:40:39.727765+00:00",
+        "deadline_at": "2026-12-20T14:42:39.727765+00:00",
+        "priority": 0,
+        "idempotency_key": "tenant-recovery:job-4f788d3e-8d39-458c-a96b-6eb8426c7225",
+        "document_ids": [],
+        "question": "Who is the individual?",
+        "require_approval": false,
+        "max_steps": 16,
+        "decide_timeout_seconds": 2.0,
+        "tool_timeout_seconds": 2.0,
+        "storage_timeout_seconds": 2.0
+      },
+      "config": {
+        "decisions": [
+          {
+            "step": 0,
+            "action": "COMPLETE",
+            "report": "The answer."
+          }
+        ],
+        "publish": {
+          "lost_ack": "error",
+          "lost_ack_attempts": [
+            1
+          ]
+        }
+      },
+      "metadata": {},
+      "workflow_started_at": "2026-12-20T14:41:09.945+00:00",
+      "completed_at": "2026-12-20T14:41:11.068+00:00",
+      "kill_issued_at": null,
+      "kill_completed_at": null,
+      "restart_ready_at": null,
+      "started_at": "2026-12-20T14:41:07.972+00:00",
+      "finished_at": "2026-12-20T14:41:11.323+00:00",
+      "run_index": 0,
+      "baseline_completion_time_seconds": 0.15700000000651926,
+      "completion_time_overhead_seconds": 0.9679999999934807
+    },
+    {
+      "scenario": "lost_publish_ack_kill",
+      "temporal_address": "localhost:7233",
+      "task_queue": "recovery-lost_publish_ack_kill-0c0ab9f4",
+      "job_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+      "workflow_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+      "status": "SUCCEEDED",
+      "error": null,
+      "steps_completed": 1,
+      "report": "The answer.",
+      "report_uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-lost_publish_ack_kill-29p96qsz/storage/reports/tenant-recovery/job-4d0373f4-75d2-4f7f-bda4-847de367fadc/final.md",
+      "publication": {
+        "publication_id": "pub-ce4ca3a50eac1f80",
+        "idempotency_key": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc:publish:final",
+        "uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-lost_publish_ack_kill-29p96qsz/storage/reports/publications/pub-ce4ca3a50eac1f80.json",
+        "duplicate": true
+      },
+      "result": {
+        "job_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+        "status": "SUCCEEDED",
+        "steps_completed": 1,
+        "report": "The answer.",
+        "report_uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-lost_publish_ack_kill-29p96qsz/storage/reports/tenant-recovery/job-4d0373f4-75d2-4f7f-bda4-847de367fadc/final.md",
+        "publication": {
+          "publication_id": "pub-ce4ca3a50eac1f80",
+          "idempotency_key": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc:publish:final",
+          "uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/recovery-lost_publish_ack_kill-29p96qsz/storage/reports/publications/pub-ce4ca3a50eac1f80.json",
+          "duplicate": true
+        },
+        "error": null,
+        "draft_id": null,
+        "draft_uri": null,
+        "rejection_reason": null
+      },
+      "measurements": {
+        "completion_time_seconds": 4.110000000000582,
+        "kill_to_restart_seconds": 2.172000000005937,
+        "kill_completion_to_restart_seconds": 1.9060000000026776,
+        "restart_to_resumed_seconds": 0.7810000000026776,
+        "restart_to_completion_seconds": 1.812999999994645,
+        "trigger_to_kill_seconds": 0.014999999999417923,
+        "repeated_llm_calls": 0,
+        "repeated_tool_calls": 0,
+        "repeated_publish_calls": 1,
+        "duplicate_logical_publications": 0,
+        "publication_duplicate_flag": true,
+        "llm_attempts_by_step": {
+          "0": [
+            1
+          ]
+        },
+        "tool_attempts_by_step": {},
+        "publish_attempts": [
+          1,
+          2
+        ],
+        "attempt_timestamps": [
+          {
+            "timestamp": "2026-12-20T14:41:13.290+00:00",
+            "monotonic": 104834.125,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "started",
+            "pid": 22172
+          },
+          {
+            "timestamp": "2026-12-20T14:41:13.290+00:00",
+            "monotonic": 104834.125,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "succeeded",
+            "pid": 22172
+          },
+          {
+            "timestamp": "2026-12-20T14:41:13.324+00:00",
+            "monotonic": 104834.156,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "started",
+            "pid": 22172
+          },
+          {
+            "timestamp": "2026-12-20T14:41:13.359+00:00",
+            "monotonic": 104834.203,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "published",
+            "pid": 22172
+          },
+          {
+            "timestamp": "2026-12-20T14:41:13.360+00:00",
+            "monotonic": 104834.203,
+            "activity": "publish_report",
+            "attempt": 1,
+            "step": null,
+            "outcome": "blocked",
+            "pid": 22172
+          },
+          {
+            "timestamp": "2026-12-20T14:41:16.331+00:00",
+            "monotonic": 104837.171,
+            "activity": "publish_report",
+            "attempt": 2,
+            "step": null,
+            "outcome": "started",
+            "pid": 17100
+          },
+          {
+            "timestamp": "2026-12-20T14:41:16.335+00:00",
+            "monotonic": 104837.171,
+            "activity": "publish_report",
+            "attempt": 2,
+            "step": null,
+            "outcome": "published",
+            "pid": 17100
+          },
+          {
+            "timestamp": "2026-12-20T14:41:16.335+00:00",
+            "monotonic": 104837.171,
+            "activity": "publish_report",
+            "attempt": 2,
+            "step": null,
+            "outcome": "succeeded",
+            "pid": 17100
+          }
+        ]
+      },
+      "simulator_log": [
+        {
+          "timestamp": "2026-12-20T14:41:13.290+00:00",
+          "monotonic": 104834.125,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+          "outcome": "started",
+          "pid": 22172,
+          "activity_id": "1",
+          "workflow_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+          "workflow_run_id": "01a293e6-4c32-7701-bd53-34f547b068f8",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:13.290+00:00",
+          "monotonic": 104834.125,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+          "outcome": "succeeded",
+          "pid": 22172,
+          "activity_id": "1",
+          "workflow_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+          "workflow_run_id": "01a293e6-4c32-7701-bd53-34f547b068f8",
+          "decision": "COMPLETE",
+          "tool_name": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:13.324+00:00",
+          "monotonic": 104834.156,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+          "outcome": "started",
+          "pid": 22172,
+          "activity_id": "3",
+          "workflow_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+          "workflow_run_id": "01a293e6-4c32-7701-bd53-34f547b068f8",
+          "idempotency_key": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc:publish:final",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:13.359+00:00",
+          "monotonic": 104834.203,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+          "outcome": "published",
+          "pid": 22172,
+          "activity_id": "3",
+          "workflow_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+          "workflow_run_id": "01a293e6-4c32-7701-bd53-34f547b068f8",
+          "publication_id": "pub-ce4ca3a50eac1f80",
+          "duplicate": false,
+          "idempotency_key": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc:publish:final"
+        },
+        {
+          "timestamp": "2026-12-20T14:41:13.360+00:00",
+          "monotonic": 104834.203,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "job_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+          "outcome": "blocked",
+          "pid": 22172,
+          "activity_id": "3",
+          "workflow_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+          "workflow_run_id": "01a293e6-4c32-7701-bd53-34f547b068f8",
+          "block_seconds": 30.0,
+          "publication_id": "pub-ce4ca3a50eac1f80",
+          "duplicate": false
+        },
+        {
+          "timestamp": "2026-12-20T14:41:16.331+00:00",
+          "monotonic": 104837.171,
+          "activity": "publish_report",
+          "attempt": 2,
+          "step": null,
+          "job_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+          "outcome": "started",
+          "pid": 17100,
+          "activity_id": "3",
+          "workflow_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+          "workflow_run_id": "01a293e6-4c32-7701-bd53-34f547b068f8",
+          "idempotency_key": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc:publish:final",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:16.335+00:00",
+          "monotonic": 104837.171,
+          "activity": "publish_report",
+          "attempt": 2,
+          "step": null,
+          "job_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+          "outcome": "published",
+          "pid": 17100,
+          "activity_id": "3",
+          "workflow_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+          "workflow_run_id": "01a293e6-4c32-7701-bd53-34f547b068f8",
+          "publication_id": "pub-ce4ca3a50eac1f80",
+          "duplicate": true,
+          "idempotency_key": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc:publish:final"
+        },
+        {
+          "timestamp": "2026-12-20T14:41:16.335+00:00",
+          "monotonic": 104837.171,
+          "activity": "publish_report",
+          "attempt": 2,
+          "step": null,
+          "job_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+          "outcome": "succeeded",
+          "pid": 17100,
+          "activity_id": "3",
+          "workflow_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+          "workflow_run_id": "01a293e6-4c32-7701-bd53-34f547b068f8",
+          "publication_id": "pub-ce4ca3a50eac1f80",
+          "duplicate": true,
+          "idempotency_key": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc:publish:final"
+        }
+      ],
+      "attempt_timestamps": [
+        {
+          "timestamp": "2026-12-20T14:41:13.290+00:00",
+          "monotonic": 104834.125,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "started",
+          "pid": 22172
+        },
+        {
+          "timestamp": "2026-12-20T14:41:13.290+00:00",
+          "monotonic": 104834.125,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "succeeded",
+          "pid": 22172
+        },
+        {
+          "timestamp": "2026-12-20T14:41:13.324+00:00",
+          "monotonic": 104834.156,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "started",
+          "pid": 22172
+        },
+        {
+          "timestamp": "2026-12-20T14:41:13.359+00:00",
+          "monotonic": 104834.203,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "published",
+          "pid": 22172
+        },
+        {
+          "timestamp": "2026-12-20T14:41:13.360+00:00",
+          "monotonic": 104834.203,
+          "activity": "publish_report",
+          "attempt": 1,
+          "step": null,
+          "outcome": "blocked",
+          "pid": 22172
+        },
+        {
+          "timestamp": "2026-12-20T14:41:16.331+00:00",
+          "monotonic": 104837.171,
+          "activity": "publish_report",
+          "attempt": 2,
+          "step": null,
+          "outcome": "started",
+          "pid": 17100
+        },
+        {
+          "timestamp": "2026-12-20T14:41:16.335+00:00",
+          "monotonic": 104837.171,
+          "activity": "publish_report",
+          "attempt": 2,
+          "step": null,
+          "outcome": "published",
+          "pid": 17100
+        },
+        {
+          "timestamp": "2026-12-20T14:41:16.335+00:00",
+          "monotonic": 104837.171,
+          "activity": "publish_report",
+          "attempt": 2,
+          "step": null,
+          "outcome": "succeeded",
+          "pid": 17100
+        }
+      ],
+      "sqlite_rows_total": 1,
+      "sqlite_rows_for_key": 1,
+      "worker_pids": [
+        22172,
+        17100
+      ],
+      "worker_starts": [
+        {
+          "pid": 22172,
+          "ready_at": "2026-12-20T14:41:13.223+00:00",
+          "ready_monotonic": 104834.062
+        },
+        {
+          "pid": 17100,
+          "ready_at": "2026-12-20T14:41:15.557+00:00",
+          "ready_monotonic": 104836.39
+        }
+      ],
+      "trigger_entry": {
+        "timestamp": "2026-12-20T14:41:13.360+00:00",
+        "monotonic": 104834.203,
+        "activity": "publish_report",
+        "attempt": 1,
+        "step": null,
+        "job_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+        "outcome": "blocked",
+        "pid": 22172,
+        "activity_id": "3",
+        "workflow_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+        "workflow_run_id": "01a293e6-4c32-7701-bd53-34f547b068f8",
+        "block_seconds": 30.0,
+        "publication_id": "pub-ce4ca3a50eac1f80",
+        "duplicate": false
+      },
+      "trigger_source": "log",
+      "history_at_kill": null,
+      "kill_point": "after publish_report real publish, before ack (blocked)",
+      "kill_landed_during": "publish_report attempt 1 (blocked)",
+      "task_timeout_seconds": null,
+      "timeout_overrides": {
+        "decide_timeout_seconds": 2.0,
+        "tool_timeout_seconds": 2.0,
+        "storage_timeout_seconds": 2.0
+      },
+      "job": {
+        "job_id": "job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+        "tenant_id": "tenant-recovery",
+        "created_at": "2026-12-20T14:40:39.727839+00:00",
+        "deadline_at": "2026-12-20T14:42:39.727839+00:00",
+        "priority": 0,
+        "idempotency_key": "tenant-recovery:job-4d0373f4-75d2-4f7f-bda4-847de367fadc",
+        "document_ids": [],
+        "question": "Who is the individual?",
+        "require_approval": false,
+        "max_steps": 16,
+        "decide_timeout_seconds": 2.0,
+        "tool_timeout_seconds": 2.0,
+        "storage_timeout_seconds": 2.0
+      },
+      "config": {
+        "decisions": [
+          {
+            "step": 0,
+            "action": "COMPLETE",
+            "report": "The answer."
+          }
+        ],
+        "publish": {
+          "lost_ack": "block",
+          "lost_ack_attempts": [
+            1
+          ],
+          "block_seconds": 30.0
+        }
+      },
+      "metadata": {},
+      "workflow_started_at": "2026-12-20T14:41:13.263+00:00",
+      "completed_at": "2026-12-20T14:41:17.367+00:00",
+      "kill_issued_at": "2026-12-20T14:41:13.387+00:00",
+      "kill_completed_at": "2026-12-20T14:41:13.649+00:00",
+      "restart_ready_at": "2026-12-20T14:41:15.557+00:00",
+      "started_at": "2026-12-20T14:41:11.333+00:00",
+      "finished_at": "2026-12-20T14:41:17.887+00:00",
+      "run_index": 0,
+      "baseline_completion_time_seconds": 0.15700000000651926,
+      "completion_time_overhead_seconds": 3.952999999994063
+    },
+    {
+      "scenario": "transient_retries",
+      "temporal_address": "localhost:7233",
+      "task_queue": "recovery-transient_retries-8c9555c0",
+      "job_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+      "workflow_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+      "status": "FAILED",
+      "error": "activity_failed:Activity task failed: TransientError: transient tool failure",
+      "steps_completed": 0,
+      "report": null,
+      "report_uri": null,
+      "publication": null,
+      "result": {
+        "job_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+        "status": "FAILED",
+        "steps_completed": 0,
+        "report": null,
+        "report_uri": null,
+        "publication": null,
+        "error": "activity_failed:Activity task failed: TransientError: transient tool failure",
+        "draft_id": null,
+        "draft_uri": null,
+        "rejection_reason": null
+      },
+      "measurements": {
+        "completion_time_seconds": 3.0939999999973224,
+        "kill_to_restart_seconds": null,
+        "kill_completion_to_restart_seconds": null,
+        "restart_to_resumed_seconds": null,
+        "restart_to_completion_seconds": null,
+        "trigger_to_kill_seconds": null,
+        "repeated_llm_calls": 0,
+        "repeated_tool_calls": 2,
+        "repeated_publish_calls": 0,
+        "duplicate_logical_publications": 0,
+        "publication_duplicate_flag": null,
+        "llm_attempts_by_step": {
+          "0": [
+            1
+          ]
+        },
+        "tool_attempts_by_step": {
+          "0": [
+            1,
+            2,
+            3
+          ]
+        },
+        "publish_attempts": [],
+        "attempt_timestamps": [
+          {
+            "timestamp": "2026-12-20T14:41:19.931+00:00",
+            "monotonic": 104840.765,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "started",
+            "pid": 1312
+          },
+          {
+            "timestamp": "2026-12-20T14:41:19.931+00:00",
+            "monotonic": 104840.765,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "succeeded",
+            "pid": 1312
+          },
+          {
+            "timestamp": "2026-12-20T14:41:19.947+00:00",
+            "monotonic": 104840.781,
+            "activity": "execute_tool",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "started",
+            "pid": 1312
+          },
+          {
+            "timestamp": "2026-12-20T14:41:19.947+00:00",
+            "monotonic": 104840.781,
+            "activity": "execute_tool",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "failed",
+            "pid": 1312
+          },
+          {
+            "timestamp": "2026-12-20T14:41:20.959+00:00",
+            "monotonic": 104841.796,
+            "activity": "execute_tool",
+            "attempt": 2,
+            "step": 0,
+            "outcome": "started",
+            "pid": 1312
+          },
+          {
+            "timestamp": "2026-12-20T14:41:20.959+00:00",
+            "monotonic": 104841.796,
+            "activity": "execute_tool",
+            "attempt": 2,
+            "step": 0,
+            "outcome": "failed",
+            "pid": 1312
+          },
+          {
+            "timestamp": "2026-12-20T14:41:22.971+00:00",
+            "monotonic": 104843.812,
+            "activity": "execute_tool",
+            "attempt": 3,
+            "step": 0,
+            "outcome": "started",
+            "pid": 1312
+          },
+          {
+            "timestamp": "2026-12-20T14:41:22.972+00:00",
+            "monotonic": 104843.812,
+            "activity": "execute_tool",
+            "attempt": 3,
+            "step": 0,
+            "outcome": "failed",
+            "pid": 1312
+          }
+        ]
+      },
+      "simulator_log": [
+        {
+          "timestamp": "2026-12-20T14:41:19.931+00:00",
+          "monotonic": 104840.765,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+          "outcome": "started",
+          "pid": 1312,
+          "activity_id": "1",
+          "workflow_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+          "workflow_run_id": "01a293e6-6621-76ad-b179-ac62b403c540",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:19.931+00:00",
+          "monotonic": 104840.765,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+          "outcome": "succeeded",
+          "pid": 1312,
+          "activity_id": "1",
+          "workflow_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+          "workflow_run_id": "01a293e6-6621-76ad-b179-ac62b403c540",
+          "decision": "CALL_TOOL",
+          "tool_name": "keyword_search"
+        },
+        {
+          "timestamp": "2026-12-20T14:41:19.947+00:00",
+          "monotonic": 104840.781,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+          "outcome": "started",
+          "pid": 1312,
+          "activity_id": "2",
+          "workflow_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+          "workflow_run_id": "01a293e6-6621-76ad-b179-ac62b403c540",
+          "tool_name": "keyword_search",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:19.947+00:00",
+          "monotonic": 104840.781,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+          "outcome": "failed",
+          "pid": 1312,
+          "activity_id": "2",
+          "workflow_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+          "workflow_run_id": "01a293e6-6621-76ad-b179-ac62b403c540",
+          "error_type": "TransientError",
+          "error_message": "transient tool failure",
+          "non_retryable": false
+        },
+        {
+          "timestamp": "2026-12-20T14:41:20.959+00:00",
+          "monotonic": 104841.796,
+          "activity": "execute_tool",
+          "attempt": 2,
+          "step": 0,
+          "job_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+          "outcome": "started",
+          "pid": 1312,
+          "activity_id": "2",
+          "workflow_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+          "workflow_run_id": "01a293e6-6621-76ad-b179-ac62b403c540",
+          "tool_name": "keyword_search",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:20.959+00:00",
+          "monotonic": 104841.796,
+          "activity": "execute_tool",
+          "attempt": 2,
+          "step": 0,
+          "job_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+          "outcome": "failed",
+          "pid": 1312,
+          "activity_id": "2",
+          "workflow_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+          "workflow_run_id": "01a293e6-6621-76ad-b179-ac62b403c540",
+          "error_type": "TransientError",
+          "error_message": "transient tool failure",
+          "non_retryable": false
+        },
+        {
+          "timestamp": "2026-12-20T14:41:22.971+00:00",
+          "monotonic": 104843.812,
+          "activity": "execute_tool",
+          "attempt": 3,
+          "step": 0,
+          "job_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+          "outcome": "started",
+          "pid": 1312,
+          "activity_id": "2",
+          "workflow_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+          "workflow_run_id": "01a293e6-6621-76ad-b179-ac62b403c540",
+          "tool_name": "keyword_search",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:22.972+00:00",
+          "monotonic": 104843.812,
+          "activity": "execute_tool",
+          "attempt": 3,
+          "step": 0,
+          "job_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+          "outcome": "failed",
+          "pid": 1312,
+          "activity_id": "2",
+          "workflow_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+          "workflow_run_id": "01a293e6-6621-76ad-b179-ac62b403c540",
+          "error_type": "TransientError",
+          "error_message": "transient tool failure",
+          "non_retryable": false
+        }
+      ],
+      "attempt_timestamps": [
+        {
+          "timestamp": "2026-12-20T14:41:19.931+00:00",
+          "monotonic": 104840.765,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "started",
+          "pid": 1312
+        },
+        {
+          "timestamp": "2026-12-20T14:41:19.931+00:00",
+          "monotonic": 104840.765,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "succeeded",
+          "pid": 1312
+        },
+        {
+          "timestamp": "2026-12-20T14:41:19.947+00:00",
+          "monotonic": 104840.781,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "started",
+          "pid": 1312
+        },
+        {
+          "timestamp": "2026-12-20T14:41:19.947+00:00",
+          "monotonic": 104840.781,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "failed",
+          "pid": 1312
+        },
+        {
+          "timestamp": "2026-12-20T14:41:20.959+00:00",
+          "monotonic": 104841.796,
+          "activity": "execute_tool",
+          "attempt": 2,
+          "step": 0,
+          "outcome": "started",
+          "pid": 1312
+        },
+        {
+          "timestamp": "2026-12-20T14:41:20.959+00:00",
+          "monotonic": 104841.796,
+          "activity": "execute_tool",
+          "attempt": 2,
+          "step": 0,
+          "outcome": "failed",
+          "pid": 1312
+        },
+        {
+          "timestamp": "2026-12-20T14:41:22.971+00:00",
+          "monotonic": 104843.812,
+          "activity": "execute_tool",
+          "attempt": 3,
+          "step": 0,
+          "outcome": "started",
+          "pid": 1312
+        },
+        {
+          "timestamp": "2026-12-20T14:41:22.972+00:00",
+          "monotonic": 104843.812,
+          "activity": "execute_tool",
+          "attempt": 3,
+          "step": 0,
+          "outcome": "failed",
+          "pid": 1312
+        }
+      ],
+      "sqlite_rows_total": 0,
+      "sqlite_rows_for_key": 0,
+      "worker_pids": [
+        1312
+      ],
+      "worker_starts": [
+        {
+          "pid": 1312,
+          "ready_at": "2026-12-20T14:41:19.848+00:00",
+          "ready_monotonic": 104840.687
+        }
+      ],
+      "trigger_entry": null,
+      "trigger_source": null,
+      "history_at_kill": null,
+      "kill_point": null,
+      "kill_landed_during": null,
+      "task_timeout_seconds": null,
+      "timeout_overrides": {
+        "decide_timeout_seconds": 2.0,
+        "tool_timeout_seconds": 2.0,
+        "storage_timeout_seconds": 2.0
+      },
+      "job": {
+        "job_id": "job-4325dd90-353c-4aa3-9678-4775a17abe58",
+        "tenant_id": "tenant-recovery",
+        "created_at": "2026-12-20T14:40:39.727839+00:00",
+        "deadline_at": "2026-12-20T14:42:39.727839+00:00",
+        "priority": 0,
+        "idempotency_key": "tenant-recovery:job-4325dd90-353c-4aa3-9678-4775a17abe58",
+        "document_ids": [],
+        "question": "Who is the individual?",
+        "require_approval": false,
+        "max_steps": 16,
+        "decide_timeout_seconds": 2.0,
+        "tool_timeout_seconds": 2.0,
+        "storage_timeout_seconds": 2.0
+      },
+      "config": {
+        "decisions": [
+          {
+            "step": 0,
+            "action": "CALL_TOOL",
+            "tool_name": "keyword_search",
+            "arguments": {
+              "query": "ozempic"
+            },
+            "tool_call_id": "call-1"
+          },
+          {
+            "step": 1,
+            "action": "COMPLETE",
+            "report": "The answer."
+          }
+        ],
+        "tool_results": [
+          {
+            "step": 0,
+            "tool_name": "keyword_search",
+            "content": "result for keyword_search"
+          }
+        ],
+        "errors": [
+          {
+            "activity": "execute_tool",
+            "step": 0,
+            "attempts": [
+              1,
+              2,
+              3
+            ],
+            "kind": "transient",
+            "type": "TransientError",
+            "message": "transient tool failure"
+          }
+        ]
+      },
+      "metadata": {},
+      "workflow_started_at": "2026-12-20T14:41:19.901+00:00",
+      "completed_at": "2026-12-20T14:41:22.991+00:00",
+      "kill_issued_at": null,
+      "kill_completed_at": null,
+      "restart_ready_at": null,
+      "started_at": "2026-12-20T14:41:17.892+00:00",
+      "finished_at": "2026-12-20T14:41:23.255+00:00",
+      "run_index": 0,
+      "baseline_completion_time_seconds": 0.15700000000651926,
+      "completion_time_overhead_seconds": 2.936999999990803
+    },
+    {
+      "scenario": "permanent_error",
+      "temporal_address": "localhost:7233",
+      "task_queue": "recovery-permanent_error-abd5b585",
+      "job_id": "job-712f38c6-ab72-4d91-9a93-1895bb7fb8c2",
+      "workflow_id": "job-712f38c6-ab72-4d91-9a93-1895bb7fb8c2",
+      "status": "FAILED",
+      "error": "activity_failed:Activity task failed: InvalidInput: permanent tool failure",
+      "steps_completed": 0,
+      "report": null,
+      "report_uri": null,
+      "publication": null,
+      "result": {
+        "job_id": "job-712f38c6-ab72-4d91-9a93-1895bb7fb8c2",
+        "status": "FAILED",
+        "steps_completed": 0,
+        "report": null,
+        "report_uri": null,
+        "publication": null,
+        "error": "activity_failed:Activity task failed: InvalidInput: permanent tool failure",
+        "draft_id": null,
+        "draft_uri": null,
+        "rejection_reason": null
+      },
+      "measurements": {
+        "completion_time_seconds": 0.07800000000861473,
+        "kill_to_restart_seconds": null,
+        "kill_completion_to_restart_seconds": null,
+        "restart_to_resumed_seconds": null,
+        "restart_to_completion_seconds": null,
+        "trigger_to_kill_seconds": null,
+        "repeated_llm_calls": 0,
+        "repeated_tool_calls": 0,
+        "repeated_publish_calls": 0,
+        "duplicate_logical_publications": 0,
+        "publication_duplicate_flag": null,
+        "llm_attempts_by_step": {
+          "0": [
+            1
+          ]
+        },
+        "tool_attempts_by_step": {
+          "0": [
+            1
+          ]
+        },
+        "publish_attempts": [],
+        "attempt_timestamps": [
+          {
+            "timestamp": "2026-12-20T14:41:25.282+00:00",
+            "monotonic": 104846.125,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "started",
+            "pid": 11200
+          },
+          {
+            "timestamp": "2026-12-20T14:41:25.282+00:00",
+            "monotonic": 104846.125,
+            "activity": "decide_next_action",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "succeeded",
+            "pid": 11200
+          },
+          {
+            "timestamp": "2026-12-20T14:41:25.297+00:00",
+            "monotonic": 104846.14,
+            "activity": "execute_tool",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "started",
+            "pid": 11200
+          },
+          {
+            "timestamp": "2026-12-20T14:41:25.297+00:00",
+            "monotonic": 104846.14,
+            "activity": "execute_tool",
+            "attempt": 1,
+            "step": 0,
+            "outcome": "failed",
+            "pid": 11200
+          }
+        ]
+      },
+      "simulator_log": [
+        {
+          "timestamp": "2026-12-20T14:41:25.282+00:00",
+          "monotonic": 104846.125,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-712f38c6-ab72-4d91-9a93-1895bb7fb8c2",
+          "outcome": "started",
+          "pid": 11200,
+          "activity_id": "1",
+          "workflow_id": "job-712f38c6-ab72-4d91-9a93-1895bb7fb8c2",
+          "workflow_run_id": "01a293e6-7b07-76ef-a802-e9551adfe47f",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:25.282+00:00",
+          "monotonic": 104846.125,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-712f38c6-ab72-4d91-9a93-1895bb7fb8c2",
+          "outcome": "succeeded",
+          "pid": 11200,
+          "activity_id": "1",
+          "workflow_id": "job-712f38c6-ab72-4d91-9a93-1895bb7fb8c2",
+          "workflow_run_id": "01a293e6-7b07-76ef-a802-e9551adfe47f",
+          "decision": "CALL_TOOL",
+          "tool_name": "keyword_search"
+        },
+        {
+          "timestamp": "2026-12-20T14:41:25.297+00:00",
+          "monotonic": 104846.14,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-712f38c6-ab72-4d91-9a93-1895bb7fb8c2",
+          "outcome": "started",
+          "pid": 11200,
+          "activity_id": "2",
+          "workflow_id": "job-712f38c6-ab72-4d91-9a93-1895bb7fb8c2",
+          "workflow_run_id": "01a293e6-7b07-76ef-a802-e9551adfe47f",
+          "tool_name": "keyword_search",
+          "delay_seconds": null
+        },
+        {
+          "timestamp": "2026-12-20T14:41:25.297+00:00",
+          "monotonic": 104846.14,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "job_id": "job-712f38c6-ab72-4d91-9a93-1895bb7fb8c2",
+          "outcome": "failed",
+          "pid": 11200,
+          "activity_id": "2",
+          "workflow_id": "job-712f38c6-ab72-4d91-9a93-1895bb7fb8c2",
+          "workflow_run_id": "01a293e6-7b07-76ef-a802-e9551adfe47f",
+          "error_type": "InvalidInput",
+          "error_message": "permanent tool failure",
+          "non_retryable": true
+        }
+      ],
+      "attempt_timestamps": [
+        {
+          "timestamp": "2026-12-20T14:41:25.282+00:00",
+          "monotonic": 104846.125,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "started",
+          "pid": 11200
+        },
+        {
+          "timestamp": "2026-12-20T14:41:25.282+00:00",
+          "monotonic": 104846.125,
+          "activity": "decide_next_action",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "succeeded",
+          "pid": 11200
+        },
+        {
+          "timestamp": "2026-12-20T14:41:25.297+00:00",
+          "monotonic": 104846.14,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "started",
+          "pid": 11200
+        },
+        {
+          "timestamp": "2026-12-20T14:41:25.297+00:00",
+          "monotonic": 104846.14,
+          "activity": "execute_tool",
+          "attempt": 1,
+          "step": 0,
+          "outcome": "failed",
+          "pid": 11200
+        }
+      ],
+      "sqlite_rows_total": 0,
+      "sqlite_rows_for_key": 0,
+      "worker_pids": [
+        11200
+      ],
+      "worker_starts": [
+        {
+          "pid": 11200,
+          "ready_at": "2026-12-20T14:41:25.229+00:00",
+          "ready_monotonic": 104846.062
+        }
+      ],
+      "trigger_entry": null,
+      "trigger_source": null,
+      "history_at_kill": null,
+      "kill_point": null,
+      "kill_landed_during": null,
+      "task_timeout_seconds": null,
+      "timeout_overrides": {
+        "decide_timeout_seconds": 2.0,
+        "tool_timeout_seconds": 2.0,
+        "storage_timeout_seconds": 2.0
+      },
+      "job": {
+        "job_id": "job-712f38c6-ab72-4d91-9a93-1895bb7fb8c2",
+        "tenant_id": "tenant-recovery",
+        "created_at": "2026-12-20T14:40:39.727839+00:00",
+        "deadline_at": "2026-12-20T14:42:39.727839+00:00",
+        "priority": 0,
+        "idempotency_key": "tenant-recovery:job-712f38c6-ab72-4d91-9a93-1895bb7fb8c2",
+        "document_ids": [],
+        "question": "Who is the individual?",
+        "require_approval": false,
+        "max_steps": 16,
+        "decide_timeout_seconds": 2.0,
+        "tool_timeout_seconds": 2.0,
+        "storage_timeout_seconds": 2.0
+      },
+      "config": {
+        "decisions": [
+          {
+            "step": 0,
+            "action": "CALL_TOOL",
+            "tool_name": "keyword_search",
+            "arguments": {
+              "query": "ozempic"
+            },
+            "tool_call_id": "call-1"
+          },
+          {
+            "step": 1,
+            "action": "COMPLETE",
+            "report": "The answer."
+          }
+        ],
+        "tool_results": [
+          {
+            "step": 0,
+            "tool_name": "keyword_search",
+            "content": "result for keyword_search"
+          }
+        ],
+        "errors": [
+          {
+            "activity": "execute_tool",
+            "step": 0,
+            "attempts": [
+              1
+            ],
+            "kind": "permanent",
+            "type": "InvalidInput",
+            "message": "permanent tool failure"
+          }
+        ]
+      },
+      "metadata": {},
+      "workflow_started_at": "2026-12-20T14:41:25.249+00:00",
+      "completed_at": "2026-12-20T14:41:25.316+00:00",
+      "kill_issued_at": null,
+      "kill_completed_at": null,
+      "restart_ready_at": null,
+      "started_at": "2026-12-20T14:41:23.263+00:00",
+      "finished_at": "2026-12-20T14:41:25.588+00:00",
+      "run_index": 0,
+      "baseline_completion_time_seconds": 0.15700000000651926,
+      "completion_time_overhead_seconds": -0.07899999999790452
+    }
+  ]
+}

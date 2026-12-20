@@ -60,6 +60,11 @@ class JobInput:
     question: str
     require_approval: bool = False
     max_steps: int = 16
+    # Optional deterministic start-to-close timeout overrides for experiments
+    # and tests. ``None`` keeps the production defaults in ``workflows.py``.
+    decide_timeout_seconds: float | None = None
+    tool_timeout_seconds: float | None = None
+    storage_timeout_seconds: float | None = None
 
 
 @dataclass

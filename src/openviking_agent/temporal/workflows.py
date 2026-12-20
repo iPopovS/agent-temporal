@@ -117,6 +117,13 @@ def _as_utc(value: datetime) -> datetime:
     return value.astimezone(UTC)
 
 
+def _timeout_override(seconds: float | None, default: timedelta) -> timedelta:
+    """Return a deterministic timeout override, or the production default."""
+    if seconds is None:
+        return default
+    return timedelta(seconds=seconds)
+
+
 def _workflow_info_or_none():
     try:
         return workflow.info()
@@ -239,7 +246,9 @@ class AgentJobWorkflow:
                         pending_draft=self._pending_draft,
                     ),
                     result_type=DecisionResult,
-                    start_to_close=DECIDE_TIMEOUT,
+                    start_to_close=_timeout_override(
+                        job.decide_timeout_seconds, DECIDE_TIMEOUT
+                    ),
                     schedule_to_close=DECIDE_SCHEDULE_TIMEOUT,
                     retry_policy=DECIDE_RETRY,
                 )
@@ -283,7 +292,11 @@ class AgentJobWorkflow:
         except ActivityError as exc:
             if self._deadline_expired():
                 return self._finish(STATUS_TIMED_OUT, error=ERROR_DEADLINE_EXPIRED)
-            return self._finish(STATUS_FAILED, error=f"activity_failed:{exc}")
+            detail = str(exc)
+            cause = getattr(exc, "cause", None)
+            if cause is not None:
+                detail = f"{detail}: {cause}"
+            return self._finish(STATUS_FAILED, error=f"activity_failed:{detail}")
 
     async def _handle_tool(self, job: JobInput, decision: Decision) -> None:
         assert self._state is not None
@@ -308,7 +321,7 @@ class AgentJobWorkflow:
                 arguments=dict(decision.arguments),
             ),
             result_type=ToolResult,
-            start_to_close=TOOL_TIMEOUT,
+            start_to_close=_timeout_override(job.tool_timeout_seconds, TOOL_TIMEOUT),
             schedule_to_close=TOOL_SCHEDULE_TIMEOUT,
             retry_policy=TOOL_RETRY,
         )
@@ -368,7 +381,9 @@ class AgentJobWorkflow:
                 content=draft_text,
             ),
             result_type=DraftRef,
-            start_to_close=STORAGE_TIMEOUT,
+            start_to_close=_timeout_override(
+                job.storage_timeout_seconds, STORAGE_TIMEOUT
+            ),
             schedule_to_close=STORAGE_SCHEDULE_TIMEOUT,
             retry_policy=STORAGE_RETRY,
         )
@@ -463,7 +478,9 @@ class AgentJobWorkflow:
                 step_number=step_number,
             ),
             result_type=ReportRef,
-            start_to_close=STORAGE_TIMEOUT,
+            start_to_close=_timeout_override(
+                job.storage_timeout_seconds, STORAGE_TIMEOUT
+            ),
             schedule_to_close=STORAGE_SCHEDULE_TIMEOUT,
             retry_policy=STORAGE_RETRY,
         )
@@ -497,7 +514,9 @@ class AgentJobWorkflow:
                 idempotency_key=idempotency_key,
             ),
             result_type=PublishResult,
-            start_to_close=STORAGE_TIMEOUT,
+            start_to_close=_timeout_override(
+                job.storage_timeout_seconds, STORAGE_TIMEOUT
+            ),
             schedule_to_close=STORAGE_SCHEDULE_TIMEOUT,
             retry_policy=PUBLISH_RETRY,
         )

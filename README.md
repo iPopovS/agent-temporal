@@ -72,3 +72,71 @@ during history replay. Activity logs use `activity.logger`; retries are
 distinguished by `attempt`. Sensitive keys (API keys, tokens, secrets,
 passwords) are redacted and large values are truncated to 500 characters.
 
+## Temporal recovery experiments
+
+Deterministic recovery experiments live in `experiments/` and use the existing
+Temporal server (`TEMPORAL_ADDRESS` or `localhost:7233`). They never call a real
+LLM or OpenViking; only the simulator `publish_report` wrapper touches the real
+local `SqlitePublicationStore` so publication idempotency is exercised for real.
+
+Run from the repository root:
+
+```bash
+python experiments/recovery_experiments.py
+```
+
+or with `uv`:
+
+```bash
+uv run python experiments/recovery_experiments.py
+```
+
+Useful options: `--runs N`, `--scenario NAME` (repeatable), `--output-dir DIR`,
+`--address HOST:PORT`, `--timeout SECONDS`.
+
+Scenarios:
+
+| Scenario | What it exercises |
+| --- | --- |
+| `baseline` | No failure; completion-time reference. |
+| `between_steps_kill` | **Strict between-steps termination**: the worker is killed after the previous Activity's `ActivityTaskCompleted` event and before the next Activity's `ActivityTaskScheduled`/`ActivityTaskStarted` events. Verified from Workflow history at the kill point. |
+| `next_activity_gated_kill` | **Gate-based termination**: the next Activity has been scheduled and its simulator function has started and is blocked at a gate. This is **not** equivalent to the strict between-steps scenario. |
+| `tool_kill` | Worker killed during `execute_tool` attempt 1; retried as attempt 2. |
+| `llm_kill` | Worker killed during `decide_next_action` attempt 1; retried as attempt 2. |
+| `lost_publish_ack` | Real publish succeeds, then a retryable lost-ack error; retry returns `duplicate=True`. |
+| `lost_publish_ack_kill` | Real publish succeeds, then blocks; worker killed; retry returns `duplicate=True`. |
+| `transient_retries` | Three attempts with ~1s and ~2s delays, final `FAILED` with the Activity error cause. |
+| `permanent_error` | One attempt, final `FAILED` with the Activity error cause. |
+
+Raw measurements are written to:
+
+- `experiments/results/recovery_experiments.json`
+- `experiments/results/recovery_experiments.csv`
+
+The JSON includes the simulator per-attempt log, attempt timestamps, recovery
+times (`kill_to_restart_seconds`, `restart_to_resumed_seconds`,
+`restart_to_completion_seconds`), completion time with/without failure,
+repeated LLM/tool/publish calls, duplicate logical publications, SQLite row
+counts, worker PIDs, and `history_at_kill` for the two step-boundary scenarios.
+
+### Test-only experiment controls
+
+- `JobInput` has optional deterministic start-to-close timeout overrides
+  (`decide_timeout_seconds`, `tool_timeout_seconds`,
+  `storage_timeout_seconds`). `None` keeps the production defaults in
+  `workflows.py`; the experiments use short overrides to stay fast.
+- The simulator worker (`openviking_agent.temporal.sim_worker`) is test-only.
+  For `between_steps_kill` it wraps
+  `temporalio.worker._workflow._WorkflowWorker._handle_activation` (pinned to
+  `temporalio 1.38.0`) to pause before processing the workflow task activation
+  that resolves the previous Activity result. The harness verifies history and
+  kills the worker while the next Activity has not been scheduled or started.
+- The strict scenario sets `task_timeout=2s` on `start_workflow` so the pending
+  workflow task retries quickly after the kill. The simulator worker also uses a
+  short `sticky_queue_schedule_to_start_timeout` to avoid the default 10s
+  sticky-queue fallback wait after a killed worker. Production `worker.py` and
+  Workflow behavior are unchanged.
+
+See `experiments/README.md` for the simulator config schema and result fields.
+
+
