@@ -43,3 +43,32 @@ Keyword search is also available standalone:
 python -m openviking_agent.keyword_search "ozempic stomach paralysis" -k 5
 ```
 
+## Temporal structured logs and traces
+
+The Temporal worker and starter emit JSON-line structured logs to stderr. Each
+record has a stable schema: `timestamp`, `level`, `event`, `message`, `job_id`,
+`tenant_id`, `workflow_id`, `workflow_run_id`, `workflow_type`, `step_number`,
+`activity_name`, `activity_id`, `attempt`, `tool_name`, `event_id`,
+`event_type`, `approval_id`, `decision`, `accepted`, `reason`, `status`,
+`outcome`, `publication_id`, `duplicate`, `error`, and `details`.
+
+The worker also writes one JSONL trace per job to
+`traces/temporal/{job_id}.jsonl` (override the base directory with
+`TEMPORAL_TRACE_DIR`). The starter writes to the same location when
+`TEMPORAL_TRACE_DIR` is set.
+
+Mapping to the CLI text trace (`traces/trace-*.txt`):
+
+| CLI trace | Temporal structured log |
+| --- | --- |
+| `[request]` | `workflow_started` (`details.question_length`) |
+| `[step N \| agent]` | `decision_action` (`step_number`, `decision`) |
+| `[step N \| call <tool>]` | `tool_step_started` (`step_number`, `tool_name`, `details.arguments`) |
+| `[step N \| result <tool>]` | `tool_step_finished` (`step_number`, `tool_name`, `details.result_preview`) |
+| `[answer]` | `workflow_finished` (`outcome`, `details.report_uri`) |
+
+Workflow logs use `workflow.logger`, which is replay-aware and skips records
+during history replay. Activity logs use `activity.logger`; retries are
+distinguished by `attempt`. Sensitive keys (API keys, tokens, secrets,
+passwords) are redacted and large values are truncated to 500 characters.
+

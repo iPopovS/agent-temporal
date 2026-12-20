@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import os
 import sys
-from typing import Optional
 
 from openviking_sdk import SyncHTTPClient
 from openviking_sdk.errors import OpenVikingError
@@ -77,7 +76,7 @@ def read_summary(
     uri: str,
     layer: str = "L0",
     *,
-    client: Optional[SyncHTTPClient] = None,
+    client: SyncHTTPClient | None = None,
 ) -> str:
     """Read the L0 (abstract) or L1 (overview) summary for a directory.
 
@@ -171,10 +170,10 @@ try:
             return f"No {_normalize_layer(layer)} summary is available for {uri}."
         return text
 
-    __all__ = ["read_summary", "make_client", "read_directory_summary"]
+    __all__ = ["make_client", "read_directory_summary", "read_summary"]
 except ImportError:  # pragma: no cover - langchain optional at import time
     read_directory_summary = None  # type: ignore[assignment]
-    __all__ = ["read_summary", "make_client"]
+    __all__ = ["make_client", "read_summary"]
 
 
 # ---------------------------------------------------------------------------

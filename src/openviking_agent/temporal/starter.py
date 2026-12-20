@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import logging
 import os
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -16,7 +17,11 @@ from datetime import UTC, datetime, timedelta
 from temporalio.client import Client
 
 from .job_registry import IdempotencyConflictError, create_job, get_job_registry
-from .models import JobInput, JobResult
+from .logging import configure_logging, log_event
+from .models import STATUS_SUCCEEDED, JobInput, JobResult
+from .workflows import AgentJobWorkflow
+
+logger = logging.getLogger(__name__)
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -82,15 +87,92 @@ async def main(argv: list[str] | None = None) -> int:
     if not question:
         raise SystemExit("the question must not be empty")
 
+    configure_logging(
+        level=logging.INFO,
+        trace_dir=os.getenv("TEMPORAL_TRACE_DIR"),
+    )
     job = _build_job(args, question)
     address = os.getenv("TEMPORAL_ADDRESS", "localhost:7233")
-    client = await Client.connect(address)
+    workflow_type = AgentJobWorkflow.__name__
     try:
-        registered = await create_job(client, job, registry=get_job_registry())
-    except IdempotencyConflictError as exc:
-        raise SystemExit(str(exc)) from exc
-    handle = client.get_workflow_handle(registered.job_id, result_type=JobResult)
-    result = await handle.result()
+        client = await Client.connect(address)
+        try:
+            registered = await create_job(client, job, registry=get_job_registry())
+        except IdempotencyConflictError as exc:
+            log_event(
+                logger,
+                logging.ERROR,
+                "job_creation_failed",
+                job_id=exc.job_id,
+                tenant_id=exc.tenant_id,
+                workflow_id=exc.job_id,
+                workflow_type=workflow_type,
+                outcome="failed",
+                error=exc,
+                details={
+                    "idempotency_key": exc.idempotency_key,
+                    "conflicting_fields": list(exc.fields),
+                },
+            )
+            raise SystemExit(str(exc)) from exc
+        log_event(
+            logger,
+            logging.INFO,
+            "job_created",
+            job_id=registered.job_id,
+            tenant_id=registered.tenant_id,
+            workflow_id=registered.job_id,
+            workflow_type=workflow_type,
+            outcome="started",
+            details={
+                "idempotency_key": registered.idempotency_key,
+                "deadline_at": registered.deadline_at.isoformat(),
+                "max_steps": registered.max_steps,
+                "require_approval": registered.require_approval,
+                "priority": registered.priority,
+                "document_count": len(registered.document_ids),
+                "question_length": len(registered.question),
+            },
+        )
+        handle = client.get_workflow_handle(registered.job_id, result_type=JobResult)
+        result = await handle.result()
+        log_event(
+            logger,
+            logging.INFO if result.status == STATUS_SUCCEEDED else logging.WARNING,
+            "job_finished",
+            job_id=result.job_id,
+            tenant_id=registered.tenant_id,
+            workflow_id=registered.job_id,
+            workflow_type=workflow_type,
+            outcome=result.status.lower(),
+            status=result.status,
+            error=result.error,
+            publication_id=result.publication.publication_id
+            if result.publication
+            else None,
+            duplicate=result.publication.duplicate if result.publication else None,
+            details={
+                "steps_completed": result.steps_completed,
+                "report_uri": result.report_uri,
+                "draft_id": result.draft_id,
+                "rejection_reason": result.rejection_reason,
+            },
+        )
+    except SystemExit:
+        raise
+    except Exception as exc:
+        log_event(
+            logger,
+            logging.ERROR,
+            "job_failed",
+            job_id=job.job_id,
+            tenant_id=job.tenant_id,
+            workflow_id=job.job_id,
+            workflow_type=workflow_type,
+            outcome="failed",
+            error=exc,
+        )
+        raise
     print(f"job_id: {registered.job_id}")
     print(f"status: {result.status}")
     if result.report:

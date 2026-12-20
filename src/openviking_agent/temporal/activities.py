@@ -9,11 +9,13 @@ sandbox stays cheap.
 from __future__ import annotations
 
 import asyncio
+import logging
 from typing import Any
 
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
+from .logging import log_event
 from .models import (
     ACTION_CALL_TOOL,
     ACTION_COMPLETE,
@@ -34,6 +36,37 @@ from .models import (
 from .storage import get_publication_store, get_report_store
 
 PREVIEW_CHARS = 500
+
+
+def _activity_info_or_none():
+    try:
+        return activity.info()
+    except RuntimeError:
+        return None
+
+
+def _log_activity(
+    activity_name: str,
+    level: int,
+    event: str,
+    *,
+    message: str | None = None,
+    **fields: Any,
+) -> None:
+    info = _activity_info_or_none()
+    log_event(
+        activity.logger,
+        level,
+        event,
+        message=message,
+        workflow_id=info.workflow_id if info else None,
+        workflow_run_id=info.workflow_run_id if info else None,
+        workflow_type=info.workflow_type if info else None,
+        activity_name=info.activity_type if info else activity_name,
+        activity_id=info.activity_id if info else None,
+        attempt=info.attempt if info else None,
+        **fields,
+    )
 
 
 def _flatten_content(content: Any) -> str:
@@ -148,108 +181,346 @@ def _normalize_ai_message(message: Any, decision: Decision) -> MessageRecord:
 @activity.defn
 async def decide_next_action(input: DecideInput) -> DecisionResult:
     """Run one LangGraph decision turn and return a structured decision."""
-    if input.approval_granted and input.pending_draft is not None:
-        return DecisionResult(
-            decision=Decision(action=ACTION_COMPLETE, report=input.pending_draft),
-            ai_message=None,
-        )
-
-    from ..agent import make_model, next_ai_message
-    from ..viking_tools import ALL_TOOLS
-    from .decision_tools import request_approval
-
-    try:
-        model = make_model()
-    except RuntimeError as exc:
-        raise ApplicationError(
-            str(exc), type="ConfigurationError", non_retryable=True
-        ) from exc
-
-    messages = _to_langchain_messages(input.messages)
-    tools = [*ALL_TOOLS, request_approval]
-    force_finalize = input.step_number >= input.max_steps - 1
-    try:
-        ai_message = await asyncio.to_thread(
-            next_ai_message,
-            messages,
-            model,
-            tools,
-            force_finalize=force_finalize,
-        )
-    except Exception as exc:
-        raise ApplicationError(f"LLM call failed: {exc}", type="LLMError") from exc
-
-    decision = ai_message_to_decision(
-        ai_message,
+    _log_activity(
+        "decide_next_action",
+        logging.INFO,
+        "activity_started",
         job_id=input.job_id,
+        tenant_id=input.tenant_id,
         step_number=input.step_number,
-        require_approval=input.require_approval,
-        approval_granted=input.approval_granted,
+        outcome="started",
+        details={
+            "max_steps": input.max_steps,
+            "require_approval": input.require_approval,
+            "approval_granted": input.approval_granted,
+            "message_count": len(input.messages),
+        },
     )
-    return DecisionResult(
-        decision=decision,
-        ai_message=_normalize_ai_message(ai_message, decision),
-    )
+    try:
+        if input.approval_granted and input.pending_draft is not None:
+            result = DecisionResult(
+                decision=Decision(action=ACTION_COMPLETE, report=input.pending_draft),
+                ai_message=None,
+            )
+            _log_activity(
+                "decide_next_action",
+                logging.INFO,
+                "activity_succeeded",
+                job_id=input.job_id,
+                tenant_id=input.tenant_id,
+                step_number=input.step_number,
+                outcome="succeeded",
+                decision=ACTION_COMPLETE,
+                details={"short_circuit": True},
+            )
+            return result
+
+        from ..agent import make_model, next_ai_message
+        from ..viking_tools import ALL_TOOLS
+        from .decision_tools import request_approval
+
+        try:
+            model = make_model()
+        except RuntimeError as exc:
+            raise ApplicationError(
+                str(exc), type="ConfigurationError", non_retryable=True
+            ) from exc
+
+        messages = _to_langchain_messages(input.messages)
+        tools = [*ALL_TOOLS, request_approval]
+        force_finalize = input.step_number >= input.max_steps - 1
+        try:
+            ai_message = await asyncio.to_thread(
+                next_ai_message,
+                messages,
+                model,
+                tools,
+                force_finalize=force_finalize,
+            )
+        except Exception as exc:
+            raise ApplicationError(f"LLM call failed: {exc}", type="LLMError") from exc
+
+        decision = ai_message_to_decision(
+            ai_message,
+            job_id=input.job_id,
+            step_number=input.step_number,
+            require_approval=input.require_approval,
+            approval_granted=input.approval_granted,
+        )
+        result = DecisionResult(
+            decision=decision,
+            ai_message=_normalize_ai_message(ai_message, decision),
+        )
+        _log_activity(
+            "decide_next_action",
+            logging.INFO,
+            "activity_succeeded",
+            job_id=input.job_id,
+            tenant_id=input.tenant_id,
+            step_number=input.step_number,
+            outcome="succeeded",
+            decision=decision.action,
+            details={
+                "tool_name": decision.tool_name,
+                "has_report": decision.report is not None,
+                "report_length": len(decision.report or ""),
+            },
+        )
+        return result
+    except ApplicationError as exc:
+        _log_activity(
+            "decide_next_action",
+            logging.ERROR,
+            "activity_failed",
+            job_id=input.job_id,
+            tenant_id=input.tenant_id,
+            step_number=input.step_number,
+            outcome="failed",
+            error=exc,
+            details={"error_type": getattr(exc, "type", type(exc).__name__)},
+        )
+        raise
+    except Exception as exc:
+        _log_activity(
+            "decide_next_action",
+            logging.ERROR,
+            "activity_failed",
+            job_id=input.job_id,
+            tenant_id=input.tenant_id,
+            step_number=input.step_number,
+            outcome="failed",
+            error=exc,
+            details={"error_type": type(exc).__name__},
+        )
+        raise
 
 
 @activity.defn
 async def execute_tool(input: ToolInput) -> ToolResult:
     """Execute one tool through the scoped retrieval layer."""
-    from .retrieval import AccessScope, ToolNotFoundError, run_tool
-
-    scope = AccessScope.from_input(input.tenant_id, input.document_ids)
+    _log_activity(
+        "execute_tool",
+        logging.INFO,
+        "activity_started",
+        job_id=input.job_id,
+        tenant_id=input.tenant_id,
+        step_number=input.step_number,
+        tool_name=input.tool_name,
+        outcome="started",
+        details={
+            "arguments": dict(input.arguments),
+            "document_count": len(input.document_ids),
+        },
+    )
     try:
-        content = await asyncio.to_thread(
-            run_tool, input.tool_name, input.arguments, scope
+        from .retrieval import AccessScope, ToolNotFoundError, run_tool
+
+        scope = AccessScope.from_input(input.tenant_id, input.document_ids)
+        try:
+            content = await asyncio.to_thread(
+                run_tool, input.tool_name, input.arguments, scope
+            )
+        except ToolNotFoundError as exc:
+            raise ApplicationError(
+                str(exc), type="InvalidInput", non_retryable=True
+            ) from exc
+        except FileNotFoundError as exc:
+            raise ApplicationError(
+                f"Retrieval corpus not found: {exc}",
+                type="ConfigurationError",
+                non_retryable=True,
+            ) from exc
+        except (TypeError, ValueError) as exc:
+            raise ApplicationError(
+                f"Invalid arguments for {input.tool_name}: {exc}",
+                type="InvalidInput",
+                non_retryable=True,
+            ) from exc
+        result = ToolResult(tool_name=input.tool_name, content=content)
+        _log_activity(
+            "execute_tool",
+            logging.INFO,
+            "activity_succeeded",
+            job_id=input.job_id,
+            tenant_id=input.tenant_id,
+            step_number=input.step_number,
+            tool_name=input.tool_name,
+            outcome="succeeded",
+            details={
+                "result_preview": content[:PREVIEW_CHARS],
+                "result_length": len(content),
+            },
         )
-    except ToolNotFoundError as exc:
-        raise ApplicationError(
-            str(exc), type="InvalidInput", non_retryable=True
-        ) from exc
-    except FileNotFoundError as exc:
-        raise ApplicationError(
-            f"Retrieval corpus not found: {exc}",
-            type="ConfigurationError",
-            non_retryable=True,
-        ) from exc
-    except (TypeError, ValueError) as exc:
-        raise ApplicationError(
-            f"Invalid arguments for {input.tool_name}: {exc}",
-            type="InvalidInput",
-            non_retryable=True,
-        ) from exc
-    return ToolResult(tool_name=input.tool_name, content=content)
+        return result
+    except ApplicationError as exc:
+        _log_activity(
+            "execute_tool",
+            logging.ERROR,
+            "activity_failed",
+            job_id=input.job_id,
+            tenant_id=input.tenant_id,
+            step_number=input.step_number,
+            tool_name=input.tool_name,
+            outcome="failed",
+            error=exc,
+            details={"error_type": getattr(exc, "type", type(exc).__name__)},
+        )
+        raise
+    except Exception as exc:
+        _log_activity(
+            "execute_tool",
+            logging.ERROR,
+            "activity_failed",
+            job_id=input.job_id,
+            tenant_id=input.tenant_id,
+            step_number=input.step_number,
+            tool_name=input.tool_name,
+            outcome="failed",
+            error=exc,
+            details={"error_type": type(exc).__name__},
+        )
+        raise
 
 
 @activity.defn
 async def save_draft(input: DraftInput) -> DraftRef:
     """Persist an approval draft through the configured report store."""
-    store = get_report_store()
-    return await asyncio.to_thread(
-        store.save_draft, input.job_id, input.tenant_id, input.draft_id, input.content
+    _log_activity(
+        "save_draft",
+        logging.INFO,
+        "activity_started",
+        job_id=input.job_id,
+        tenant_id=input.tenant_id,
+        outcome="started",
+        details={"draft_id": input.draft_id, "content_length": len(input.content)},
     )
+    try:
+        store = get_report_store()
+        draft_ref = await asyncio.to_thread(
+            store.save_draft,
+            input.job_id,
+            input.tenant_id,
+            input.draft_id,
+            input.content,
+        )
+    except Exception as exc:
+        _log_activity(
+            "save_draft",
+            logging.ERROR,
+            "activity_failed",
+            job_id=input.job_id,
+            tenant_id=input.tenant_id,
+            outcome="failed",
+            error=exc,
+            details={"draft_id": input.draft_id},
+        )
+        raise
+    _log_activity(
+        "save_draft",
+        logging.INFO,
+        "activity_succeeded",
+        job_id=input.job_id,
+        tenant_id=input.tenant_id,
+        outcome="succeeded",
+        details={"draft_id": draft_ref.draft_id, "uri": draft_ref.uri},
+    )
+    return draft_ref
 
 
 @activity.defn
 async def save_final_report(input: ReportInput) -> ReportRef:
     """Persist the final report through the configured report store."""
-    store = get_report_store()
-    return await asyncio.to_thread(
-        store.save_final_report, input.job_id, input.tenant_id, input.report
+    _log_activity(
+        "save_final_report",
+        logging.INFO,
+        "activity_started",
+        job_id=input.job_id,
+        tenant_id=input.tenant_id,
+        step_number=input.step_number,
+        outcome="started",
+        details={"report_length": len(input.report)},
     )
+    try:
+        store = get_report_store()
+        report_ref = await asyncio.to_thread(
+            store.save_final_report, input.job_id, input.tenant_id, input.report
+        )
+    except Exception as exc:
+        _log_activity(
+            "save_final_report",
+            logging.ERROR,
+            "activity_failed",
+            job_id=input.job_id,
+            tenant_id=input.tenant_id,
+            step_number=input.step_number,
+            outcome="failed",
+            error=exc,
+        )
+        raise
+    _log_activity(
+        "save_final_report",
+        logging.INFO,
+        "activity_succeeded",
+        job_id=input.job_id,
+        tenant_id=input.tenant_id,
+        step_number=input.step_number,
+        outcome="succeeded",
+        details={"report_uri": report_ref.uri},
+    )
+    return report_ref
 
 
 @activity.defn
 async def publish_report(input: PublishInput) -> PublishResult:
     """Publish the report idempotently through the configured publication store."""
-    store = get_publication_store()
-    return await asyncio.to_thread(
-        store.publish,
-        input.job_id,
-        input.tenant_id,
-        input.report_uri,
-        input.idempotency_key,
+    _log_activity(
+        "publish_report",
+        logging.INFO,
+        "activity_started",
+        job_id=input.job_id,
+        tenant_id=input.tenant_id,
+        outcome="started",
+        details={
+            "idempotency_key": input.idempotency_key,
+            "report_uri": input.report_uri,
+        },
     )
+    try:
+        store = get_publication_store()
+        result = await asyncio.to_thread(
+            store.publish,
+            input.job_id,
+            input.tenant_id,
+            input.report_uri,
+            input.idempotency_key,
+        )
+    except Exception as exc:
+        _log_activity(
+            "publish_report",
+            logging.ERROR,
+            "activity_failed",
+            job_id=input.job_id,
+            tenant_id=input.tenant_id,
+            outcome="failed",
+            error=exc,
+            details={"idempotency_key": input.idempotency_key},
+        )
+        raise
+    _log_activity(
+        "publish_report",
+        logging.INFO,
+        "activity_succeeded",
+        job_id=input.job_id,
+        tenant_id=input.tenant_id,
+        publication_id=result.publication_id,
+        duplicate=result.duplicate,
+        outcome="duplicate" if result.duplicate else "succeeded",
+        details={
+            "idempotency_key": result.idempotency_key,
+            "uri": result.uri,
+        },
+    )
+    return result
 
 
 __all__ = [

@@ -8,11 +8,13 @@ terminal status. It never performs LLM or document operations itself.
 
 from __future__ import annotations
 
+import logging
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from temporalio import workflow
 from temporalio.common import RetryPolicy
-from temporalio.exceptions import ActivityError
+from temporalio.exceptions import ActivityError, TemporalError
 
 with workflow.unsafe.imports_passed_through():
     from .activities import (
@@ -22,6 +24,7 @@ with workflow.unsafe.imports_passed_through():
         save_draft,
         save_final_report,
     )
+    from .logging import log_workflow_event
     from .models import (
         ACTION_CALL_TOOL,
         ACTION_COMPLETE,
@@ -68,7 +71,11 @@ DECIDE_RETRY = RetryPolicy(
     backoff_coefficient=2.0,
     maximum_interval=timedelta(seconds=15),
     maximum_attempts=3,
-    non_retryable_error_types=["InvalidInput", "PermissionDenied", "ConfigurationError"],
+    non_retryable_error_types=[
+        "InvalidInput",
+        "PermissionDenied",
+        "ConfigurationError",
+    ],
 )
 
 TOOL_TIMEOUT = timedelta(seconds=30)
@@ -110,6 +117,13 @@ def _as_utc(value: datetime) -> datetime:
     return value.astimezone(UTC)
 
 
+def _workflow_info_or_none():
+    try:
+        return workflow.info()
+    except TemporalError:
+        return None
+
+
 @workflow.defn
 class AgentJobWorkflow:
     """One durable Workflow execution per agent job."""
@@ -122,9 +136,76 @@ class AgentJobWorkflow:
         self._pending_draft: str | None = None
         self._processed_event_ids: set[str] = set()
 
+    def _log(
+        self,
+        level: int,
+        event: str,
+        *,
+        message: str | None = None,
+        job_id: str | None = None,
+        tenant_id: str | None = None,
+        **fields: Any,
+    ) -> None:
+        info = _workflow_info_or_none()
+        state = self._state
+        log_workflow_event(
+            level,
+            event,
+            message=message,
+            job_id=job_id if job_id is not None else (state.job_id if state else None),
+            tenant_id=tenant_id
+            if tenant_id is not None
+            else (state.tenant_id if state else None),
+            workflow_id=info.workflow_id if info else None,
+            workflow_run_id=info.run_id if info else None,
+            workflow_type=info.workflow_type if info else None,
+            **fields,
+        )
+
+    def _log_event_ack(
+        self,
+        event: ApprovalEvent,
+        ack: EventAck,
+        *,
+        level: int,
+        outcome: str,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        state = self._state
+        self._log(
+            level,
+            "approval_event",
+            outcome=outcome,
+            job_id=event.job_id,
+            tenant_id=state.tenant_id if state else None,
+            step_number=state.step_number if state else None,
+            event_id=event.event_id,
+            event_type=event.event_type,
+            approval_id=event.approval_id,
+            decision=event.decision,
+            accepted=ack.accepted,
+            reason=ack.reason,
+            status=ack.status,
+            details=details or {},
+        )
+
     @workflow.run
     async def run(self, job: JobInput) -> JobResult:
         self._state = self._initialize(job)
+        self._log(
+            logging.INFO,
+            "workflow_started",
+            outcome="started",
+            step_number=0,
+            details={
+                "deadline_at": _as_utc(job.deadline_at).isoformat(),
+                "max_steps": job.max_steps,
+                "require_approval": job.require_approval,
+                "priority": job.priority,
+                "document_count": len(job.document_ids),
+                "question_length": len(job.question),
+            },
+        )
         if self._deadline_expired():
             return self._finish(STATUS_TIMED_OUT, error=ERROR_DEADLINE_EXPIRED)
         self._state.status = STATUS_RUNNING
@@ -136,6 +217,13 @@ class AgentJobWorkflow:
                 if self._state.step_number >= job.max_steps:
                     return self._finish(STATUS_FAILED, error=ERROR_STEP_LIMIT)
 
+                self._log(
+                    logging.INFO,
+                    "decision_started",
+                    outcome="started",
+                    step_number=self._state.step_number,
+                    details={"max_steps": job.max_steps},
+                )
                 result = await self._call_activity(
                     decide_next_action,
                     DecideInput(
@@ -158,6 +246,18 @@ class AgentJobWorkflow:
                 if result.ai_message is not None:
                     self._state.agent_state.append(result.ai_message)
                 decision = result.decision
+                self._log(
+                    logging.INFO,
+                    "decision_action",
+                    outcome="succeeded",
+                    step_number=self._state.step_number,
+                    decision=decision.action,
+                    details={
+                        "tool_name": decision.tool_name,
+                        "has_report": decision.report is not None,
+                        "report_length": len(decision.report or ""),
+                    },
+                )
 
                 if decision.action == ACTION_CALL_TOOL:
                     await self._handle_tool(job, decision)
@@ -187,20 +287,42 @@ class AgentJobWorkflow:
 
     async def _handle_tool(self, job: JobInput, decision: Decision) -> None:
         assert self._state is not None
+        step_number = self._state.step_number
+        tool_name = decision.tool_name or ""
+        self._log(
+            logging.INFO,
+            "tool_step_started",
+            outcome="started",
+            step_number=step_number,
+            tool_name=tool_name,
+            details={"arguments": dict(decision.arguments)},
+        )
         tool_result = await self._call_activity(
             execute_tool,
             ToolInput(
                 job_id=job.job_id,
                 tenant_id=job.tenant_id,
                 document_ids=list(job.document_ids),
-                step_number=self._state.step_number,
-                tool_name=decision.tool_name or "",
+                step_number=step_number,
+                tool_name=tool_name,
                 arguments=dict(decision.arguments),
             ),
             result_type=ToolResult,
             start_to_close=TOOL_TIMEOUT,
             schedule_to_close=TOOL_SCHEDULE_TIMEOUT,
             retry_policy=TOOL_RETRY,
+        )
+        self._log(
+            logging.INFO if not tool_result.is_error else logging.WARNING,
+            "tool_step_finished",
+            outcome="failed" if tool_result.is_error else "succeeded",
+            step_number=step_number,
+            tool_name=tool_result.tool_name,
+            details={
+                "result_preview": tool_result.content[:PREVIEW_CHARS],
+                "result_length": len(tool_result.content),
+                "is_error": tool_result.is_error,
+            },
         )
         self._state.agent_state.append(
             MessageRecord(
@@ -253,23 +375,66 @@ class AgentJobWorkflow:
         self._state.draft_id = draft_id
         self._state.draft_uri = draft_ref.uri
         self._state.draft_text = draft_text
-        self._state.approval_id = f"{job.job_id}:approval:{self._state.step_number}"
+        step_number = self._state.step_number
+        self._state.approval_id = f"{job.job_id}:approval:{step_number}"
         self._state.approval_result = None
         self._state.status = STATUS_WAITING_EVENT
         self._approval_result = None
         self._rejection_reason = None
+        self._log(
+            logging.INFO,
+            "approval_wait_started",
+            outcome="started",
+            step_number=step_number,
+            approval_id=self._state.approval_id,
+            details={
+                "draft_id": draft_id,
+                "draft_uri": draft_ref.uri,
+                "draft_length": len(draft_text),
+                "deadline_at": self._state.deadline_at.isoformat(),
+            },
+        )
 
         remaining = self._remaining()
         if remaining <= timedelta(0):
+            self._log(
+                logging.WARNING,
+                "approval_timeout",
+                outcome="timed_out",
+                step_number=step_number,
+                approval_id=self._state.approval_id,
+                details={"reason": "deadline_already_expired"},
+            )
             raise _DeadlineExpired()
         try:
             await workflow.wait_condition(
                 lambda: self._approval_result is not None, timeout=remaining
             )
         except TimeoutError:
+            self._log(
+                logging.WARNING,
+                "approval_timeout",
+                outcome="timed_out",
+                step_number=step_number,
+                approval_id=self._state.approval_id,
+                details={"reason": "wait_condition_timeout"},
+            )
             raise _DeadlineExpired() from None
 
         self._state.approval_result = self._approval_result
+        self._log(
+            logging.INFO
+            if self._approval_result == DECISION_APPROVED
+            else logging.WARNING,
+            "approval_resolved",
+            outcome="accepted"
+            if self._approval_result == DECISION_APPROVED
+            else "rejected",
+            step_number=step_number,
+            approval_id=self._state.approval_id,
+            decision=self._approval_result,
+            details={"rejection_reason": self._rejection_reason},
+        )
         if self._approval_result == DECISION_REJECTED:
             self._state.rejection_reason = self._rejection_reason
             return self._finish(STATUS_FAILED, error=ERROR_APPROVAL_REJECTED)
@@ -281,18 +446,47 @@ class AgentJobWorkflow:
 
     async def _handle_complete(self, job: JobInput, report: str) -> JobResult:
         assert self._state is not None
+        step_number = self._state.step_number
+        self._log(
+            logging.INFO,
+            "final_report_save_started",
+            outcome="started",
+            step_number=step_number,
+            details={"report_length": len(report)},
+        )
         report_ref = await self._call_activity(
             save_final_report,
             ReportInput(
                 job_id=job.job_id,
                 tenant_id=job.tenant_id,
                 report=report,
-                step_number=self._state.step_number,
+                step_number=step_number,
             ),
             result_type=ReportRef,
             start_to_close=STORAGE_TIMEOUT,
             schedule_to_close=STORAGE_SCHEDULE_TIMEOUT,
             retry_policy=STORAGE_RETRY,
+        )
+        self._log(
+            logging.INFO,
+            "final_report_saved",
+            outcome="succeeded",
+            step_number=step_number,
+            details={
+                "report_uri": report_ref.uri,
+                "report_length": len(report),
+            },
+        )
+        idempotency_key = f"{job.job_id}:publish:final"
+        self._log(
+            logging.INFO,
+            "publish_started",
+            outcome="started",
+            step_number=step_number,
+            details={
+                "idempotency_key": idempotency_key,
+                "report_uri": report_ref.uri,
+            },
         )
         publication = await self._call_activity(
             publish_report,
@@ -300,12 +494,24 @@ class AgentJobWorkflow:
                 job_id=job.job_id,
                 tenant_id=job.tenant_id,
                 report_uri=report_ref.uri,
-                idempotency_key=f"{job.job_id}:publish:final",
+                idempotency_key=idempotency_key,
             ),
             result_type=PublishResult,
             start_to_close=STORAGE_TIMEOUT,
             schedule_to_close=STORAGE_SCHEDULE_TIMEOUT,
             retry_policy=PUBLISH_RETRY,
+        )
+        self._log(
+            logging.INFO,
+            "report_published",
+            outcome="duplicate" if publication.duplicate else "succeeded",
+            step_number=step_number,
+            publication_id=publication.publication_id,
+            duplicate=publication.duplicate,
+            details={
+                "idempotency_key": publication.idempotency_key,
+                "uri": publication.uri,
+            },
         )
         self._state.report = report
         self._state.report_uri = report_ref.uri
@@ -317,41 +523,71 @@ class AgentJobWorkflow:
         """Validate and apply an external approval/rejection event."""
         state = self._state
         if state is None:
-            return EventAck(
+            ack = EventAck(
                 accepted=False, reason="not_initialized", status=STATUS_QUEUED
             )
+            self._log_event_ack(event, ack, level=logging.WARNING, outcome="rejected")
+            return ack
         if event.event_id in self._processed_event_ids:
-            return EventAck(
+            ack = EventAck(
                 accepted=False, reason="duplicate_event", status=state.status
             )
+            self._log_event_ack(event, ack, level=logging.WARNING, outcome="duplicate")
+            return ack
         if event.job_id != state.job_id:
-            return EventAck(
+            ack = EventAck(
                 accepted=False, reason="job_id_mismatch", status=state.status
             )
+            self._log_event_ack(
+                event,
+                ack,
+                level=logging.WARNING,
+                outcome="rejected",
+                details={"expected_job_id": state.job_id},
+            )
+            return ack
         if state.status in TERMINAL_STATUSES:
-            return EventAck(accepted=False, reason="job_terminal", status=state.status)
+            ack = EventAck(accepted=False, reason="job_terminal", status=state.status)
+            self._log_event_ack(event, ack, level=logging.WARNING, outcome="rejected")
+            return ack
         if state.status != STATUS_WAITING_EVENT:
-            return EventAck(
+            ack = EventAck(
                 accepted=False, reason="not_waiting_for_approval", status=state.status
             )
+            self._log_event_ack(event, ack, level=logging.WARNING, outcome="rejected")
+            return ack
         if event.event_type != EVENT_APPROVAL_RESPONSE:
-            return EventAck(
+            ack = EventAck(
                 accepted=False, reason="unsupported_event_type", status=state.status
             )
+            self._log_event_ack(event, ack, level=logging.WARNING, outcome="rejected")
+            return ack
         if event.approval_id != state.approval_id:
-            return EventAck(
+            ack = EventAck(
                 accepted=False, reason="approval_id_mismatch", status=state.status
             )
+            self._log_event_ack(
+                event,
+                ack,
+                level=logging.WARNING,
+                outcome="rejected",
+                details={"expected_approval_id": state.approval_id},
+            )
+            return ack
         if event.decision not in (DECISION_APPROVED, DECISION_REJECTED):
-            return EventAck(
+            ack = EventAck(
                 accepted=False, reason="invalid_decision", status=state.status
             )
+            self._log_event_ack(event, ack, level=logging.WARNING, outcome="rejected")
+            return ack
 
         self._processed_event_ids.add(event.event_id)
         state.processed_event_ids.append(event.event_id)
         self._approval_result = event.decision
         self._rejection_reason = event.reason
-        return EventAck(accepted=True, reason="accepted", status=state.status)
+        ack = EventAck(accepted=True, reason="accepted", status=state.status)
+        self._log_event_ack(event, ack, level=logging.INFO, outcome="accepted")
+        return ack
 
     @workflow.query
     def get_state(self) -> JobStateView:
@@ -420,6 +656,28 @@ class AgentJobWorkflow:
         assert self._state is not None
         self._state.status = status
         self._state.error = error
+        level = logging.INFO
+        if status == STATUS_FAILED:
+            level = logging.ERROR
+        elif status == STATUS_TIMED_OUT:
+            level = logging.WARNING
+        publication = self._state.publication
+        self._log(
+            level,
+            "workflow_finished",
+            outcome=status.lower(),
+            status=status,
+            error=error,
+            step_number=self._state.step_number,
+            publication_id=publication.publication_id if publication else None,
+            duplicate=publication.duplicate if publication else None,
+            details={
+                "steps_completed": self._state.step_number,
+                "report_uri": self._state.report_uri,
+                "draft_id": self._state.draft_id,
+                "rejection_reason": self._state.rejection_reason,
+            },
+        )
         return JobResult(
             job_id=self._state.job_id,
             status=status,
