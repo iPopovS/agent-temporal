@@ -1,0 +1,24 @@
+# Local Temporal development server + Web UI for the openviking-agent Temporal jobs.
+# Pinned image version; no secrets. Start with: docker compose up -d
+# gRPC frontend: localhost:7233, Web UI: http://localhost:8233
+#
+# The admin-tools image ships the `temporal` CLI, which includes the
+# `temporal server start-dev` development server (SQLite + embedded Web UI).
+# The SQLite file lives at /tmp/temporal.db inside the container, so Workflow
+# history survives a container restart but not `docker compose down`.
+services:
+  temporal:
+    image: temporalio/admin-tools:1.32.3
+    entrypoint: ["temporal"]
+    command:
+      - server
+      - start-dev
+      - --ip
+      - 0.0.0.0
+      - --ui-ip
+      - 0.0.0.0
+      - --db-filename
+      - /tmp/temporal.db
+    ports:
+      - "7233:7233"
+      - "8233:8233"

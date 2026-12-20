@@ -488,17 +488,17 @@ def _write_csv(path: Path, results: list[dict[str, Any]]) -> None:
 
 async def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
-    scenarios = build_scenarios(args.timeout)
+    all_scenarios = build_scenarios(args.timeout)
+    selected: set[str] | None = None
     if args.scenario:
         selected = set(args.scenario)
-        known = {scenario.name for scenario in scenarios}
+        known = {scenario.name for scenario in all_scenarios}
         unknown = selected - known
         if unknown:
             raise SystemExit(
                 f"unknown scenario(s): {', '.join(sorted(unknown))}; "
                 f"known: {', '.join(sorted(known))}"
             )
-        scenarios = [scenario for scenario in scenarios if scenario.name in selected]
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     client = await Client.connect(args.address)
@@ -506,6 +506,13 @@ async def main(argv: list[str] | None = None) -> int:
     errors = 0
     for run_index in range(args.runs):
         run_results: list[dict[str, Any]] = []
+        # Rebuild scenarios per run so every job gets a fresh deadline and
+        # unique job id; otherwise later runs start with expired deadlines.
+        scenarios = build_scenarios(args.timeout)
+        if selected is not None:
+            scenarios = [
+                scenario for scenario in scenarios if scenario.name in selected
+            ]
         for scenario in scenarios:
             print(
                 f"Running run={run_index} scenario={scenario.name} ...",

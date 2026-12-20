@@ -121,7 +121,15 @@ class SqliteJobRegistry:
     def _connect(self) -> sqlite3.Connection:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(self.db_path, timeout=30, isolation_level=None)
-        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA busy_timeout=30000")
+        try:
+            conn.execute("PRAGMA journal_mode=WAL")
+        except sqlite3.OperationalError:
+            # WAL is persistent in the database file. Concurrent first-time
+            # connections can race while switching the journal mode; the
+            # connection still works in the current mode and a later
+            # connection will observe WAL.
+            pass
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS jobs (

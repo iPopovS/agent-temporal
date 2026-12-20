@@ -1,0 +1,1720 @@
+{
+  "generated_at": "2026-12-20T19:18:39.025+00:00",
+  "method": {
+    "percentile": "nearest-rank",
+    "p50": 50,
+    "p95": 95
+  },
+  "simulated": {
+    "source": "experiments/results/recovery_experiments.json",
+    "generated_at": "2026-12-20T19:07:14.435+00:00",
+    "runs": 5,
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-10-10.0.19045-SP0",
+      "temporalio": "1.38.0"
+    },
+    "scenarios": {
+      "baseline": {
+        "n": 5,
+        "statuses": {
+          "SUCCEEDED": 5
+        },
+        "completion_time_seconds": {
+          "n": 5,
+          "p50": 0.14100000000325963,
+          "p95": 0.17200000000593718,
+          "mean": 0.14720000000088476,
+          "min": 0.1409999999887077,
+          "max": 0.17200000000593718
+        },
+        "completion_time_overhead_seconds": {
+          "n": 5,
+          "p50": 0.0,
+          "p95": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "recovery": {
+          "kill_to_restart_seconds": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "mean": null,
+            "min": null,
+            "max": null
+          },
+          "restart_to_resumed_seconds": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "mean": null,
+            "min": null,
+            "max": null
+          },
+          "restart_to_completion_seconds": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "mean": null,
+            "min": null,
+            "max": null
+          },
+          "trigger_to_kill_seconds": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "mean": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "repeated_calls": {
+          "llm": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "tool": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "publish": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "duplicate_logical_publications": {
+          "total": 0,
+          "max": 0,
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "sqlite_rows_for_key": {
+          "values": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "max": 1
+        },
+        "publication_ids": [
+          "pub-35532cf60d5a8b9b",
+          "pub-d6f22ad79e9b0f94",
+          "pub-7f4e35bd46bea371",
+          "pub-7269e58a46fff5fb",
+          "pub-e887f062b45bab39"
+        ],
+        "publication_duplicate_flags": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "publication_rows": [
+          {
+            "scenario": "baseline",
+            "run_index": 0,
+            "job_id": "job-0cee7be2-7c37-40ea-89e6-8e301056af6e",
+            "publication_id": "pub-35532cf60d5a8b9b",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "baseline",
+            "run_index": 1,
+            "job_id": "job-12e18bdd-c13f-4c95-b98d-14b537551b97",
+            "publication_id": "pub-d6f22ad79e9b0f94",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "baseline",
+            "run_index": 2,
+            "job_id": "job-c60315d7-080e-4861-be3c-37c676b2834d",
+            "publication_id": "pub-7f4e35bd46bea371",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "baseline",
+            "run_index": 3,
+            "job_id": "job-cad625d7-2ced-4fc9-9c3f-ddd973c9547b",
+            "publication_id": "pub-7269e58a46fff5fb",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "baseline",
+            "run_index": 4,
+            "job_id": "job-ff33107a-d113-416d-b361-0b02d7fbac80",
+            "publication_id": "pub-e887f062b45bab39",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          }
+        ],
+        "expected_publication_ids_ok": true
+      },
+      "between_steps_kill": {
+        "n": 5,
+        "statuses": {
+          "SUCCEEDED": 5
+        },
+        "completion_time_seconds": {
+          "n": 5,
+          "p50": 2.3430000000080327,
+          "p95": 2.5,
+          "mean": 2.3436000000016066,
+          "min": 2.2190000000118744,
+          "max": 2.5
+        },
+        "completion_time_overhead_seconds": {
+          "n": 5,
+          "p50": 2.1710000000020955,
+          "p95": 2.3589999999967404,
+          "mean": 2.1964000000007218,
+          "min": 2.0780000000086147,
+          "max": 2.3589999999967404
+        },
+        "recovery": {
+          "kill_to_restart_seconds": {
+            "n": 5,
+            "p50": 2.0930000000080327,
+            "p95": 2.2969999999913853,
+            "mean": 2.1373999999981605,
+            "min": 2.0469999999913853,
+            "max": 2.2969999999913853
+          },
+          "restart_to_resumed_seconds": {
+            "n": 5,
+            "p50": 0.03200000000651926,
+            "p95": 0.046999999991385266,
+            "mean": 0.03440000000118744,
+            "min": 0.014999999999417923,
+            "max": 0.046999999991385266
+          },
+          "restart_to_completion_seconds": {
+            "n": 5,
+            "p50": 0.125,
+            "p95": 0.13999999999941792,
+            "mean": 0.12480000000214204,
+            "min": 0.10900000001129229,
+            "max": 0.13999999999941792
+          },
+          "trigger_to_kill_seconds": {
+            "n": 5,
+            "p50": 0.01600000000325963,
+            "p95": 0.0629999999946449,
+            "mean": 0.025,
+            "min": 0.014999999999417923,
+            "max": 0.0629999999946449
+          }
+        },
+        "repeated_calls": {
+          "llm": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "tool": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "publish": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "duplicate_logical_publications": {
+          "total": 0,
+          "max": 0,
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "sqlite_rows_for_key": {
+          "values": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "max": 1
+        },
+        "publication_ids": [
+          "pub-5e1abb7e7526970a",
+          "pub-f363e9e5fe423e89",
+          "pub-49d7ce18cc1a0ac7",
+          "pub-1ba62afcbfaacba9",
+          "pub-4819f2c5dee90197"
+        ],
+        "publication_duplicate_flags": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "publication_rows": [
+          {
+            "scenario": "between_steps_kill",
+            "run_index": 0,
+            "job_id": "job-a11bc0a6-8386-48d9-bebb-9161cc91a47c",
+            "publication_id": "pub-5e1abb7e7526970a",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "between_steps_kill",
+            "run_index": 1,
+            "job_id": "job-173c5f71-5a4f-489f-b292-3f5dccdbb6c3",
+            "publication_id": "pub-f363e9e5fe423e89",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "between_steps_kill",
+            "run_index": 2,
+            "job_id": "job-ba903306-8586-4b05-9a81-dac421572545",
+            "publication_id": "pub-49d7ce18cc1a0ac7",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "between_steps_kill",
+            "run_index": 3,
+            "job_id": "job-83a48fc2-6757-4687-a81e-0d959f993939",
+            "publication_id": "pub-1ba62afcbfaacba9",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "between_steps_kill",
+            "run_index": 4,
+            "job_id": "job-9c76990c-4003-4721-8a44-cee672018b8b",
+            "publication_id": "pub-4819f2c5dee90197",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          }
+        ],
+        "expected_publication_ids_ok": true
+      },
+      "next_activity_gated_kill": {
+        "n": 5,
+        "statuses": {
+          "SUCCEEDED": 5
+        },
+        "completion_time_seconds": {
+          "n": 5,
+          "p50": 4.172000000005937,
+          "p95": 4.172000000005937,
+          "mean": 4.162600000004749,
+          "min": 4.14100000000326,
+          "max": 4.172000000005937
+        },
+        "completion_time_overhead_seconds": {
+          "n": 5,
+          "p50": 4.014999999999418,
+          "p95": 4.0310000000172295,
+          "mean": 4.015400000003865,
+          "min": 4.0,
+          "max": 4.0310000000172295
+        },
+        "recovery": {
+          "kill_to_restart_seconds": {
+            "n": 5,
+            "p50": 2.062999999994645,
+            "p95": 2.125,
+            "mean": 2.072000000003027,
+            "min": 2.0160000000032596,
+            "max": 2.125
+          },
+          "restart_to_resumed_seconds": {
+            "n": 5,
+            "p50": 0.9219999999913853,
+            "p95": 0.9689999999973224,
+            "mean": 0.9123999999981607,
+            "min": 0.8430000000080327,
+            "max": 0.9689999999973224
+          },
+          "restart_to_completion_seconds": {
+            "n": 5,
+            "p50": 2.0160000000032596,
+            "p95": 2.0780000000086147,
+            "mean": 2.0156000000046332,
+            "min": 1.9530000000086147,
+            "max": 2.0780000000086147
+          },
+          "trigger_to_kill_seconds": {
+            "n": 5,
+            "p50": 0.01600000000325963,
+            "p95": 0.03199999999196734,
+            "mean": 0.018799999999464488,
+            "min": 0.014999999999417923,
+            "max": 0.03199999999196734
+          }
+        },
+        "repeated_calls": {
+          "llm": {
+            "n": 5,
+            "p50": 1.0,
+            "p95": 1.0,
+            "mean": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "tool": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "publish": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "duplicate_logical_publications": {
+          "total": 0,
+          "max": 0,
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "sqlite_rows_for_key": {
+          "values": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "max": 1
+        },
+        "publication_ids": [
+          "pub-9e21ec815a91946b",
+          "pub-41eb8d08808e53a3",
+          "pub-9a57b3832dc4ace5",
+          "pub-2f0589fd90e2e7bb",
+          "pub-7ade199bdf8f4466"
+        ],
+        "publication_duplicate_flags": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "publication_rows": [
+          {
+            "scenario": "next_activity_gated_kill",
+            "run_index": 0,
+            "job_id": "job-e2f7c017-71c3-42a5-a018-9174eb07e7cc",
+            "publication_id": "pub-9e21ec815a91946b",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "next_activity_gated_kill",
+            "run_index": 1,
+            "job_id": "job-a7972068-fb49-4b9e-bd9e-bc481263d92c",
+            "publication_id": "pub-41eb8d08808e53a3",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "next_activity_gated_kill",
+            "run_index": 2,
+            "job_id": "job-09d8c354-4471-4787-afb8-a07265885712",
+            "publication_id": "pub-9a57b3832dc4ace5",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "next_activity_gated_kill",
+            "run_index": 3,
+            "job_id": "job-a325650f-f435-4e4c-9ecc-7653cbcbade2",
+            "publication_id": "pub-2f0589fd90e2e7bb",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "next_activity_gated_kill",
+            "run_index": 4,
+            "job_id": "job-80927ee9-93ea-4325-a134-18810284aaa8",
+            "publication_id": "pub-7ade199bdf8f4466",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          }
+        ],
+        "expected_publication_ids_ok": true
+      },
+      "tool_kill": {
+        "n": 5,
+        "statuses": {
+          "SUCCEEDED": 5
+        },
+        "completion_time_seconds": {
+          "n": 5,
+          "p50": 4.171999999991385,
+          "p95": 4.172000000005937,
+          "mean": 4.168600000001606,
+          "min": 4.1560000000026776,
+          "max": 4.172000000005937
+        },
+        "completion_time_overhead_seconds": {
+          "n": 5,
+          "p50": 4.029999999998836,
+          "p95": 4.0310000000026776,
+          "mean": 4.021400000000722,
+          "min": 4.0,
+          "max": 4.0310000000026776
+        },
+        "recovery": {
+          "kill_to_restart_seconds": {
+            "n": 5,
+            "p50": 2.0780000000086147,
+            "p95": 2.2189999999973224,
+            "mean": 2.0936000000016066,
+            "min": 2.014999999999418,
+            "max": 2.2189999999973224
+          },
+          "restart_to_resumed_seconds": {
+            "n": 5,
+            "p50": 0.9059999999881256,
+            "p95": 0.9530000000086147,
+            "mean": 0.884399999998277,
+            "min": 0.75,
+            "max": 0.9530000000086147
+          },
+          "restart_to_completion_seconds": {
+            "n": 5,
+            "p50": 2.0309999999881256,
+            "p95": 2.0780000000086147,
+            "mean": 2.006199999997625,
+            "min": 1.875,
+            "max": 2.0780000000086147
+          },
+          "trigger_to_kill_seconds": {
+            "n": 5,
+            "p50": 0.031000000002677552,
+            "p95": 0.03199999999196734,
+            "mean": 0.02520000000076834,
+            "min": 0.01600000000325963,
+            "max": 0.03199999999196734
+          }
+        },
+        "repeated_calls": {
+          "llm": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "tool": {
+            "n": 5,
+            "p50": 1.0,
+            "p95": 1.0,
+            "mean": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "publish": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "duplicate_logical_publications": {
+          "total": 0,
+          "max": 0,
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "sqlite_rows_for_key": {
+          "values": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "max": 1
+        },
+        "publication_ids": [
+          "pub-3cf69acb510bebb9",
+          "pub-12b83ab730000d13",
+          "pub-ee7e05b06b71baec",
+          "pub-295d179ff3b7d389",
+          "pub-e45e833e78fc0218"
+        ],
+        "publication_duplicate_flags": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "publication_rows": [
+          {
+            "scenario": "tool_kill",
+            "run_index": 0,
+            "job_id": "job-5d5c94aa-7012-4540-af22-d400639b40ae",
+            "publication_id": "pub-3cf69acb510bebb9",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "tool_kill",
+            "run_index": 1,
+            "job_id": "job-e241cf45-384b-4fc7-817f-87e20abce5a3",
+            "publication_id": "pub-12b83ab730000d13",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "tool_kill",
+            "run_index": 2,
+            "job_id": "job-ed22b2b8-b18f-41f1-a171-0910e29246d2",
+            "publication_id": "pub-ee7e05b06b71baec",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "tool_kill",
+            "run_index": 3,
+            "job_id": "job-14065076-69ff-441a-8e55-d7a883199e4a",
+            "publication_id": "pub-295d179ff3b7d389",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "tool_kill",
+            "run_index": 4,
+            "job_id": "job-e9df0021-d0f3-4b0d-9c68-20ec993609ef",
+            "publication_id": "pub-e45e833e78fc0218",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          }
+        ],
+        "expected_publication_ids_ok": true
+      },
+      "llm_kill": {
+        "n": 5,
+        "statuses": {
+          "SUCCEEDED": 5
+        },
+        "completion_time_seconds": {
+          "n": 5,
+          "p50": 4.1560000000026776,
+          "p95": 4.172000000005937,
+          "mean": 4.162400000001071,
+          "min": 4.155999999988126,
+          "max": 4.172000000005937
+        },
+        "completion_time_overhead_seconds": {
+          "n": 5,
+          "p50": 4.014999999999418,
+          "p95": 4.0310000000026776,
+          "mean": 4.015200000000187,
+          "min": 4.0,
+          "max": 4.0310000000026776
+        },
+        "recovery": {
+          "kill_to_restart_seconds": {
+            "n": 5,
+            "p50": 2.0460000000020955,
+            "p95": 2.0940000000118744,
+            "mean": 2.053200000000652,
+            "min": 2.0159999999887077,
+            "max": 2.0940000000118744
+          },
+          "restart_to_resumed_seconds": {
+            "n": 5,
+            "p50": 0.9219999999913853,
+            "p95": 0.9530000000086147,
+            "mean": 0.9123999999981607,
+            "min": 0.8589999999967404,
+            "max": 0.9530000000086147
+          },
+          "restart_to_completion_seconds": {
+            "n": 5,
+            "p50": 2.0469999999913853,
+            "p95": 2.0780000000086147,
+            "mean": 2.0405999999988125,
+            "min": 2.0,
+            "max": 2.0780000000086147
+          },
+          "trigger_to_kill_seconds": {
+            "n": 5,
+            "p50": 0.03200000000651926,
+            "p95": 0.04700000000593718,
+            "mean": 0.037600000001839363,
+            "min": 0.030999999988125637,
+            "max": 0.04700000000593718
+          }
+        },
+        "repeated_calls": {
+          "llm": {
+            "n": 5,
+            "p50": 1.0,
+            "p95": 1.0,
+            "mean": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "tool": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "publish": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "duplicate_logical_publications": {
+          "total": 0,
+          "max": 0,
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "sqlite_rows_for_key": {
+          "values": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "max": 1
+        },
+        "publication_ids": [
+          "pub-f8af82fc142fa5eb",
+          "pub-95c39872c65b4a82",
+          "pub-d348accd14dc8384",
+          "pub-0470ebc09210984c",
+          "pub-3f7236d5366633d9"
+        ],
+        "publication_duplicate_flags": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "publication_rows": [
+          {
+            "scenario": "llm_kill",
+            "run_index": 0,
+            "job_id": "job-a52ea8c3-44bc-48d4-8e1d-c240fe255a9c",
+            "publication_id": "pub-f8af82fc142fa5eb",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "llm_kill",
+            "run_index": 1,
+            "job_id": "job-5dd51ce4-9aff-4526-83a7-e166324db5f5",
+            "publication_id": "pub-95c39872c65b4a82",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "llm_kill",
+            "run_index": 2,
+            "job_id": "job-99001785-7b36-4be5-8eae-ffbb2717e898",
+            "publication_id": "pub-d348accd14dc8384",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "llm_kill",
+            "run_index": 3,
+            "job_id": "job-ae5bd435-d319-41a1-9357-6c569becdefb",
+            "publication_id": "pub-0470ebc09210984c",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "llm_kill",
+            "run_index": 4,
+            "job_id": "job-f4dd70fe-0605-417f-b0b8-01794f068c0b",
+            "publication_id": "pub-3f7236d5366633d9",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          }
+        ],
+        "expected_publication_ids_ok": true
+      },
+      "lost_publish_ack": {
+        "n": 5,
+        "statuses": {
+          "SUCCEEDED": 5
+        },
+        "completion_time_seconds": {
+          "n": 5,
+          "p50": 1.125,
+          "p95": 1.1410000000032596,
+          "mean": 1.1314000000013038,
+          "min": 1.125,
+          "max": 1.1410000000032596
+        },
+        "completion_time_overhead_seconds": {
+          "n": 5,
+          "p50": 0.9839999999967404,
+          "p95": 1.000000000014552,
+          "mean": 0.9842000000004191,
+          "min": 0.9529999999940628,
+          "max": 1.000000000014552
+        },
+        "recovery": {
+          "kill_to_restart_seconds": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "mean": null,
+            "min": null,
+            "max": null
+          },
+          "restart_to_resumed_seconds": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "mean": null,
+            "min": null,
+            "max": null
+          },
+          "restart_to_completion_seconds": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "mean": null,
+            "min": null,
+            "max": null
+          },
+          "trigger_to_kill_seconds": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "mean": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "repeated_calls": {
+          "llm": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "tool": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "publish": {
+            "n": 5,
+            "p50": 1.0,
+            "p95": 1.0,
+            "mean": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          }
+        },
+        "duplicate_logical_publications": {
+          "total": 0,
+          "max": 0,
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "sqlite_rows_for_key": {
+          "values": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "max": 1
+        },
+        "publication_ids": [
+          "pub-e21f29a772b4d2d9",
+          "pub-6d88b5205cf165c3",
+          "pub-3871544bbad87e2b",
+          "pub-0037cef3ef2464a5",
+          "pub-780f6e4d4fb6ea21"
+        ],
+        "publication_duplicate_flags": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "publication_rows": [
+          {
+            "scenario": "lost_publish_ack",
+            "run_index": 0,
+            "job_id": "job-8d1b0274-16a8-4545-913a-4786cdf874f7",
+            "publication_id": "pub-e21f29a772b4d2d9",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "lost_publish_ack",
+            "run_index": 1,
+            "job_id": "job-af63e59c-8a01-4974-a064-c8b986d47e02",
+            "publication_id": "pub-6d88b5205cf165c3",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "lost_publish_ack",
+            "run_index": 2,
+            "job_id": "job-79de09c7-5286-4bd6-8834-bd213293487f",
+            "publication_id": "pub-3871544bbad87e2b",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "lost_publish_ack",
+            "run_index": 3,
+            "job_id": "job-680f34ff-d7ec-4159-8b80-daf8c61bf7aa",
+            "publication_id": "pub-0037cef3ef2464a5",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "lost_publish_ack",
+            "run_index": 4,
+            "job_id": "job-ac2a1d99-7138-47a0-a5df-3d45c5768c2c",
+            "publication_id": "pub-780f6e4d4fb6ea21",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          }
+        ],
+        "expected_publication_ids_ok": true
+      },
+      "lost_publish_ack_kill": {
+        "n": 5,
+        "statuses": {
+          "SUCCEEDED": 5
+        },
+        "completion_time_seconds": {
+          "n": 5,
+          "p50": 4.10899999999674,
+          "p95": 4.14100000000326,
+          "mean": 4.112199999997392,
+          "min": 4.092999999993481,
+          "max": 4.14100000000326
+        },
+        "completion_time_overhead_seconds": {
+          "n": 5,
+          "p50": 3.9679999999934807,
+          "p95": 4.0,
+          "mean": 3.9649999999965075,
+          "min": 3.936999999990803,
+          "max": 4.0
+        },
+        "recovery": {
+          "kill_to_restart_seconds": {
+            "n": 5,
+            "p50": 2.077999999994063,
+            "p95": 2.75,
+            "mean": 2.2186000000016066,
+            "min": 2.0160000000032596,
+            "max": 2.75
+          },
+          "restart_to_resumed_seconds": {
+            "n": 5,
+            "p50": 0.8600000000005821,
+            "p95": 0.9210000000020955,
+            "mean": 0.7220000000030268,
+            "min": 0.1880000000091968,
+            "max": 0.9210000000020955
+          },
+          "restart_to_completion_seconds": {
+            "n": 5,
+            "p50": 1.9059999999881256,
+            "p95": 1.9679999999934807,
+            "mean": 1.7685999999957858,
+            "min": 1.2660000000032596,
+            "max": 1.9679999999934807
+          },
+          "trigger_to_kill_seconds": {
+            "n": 5,
+            "p50": 0.031000000002677552,
+            "p95": 0.04700000000593718,
+            "mean": 0.03440000000118744,
+            "min": 0.01600000000325963,
+            "max": 0.04700000000593718
+          }
+        },
+        "repeated_calls": {
+          "llm": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "tool": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "publish": {
+            "n": 5,
+            "p50": 1.0,
+            "p95": 1.0,
+            "mean": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          }
+        },
+        "duplicate_logical_publications": {
+          "total": 0,
+          "max": 0,
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "sqlite_rows_for_key": {
+          "values": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "max": 1
+        },
+        "publication_ids": [
+          "pub-33bef6b025506e1b",
+          "pub-026979d15c5f5c67",
+          "pub-93720ee05f9d642c",
+          "pub-7133301b48565693",
+          "pub-5d4b62c73ac4fd09"
+        ],
+        "publication_duplicate_flags": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "publication_rows": [
+          {
+            "scenario": "lost_publish_ack_kill",
+            "run_index": 0,
+            "job_id": "job-b2db8671-179d-4f16-a3aa-d9f650d9f199",
+            "publication_id": "pub-33bef6b025506e1b",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "lost_publish_ack_kill",
+            "run_index": 1,
+            "job_id": "job-4b6a88c4-53e9-4387-9418-b57be5b198a3",
+            "publication_id": "pub-026979d15c5f5c67",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "lost_publish_ack_kill",
+            "run_index": 2,
+            "job_id": "job-115d30d0-52bd-4e6e-aff1-ec137e4d38c1",
+            "publication_id": "pub-93720ee05f9d642c",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "lost_publish_ack_kill",
+            "run_index": 3,
+            "job_id": "job-5c02067a-f2eb-4588-aefa-f982dd771a32",
+            "publication_id": "pub-7133301b48565693",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          },
+          {
+            "scenario": "lost_publish_ack_kill",
+            "run_index": 4,
+            "job_id": "job-572cea2d-a20e-41dd-a7f4-95cb44941f62",
+            "publication_id": "pub-5d4b62c73ac4fd09",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          }
+        ],
+        "expected_publication_ids_ok": true
+      },
+      "transient_retries": {
+        "n": 5,
+        "statuses": {
+          "FAILED": 5
+        },
+        "completion_time_seconds": {
+          "n": 5,
+          "p50": 3.0780000000086147,
+          "p95": 3.0939999999973224,
+          "mean": 3.0812000000005355,
+          "min": 3.077999999994063,
+          "max": 3.0939999999973224
+        },
+        "completion_time_overhead_seconds": {
+          "n": 5,
+          "p50": 2.937000000005355,
+          "p95": 2.9530000000086147,
+          "mean": 2.9339999999996507,
+          "min": 2.9059999999881256,
+          "max": 2.9530000000086147
+        },
+        "recovery": {
+          "kill_to_restart_seconds": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "mean": null,
+            "min": null,
+            "max": null
+          },
+          "restart_to_resumed_seconds": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "mean": null,
+            "min": null,
+            "max": null
+          },
+          "restart_to_completion_seconds": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "mean": null,
+            "min": null,
+            "max": null
+          },
+          "trigger_to_kill_seconds": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "mean": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "repeated_calls": {
+          "llm": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "tool": {
+            "n": 5,
+            "p50": 2.0,
+            "p95": 2.0,
+            "mean": 2.0,
+            "min": 2.0,
+            "max": 2.0
+          },
+          "publish": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "duplicate_logical_publications": {
+          "total": 0,
+          "max": 0,
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "sqlite_rows_for_key": {
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": 0
+        },
+        "publication_ids": [],
+        "publication_duplicate_flags": [],
+        "publication_rows": [],
+        "expected_publication_ids_ok": true
+      },
+      "permanent_error": {
+        "n": 5,
+        "statuses": {
+          "FAILED": 5
+        },
+        "completion_time_seconds": {
+          "n": 5,
+          "p50": 0.062000000005355105,
+          "p95": 0.0629999999946449,
+          "mean": 0.05939999999827705,
+          "min": 0.046999999991385266,
+          "max": 0.0629999999946449
+        },
+        "completion_time_overhead_seconds": {
+          "n": 5,
+          "p50": -0.07899999999790452,
+          "p95": -0.07799999999406282,
+          "mean": -0.08780000000260771,
+          "min": -0.11000000000058208,
+          "max": -0.07799999999406282
+        },
+        "recovery": {
+          "kill_to_restart_seconds": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "mean": null,
+            "min": null,
+            "max": null
+          },
+          "restart_to_resumed_seconds": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "mean": null,
+            "min": null,
+            "max": null
+          },
+          "restart_to_completion_seconds": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "mean": null,
+            "min": null,
+            "max": null
+          },
+          "trigger_to_kill_seconds": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "mean": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "repeated_calls": {
+          "llm": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "tool": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "publish": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "duplicate_logical_publications": {
+          "total": 0,
+          "max": 0,
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "sqlite_rows_for_key": {
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": 0
+        },
+        "publication_ids": [],
+        "publication_duplicate_flags": [],
+        "publication_rows": [],
+        "expected_publication_ids_ok": true
+      }
+    },
+    "publication_verification": {
+      "publishing_runs": 35,
+      "expected_ids_ok": true,
+      "duplicate_logical_publications_total": 0,
+      "sqlite_rows_for_key_max": 1
+    }
+  },
+  "real_llm": {
+    "source": "experiments/results/real_llm_experiments.json",
+    "generated_at": "2026-12-20T19:10:17.259+00:00",
+    "runs": 1,
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-10-10.0.19045-SP0",
+      "temporalio": "1.38.0",
+      "model": "qwen/qwen3.5-flash-02-23"
+    },
+    "model": "qwen/qwen3.5-flash-02-23",
+    "pricing": null,
+    "pricing_note": "No pricing is documented for the configured router/model; monetary cost is not computed.",
+    "scenarios": {
+      "baseline": {
+        "n": 1,
+        "statuses": {
+          "SUCCEEDED": 1
+        },
+        "answers": [
+          "Sam Bankman-Fried"
+        ],
+        "duration_seconds": {
+          "n": 1,
+          "p50": 11.281000000002678,
+          "p95": 11.281000000002678,
+          "mean": 11.281000000002678,
+          "min": 11.281000000002678,
+          "max": 11.281000000002678
+        },
+        "llm_attempts": {
+          "n": 1,
+          "p50": 3.0,
+          "p95": 3.0,
+          "mean": 3.0,
+          "min": 3.0,
+          "max": 3.0
+        },
+        "llm_completed_calls": {
+          "n": 1,
+          "p50": 3.0,
+          "p95": 3.0,
+          "mean": 3.0,
+          "min": 3.0,
+          "max": 3.0
+        },
+        "tool_attempts": {
+          "n": 1,
+          "p50": 2.0,
+          "p95": 2.0,
+          "mean": 2.0,
+          "min": 2.0,
+          "max": 2.0
+        },
+        "publish_attempts": {
+          "n": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "repeated_llm_calls": {
+          "n": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "repeated_tool_calls": {
+          "n": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "repeated_publish_calls": {
+          "n": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "token_usage_available": true,
+        "token_usage": {
+          "input": 7928,
+          "output": 105,
+          "total": 8033
+        },
+        "llm_usage_by_call": [
+          {
+            "step_number": 0,
+            "attempt": 1,
+            "available": true,
+            "input": 1663,
+            "output": 41,
+            "total": 1704,
+            "model": "qwen/qwen3.5-flash-02-23"
+          },
+          {
+            "step_number": 1,
+            "attempt": 1,
+            "available": true,
+            "input": 3079,
+            "output": 59,
+            "total": 3138,
+            "model": "qwen/qwen3.5-flash-02-23"
+          },
+          {
+            "step_number": 2,
+            "attempt": 1,
+            "available": true,
+            "input": 3186,
+            "output": 5,
+            "total": 3191,
+            "model": "qwen/qwen3.5-flash-02-23"
+          }
+        ],
+        "additional_llm_calls_due_to_recovery": 0,
+        "observed_additional_tokens_due_to_recovery": 0,
+        "sqlite_rows_for_key": {
+          "values": [
+            1
+          ],
+          "max": 1
+        },
+        "duplicate_logical_publications": {
+          "total": 0,
+          "max": 0
+        },
+        "publication_ids": [
+          "pub-3a13596fd06636f3"
+        ],
+        "publication_duplicate_flags": [
+          false
+        ],
+        "publication_rows": [
+          {
+            "scenario": "baseline",
+            "run_index": 0,
+            "job_id": "job-real-0e958870-1822-4976-be94-0a3d6d2ba441",
+            "publication_id": "pub-3a13596fd06636f3",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          }
+        ],
+        "expected_publication_ids_ok": true,
+        "kill_to_restart_seconds": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "mean": null,
+          "min": null,
+          "max": null
+        },
+        "restart_to_resumed_seconds": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "mean": null,
+          "min": null,
+          "max": null
+        },
+        "restart_to_completion_seconds": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "mean": null,
+          "min": null,
+          "max": null
+        },
+        "decide_timeout_seconds": [
+          null
+        ],
+        "kill_point": [
+          null
+        ],
+        "attempt_1_usage_observable": null
+      },
+      "llm_kill": {
+        "n": 1,
+        "statuses": {
+          "SUCCEEDED": 1
+        },
+        "answers": [
+          "Sam Bankman-Fried"
+        ],
+        "duration_seconds": {
+          "n": 1,
+          "p50": 31.125,
+          "p95": 31.125,
+          "mean": 31.125,
+          "min": 31.125,
+          "max": 31.125
+        },
+        "llm_attempts": {
+          "n": 1,
+          "p50": 4.0,
+          "p95": 4.0,
+          "mean": 4.0,
+          "min": 4.0,
+          "max": 4.0
+        },
+        "llm_completed_calls": {
+          "n": 1,
+          "p50": 3.0,
+          "p95": 3.0,
+          "mean": 3.0,
+          "min": 3.0,
+          "max": 3.0
+        },
+        "tool_attempts": {
+          "n": 1,
+          "p50": 2.0,
+          "p95": 2.0,
+          "mean": 2.0,
+          "min": 2.0,
+          "max": 2.0
+        },
+        "publish_attempts": {
+          "n": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "repeated_llm_calls": {
+          "n": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "repeated_tool_calls": {
+          "n": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "repeated_publish_calls": {
+          "n": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "token_usage_available": true,
+        "token_usage": {
+          "input": 7928,
+          "output": 105,
+          "total": 8033
+        },
+        "llm_usage_by_call": [
+          {
+            "step_number": 0,
+            "attempt": 2,
+            "available": true,
+            "input": 1663,
+            "output": 41,
+            "total": 1704,
+            "model": "qwen/qwen3.5-flash-02-23"
+          },
+          {
+            "step_number": 1,
+            "attempt": 1,
+            "available": true,
+            "input": 3079,
+            "output": 59,
+            "total": 3138,
+            "model": "qwen/qwen3.5-flash-02-23"
+          },
+          {
+            "step_number": 2,
+            "attempt": 1,
+            "available": true,
+            "input": 3186,
+            "output": 5,
+            "total": 3191,
+            "model": "qwen/qwen3.5-flash-02-23"
+          }
+        ],
+        "additional_llm_calls_due_to_recovery": 1,
+        "observed_additional_tokens_due_to_recovery": 1704,
+        "sqlite_rows_for_key": {
+          "values": [
+            1
+          ],
+          "max": 1
+        },
+        "duplicate_logical_publications": {
+          "total": 0,
+          "max": 0
+        },
+        "publication_ids": [
+          "pub-ee160f8859a099d0"
+        ],
+        "publication_duplicate_flags": [
+          false
+        ],
+        "publication_rows": [
+          {
+            "scenario": "llm_kill",
+            "run_index": 0,
+            "job_id": "job-real-fa8afc1f-4dc1-4ef0-8d2b-55388c06993f",
+            "publication_id": "pub-ee160f8859a099d0",
+            "sqlite_rows_for_key": 1,
+            "duplicate_logical_publications": 0
+          }
+        ],
+        "expected_publication_ids_ok": true,
+        "kill_to_restart_seconds": {
+          "n": 1,
+          "p50": 2.2030000000086147,
+          "p95": 2.2030000000086147,
+          "mean": 2.2030000000086147,
+          "min": 2.2030000000086147,
+          "max": 2.2030000000086147
+        },
+        "restart_to_resumed_seconds": {
+          "n": 1,
+          "p50": 18.77,
+          "p95": 18.77,
+          "mean": 18.77,
+          "min": 18.77,
+          "max": 18.77
+        },
+        "restart_to_completion_seconds": {
+          "n": 1,
+          "p50": 28.85899999999674,
+          "p95": 28.85899999999674,
+          "mean": 28.85899999999674,
+          "min": 28.85899999999674,
+          "max": 28.85899999999674
+        },
+        "decide_timeout_seconds": [
+          20.0
+        ],
+        "kill_point": [
+          "during decide_next_action step 0 attempt 1 (after activity_started, before activity_succeeded)"
+        ],
+        "attempt_1_usage_observable": false
+      }
+    },
+    "verification": {
+      "expected_ids_ok": true,
+      "duplicate_logical_publications_total": 0
+    }
+  },
+  "verification": {
+    "passed": true,
+    "errors": []
+  }
+}

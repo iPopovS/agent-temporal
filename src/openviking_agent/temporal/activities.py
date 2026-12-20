@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from collections.abc import Mapping
 from typing import Any
 
 from temporalio import activity
@@ -82,6 +83,66 @@ def _flatten_content(content: Any) -> str:
                 parts.append(block["text"])
         return "\n".join(parts)
     return "" if content is None else str(content)
+
+
+def _extract_llm_usage(message: Any) -> dict[str, Any]:
+    """Extract token usage from a LangChain AI message when available.
+
+    Keys are deliberately named ``input``/``output``/``total`` rather than
+    ``*_tokens`` because the structured-log redactor treats any key containing
+    ``token`` as sensitive.
+    """
+    usage = getattr(message, "usage_metadata", None)
+    response_metadata = getattr(message, "response_metadata", None) or {}
+    model_name = None
+    if isinstance(response_metadata, Mapping):
+        model_name = response_metadata.get("model_name") or response_metadata.get(
+            "model"
+        )
+
+    def _value(source: Any, key: str) -> int | None:
+        if isinstance(source, Mapping):
+            raw = source.get(key)
+        else:
+            raw = getattr(source, key, None)
+        if isinstance(raw, bool):
+            return None
+        if isinstance(raw, (int, float)):
+            return int(raw)
+        return None
+
+    input_tokens = _value(usage, "input_tokens")
+    output_tokens = _value(usage, "output_tokens")
+    total_tokens = _value(usage, "total_tokens")
+
+    if input_tokens is None and output_tokens is None and total_tokens is None:
+        token_usage = (
+            response_metadata.get("token_usage")
+            if isinstance(response_metadata, Mapping)
+            else None
+        )
+        input_tokens = _value(token_usage, "prompt_tokens")
+        output_tokens = _value(token_usage, "completion_tokens")
+        total_tokens = _value(token_usage, "total_tokens")
+
+    available = any(
+        value is not None for value in (input_tokens, output_tokens, total_tokens)
+    )
+    if not available:
+        return {
+            "available": False,
+            "reason": "usage_metadata_missing",
+            "model": model_name,
+        }
+    if total_tokens is None and input_tokens is not None and output_tokens is not None:
+        total_tokens = input_tokens + output_tokens
+    return {
+        "available": True,
+        "input": input_tokens,
+        "output": output_tokens,
+        "total": total_tokens,
+        "model": model_name,
+    }
 
 
 def _to_langchain_messages(records: list[MessageRecord]) -> list[Any]:
@@ -211,7 +272,13 @@ async def decide_next_action(input: DecideInput) -> DecisionResult:
                 step_number=input.step_number,
                 outcome="succeeded",
                 decision=ACTION_COMPLETE,
-                details={"short_circuit": True},
+                details={
+                    "short_circuit": True,
+                    "llm_usage": {
+                        "available": False,
+                        "reason": "short_circuit",
+                    },
+                },
             )
             return result
 
@@ -264,6 +331,7 @@ async def decide_next_action(input: DecideInput) -> DecisionResult:
                 "tool_name": decision.tool_name,
                 "has_report": decision.report is not None,
                 "report_length": len(decision.report or ""),
+                "llm_usage": _extract_llm_usage(ai_message),
             },
         )
         return result

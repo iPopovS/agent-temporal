@@ -802,3 +802,112 @@ async def test_activity_logging_includes_context_and_attempt(caplog, monkeypatch
         assert record.workflow_id == "job-1"
         assert record.workflow_run_id == "run-1"
         assert record.workflow_type == "AgentJobWorkflow"
+
+
+def test_extract_llm_usage_prefers_usage_metadata():
+    from openviking_agent.temporal.activities import _extract_llm_usage
+
+    message = AIMessage(
+        content="ok",
+        usage_metadata={
+            "input_tokens": 10,
+            "output_tokens": 4,
+            "total_tokens": 14,
+        },
+        response_metadata={"model_name": "test-model"},
+    )
+    assert _extract_llm_usage(message) == {
+        "available": True,
+        "input": 10,
+        "output": 4,
+        "total": 14,
+        "model": "test-model",
+    }
+
+
+def test_extract_llm_usage_falls_back_to_response_metadata():
+    from openviking_agent.temporal.activities import _extract_llm_usage
+
+    message = AIMessage(
+        content="ok",
+        response_metadata={
+            "model_name": "test-model",
+            "token_usage": {
+                "prompt_tokens": 7,
+                "completion_tokens": 3,
+                "total_tokens": 10,
+            },
+        },
+    )
+    usage = _extract_llm_usage(message)
+    assert usage["available"] is True
+    assert usage["input"] == 7
+    assert usage["output"] == 3
+    assert usage["total"] == 10
+    assert usage["model"] == "test-model"
+
+
+def test_extract_llm_usage_reports_missing_usage():
+    from openviking_agent.temporal.activities import _extract_llm_usage
+
+    usage = _extract_llm_usage(AIMessage(content="ok"))
+    assert usage["available"] is False
+    assert usage["reason"] == "usage_metadata_missing"
+
+
+@pytest.mark.asyncio
+async def test_decide_next_action_logs_llm_usage(caplog, monkeypatch):
+    from openviking_agent import agent
+    from openviking_agent.temporal.activities import decide_next_action
+
+    caplog.set_level(logging.INFO)
+    message = AIMessage(
+        content="The answer.",
+        usage_metadata={
+            "input_tokens": 21,
+            "output_tokens": 5,
+            "total_tokens": 26,
+        },
+        response_metadata={"model_name": "test-model"},
+    )
+    monkeypatch.setattr(agent, "make_model", lambda: object())
+    monkeypatch.setattr(agent, "next_ai_message", lambda *args, **kwargs: message)
+    env = ActivityEnvironment()
+    env.info = dataclasses.replace(
+        env.info,
+        activity_type="decide_next_action",
+        activity_id="act-usage",
+        attempt=1,
+        workflow_id="job-usage",
+        workflow_run_id="run-usage",
+        workflow_type="AgentJobWorkflow",
+    )
+    result = await env.run(
+        decide_next_action,
+        DecideInput(
+            job_id="job-usage",
+            tenant_id="tenant-test",
+            question="q",
+            document_ids=[],
+            messages=[],
+            step_number=0,
+            max_steps=16,
+            require_approval=False,
+            approval_granted=False,
+        ),
+    )
+    assert result.decision.action == ACTION_COMPLETE
+    succeeded = [
+        record
+        for record in caplog.records
+        if getattr(record, "event", None) == "activity_succeeded"
+        and getattr(record, "activity_name", None) == "decide_next_action"
+    ]
+    assert succeeded
+    assert succeeded[-1].details["llm_usage"] == {
+        "available": True,
+        "input": 21,
+        "output": 5,
+        "total": 26,
+        "model": "test-model",
+    }

@@ -35,6 +35,50 @@ Outputs:
 - `experiments/results/recovery_experiments.json`
 - `experiments/results/recovery_experiments.csv`
 
+## Real-LLM experiments
+
+`experiments/real_llm_experiments.py` runs a real-LLM baseline and a real-LLM
+recovery scenario (`llm_kill`) through the production `AgentJobWorkflow` and
+Activities on a unique task queue. It uses the real OpenViking tools and the
+model configured in `.env`, with temporary storage and trace directories. The
+recovery scenario uses the existing test-only `decide_timeout_seconds` override
+(default `20.0`) and a short sticky-queue timeout in the experiment worker;
+production defaults are unchanged.
+
+```bash
+uv run python experiments/real_llm_experiments.py
+```
+
+Outputs:
+
+- `experiments/results/real_llm_experiments.json`
+- `experiments/results/real_llm_experiments.csv`
+
+Token usage is captured from `AIMessage.usage_metadata` and logged in the
+`decide_next_action` `activity_succeeded` structured log under
+`details.llm_usage` (`input`, `output`, `total`, `model`). Monetary cost is not
+computed because no pricing is documented for the configured router/model.
+
+## Analysis
+
+`experiments/analyze_results.py` reads the raw JSON results, verifies the
+publication idempotency invariants, and regenerates the summary tables and
+charts:
+
+```bash
+uv run python experiments/analyze_results.py
+```
+
+Outputs:
+
+- `experiments/results/summary.json`
+- `experiments/results/summary.md`
+- `experiments/charts/*.png`
+
+p50/p95 use the nearest-rank method on the available observations; `n` is
+reported alongside every percentile. See `REPORT.md` at the repository root for
+the Part 1 experimental report.
+
 ## Scenarios
 
 | Scenario | Kill point | Expected result |

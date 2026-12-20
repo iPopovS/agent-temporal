@@ -1,0 +1,761 @@
+{
+  "generated_at": "2026-12-20T19:10:17.259+00:00",
+  "temporal_address": "localhost:7233",
+  "runs": 1,
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "temporalio": "1.38.0",
+    "model": "qwen/qwen3.5-flash-02-23"
+  },
+  "pricing": null,
+  "pricing_note": "No pricing is documented for the configured router/model; monetary cost is not computed.",
+  "results": [
+    {
+      "scenario": "baseline",
+      "job_id": "job-real-0e958870-1822-4976-be94-0a3d6d2ba441",
+      "workflow_id": "job-real-0e958870-1822-4976-be94-0a3d6d2ba441",
+      "task_queue": "real-llm-baseline-7bb35adf",
+      "model": "qwen/qwen3.5-flash-02-23",
+      "status": "SUCCEEDED",
+      "answer": "Sam Bankman-Fried",
+      "error": null,
+      "steps_completed": 3,
+      "duration_seconds": 11.281000000002678,
+      "publication": {
+        "publication_id": "pub-3a13596fd06636f3",
+        "idempotency_key": "job-real-0e958870-1822-4976-be94-0a3d6d2ba441:publish:final",
+        "uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/real-llm-baseline-fure_osi/reports/publications/pub-3a13596fd06636f3.json",
+        "duplicate": false
+      },
+      "sqlite_rows_total": 1,
+      "sqlite_rows_for_key": 1,
+      "duplicate_logical_publications": 0,
+      "decide_timeout_seconds": null,
+      "kill_point": null,
+      "kill_issued_at": null,
+      "kill_completed_at": null,
+      "restart_ready_at": null,
+      "kill_to_restart_seconds": null,
+      "restart_to_resumed_seconds": null,
+      "restart_to_completion_seconds": null,
+      "trigger_entry": null,
+      "worker_pids": [
+        20008
+      ],
+      "worker_starts": [
+        {
+          "pid": 20008,
+          "ready_at": "2026-12-20T19:09:31.435+00:00",
+          "ready_monotonic": 120932.265
+        }
+      ],
+      "workflow_started_at": "2026-12-20T19:09:31.490+00:00",
+      "completed_at": "2026-12-20T19:09:42.773+00:00",
+      "started_at": "2026-12-20T19:09:29.526+00:00",
+      "finished_at": "2026-12-20T19:09:43.072+00:00",
+      "measurements": {
+        "llm_attempts": 3,
+        "llm_completed_calls": 3,
+        "tool_attempts": 2,
+        "publish_attempts": 1,
+        "llm_attempts_by_step": {
+          "0": [
+            1
+          ],
+          "1": [
+            1
+          ],
+          "2": [
+            1
+          ]
+        },
+        "tool_attempts_by_step": {
+          "0": [
+            1
+          ],
+          "1": [
+            1
+          ]
+        },
+        "repeated_llm_calls": 0,
+        "repeated_tool_calls": 0,
+        "repeated_publish_calls": 0,
+        "token_usage_available": true,
+        "token_usage": {
+          "input": 7928,
+          "output": 105,
+          "total": 8033
+        },
+        "llm_usage_by_call": [
+          {
+            "step_number": 0,
+            "attempt": 1,
+            "available": true,
+            "input": 1663,
+            "output": 41,
+            "total": 1704,
+            "model": "qwen/qwen3.5-flash-02-23"
+          },
+          {
+            "step_number": 1,
+            "attempt": 1,
+            "available": true,
+            "input": 3079,
+            "output": 59,
+            "total": 3138,
+            "model": "qwen/qwen3.5-flash-02-23"
+          },
+          {
+            "step_number": 2,
+            "attempt": 1,
+            "available": true,
+            "input": 3186,
+            "output": 5,
+            "total": 3191,
+            "model": "qwen/qwen3.5-flash-02-23"
+          }
+        ],
+        "activity_events": [
+          {
+            "timestamp": "2026-12-20T19:09:31.524+00:00",
+            "event": "activity_started",
+            "activity_name": "decide_next_action",
+            "activity_id": "1",
+            "attempt": 1,
+            "step_number": 0,
+            "outcome": "started",
+            "decision": null,
+            "tool_name": null,
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:09:36.593+00:00",
+            "event": "activity_succeeded",
+            "activity_name": "decide_next_action",
+            "activity_id": "1",
+            "attempt": 1,
+            "step_number": 0,
+            "outcome": "succeeded",
+            "decision": "CALL_TOOL",
+            "tool_name": null,
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {
+              "llm_usage": {
+                "available": true,
+                "input": 1663,
+                "output": 41,
+                "total": 1704,
+                "model": "qwen/qwen3.5-flash-02-23"
+              }
+            }
+          },
+          {
+            "timestamp": "2026-12-20T19:09:36.618+00:00",
+            "event": "activity_started",
+            "activity_name": "execute_tool",
+            "activity_id": "2",
+            "attempt": 1,
+            "step_number": 0,
+            "outcome": "started",
+            "decision": null,
+            "tool_name": "keyword_search",
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:09:38.084+00:00",
+            "event": "activity_succeeded",
+            "activity_name": "execute_tool",
+            "activity_id": "2",
+            "attempt": 1,
+            "step_number": 0,
+            "outcome": "succeeded",
+            "decision": null,
+            "tool_name": "keyword_search",
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:09:38.099+00:00",
+            "event": "activity_started",
+            "activity_name": "decide_next_action",
+            "activity_id": "3",
+            "attempt": 1,
+            "step_number": 1,
+            "outcome": "started",
+            "decision": null,
+            "tool_name": null,
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:09:39.432+00:00",
+            "event": "activity_succeeded",
+            "activity_name": "decide_next_action",
+            "activity_id": "3",
+            "attempt": 1,
+            "step_number": 1,
+            "outcome": "succeeded",
+            "decision": "CALL_TOOL",
+            "tool_name": null,
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {
+              "llm_usage": {
+                "available": true,
+                "input": 3079,
+                "output": 59,
+                "total": 3138,
+                "model": "qwen/qwen3.5-flash-02-23"
+              }
+            }
+          },
+          {
+            "timestamp": "2026-12-20T19:09:39.450+00:00",
+            "event": "activity_started",
+            "activity_name": "execute_tool",
+            "activity_id": "4",
+            "attempt": 1,
+            "step_number": 1,
+            "outcome": "started",
+            "decision": null,
+            "tool_name": "read_summary",
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:09:40.363+00:00",
+            "event": "activity_succeeded",
+            "activity_name": "execute_tool",
+            "activity_id": "4",
+            "attempt": 1,
+            "step_number": 1,
+            "outcome": "succeeded",
+            "decision": null,
+            "tool_name": "read_summary",
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:09:40.382+00:00",
+            "event": "activity_started",
+            "activity_name": "decide_next_action",
+            "activity_id": "5",
+            "attempt": 1,
+            "step_number": 2,
+            "outcome": "started",
+            "decision": null,
+            "tool_name": null,
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:09:42.664+00:00",
+            "event": "activity_succeeded",
+            "activity_name": "decide_next_action",
+            "activity_id": "5",
+            "attempt": 1,
+            "step_number": 2,
+            "outcome": "succeeded",
+            "decision": "COMPLETE",
+            "tool_name": null,
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {
+              "llm_usage": {
+                "available": true,
+                "input": 3186,
+                "output": 5,
+                "total": 3191,
+                "model": "qwen/qwen3.5-flash-02-23"
+              }
+            }
+          },
+          {
+            "timestamp": "2026-12-20T19:09:42.681+00:00",
+            "event": "activity_started",
+            "activity_name": "save_final_report",
+            "activity_id": "6",
+            "attempt": 1,
+            "step_number": 3,
+            "outcome": "started",
+            "decision": null,
+            "tool_name": null,
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:09:42.681+00:00",
+            "event": "activity_succeeded",
+            "activity_name": "save_final_report",
+            "activity_id": "6",
+            "attempt": 1,
+            "step_number": 3,
+            "outcome": "succeeded",
+            "decision": null,
+            "tool_name": null,
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:09:42.703+00:00",
+            "event": "activity_started",
+            "activity_name": "publish_report",
+            "activity_id": "7",
+            "attempt": 1,
+            "step_number": null,
+            "outcome": "started",
+            "decision": null,
+            "tool_name": null,
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:09:42.747+00:00",
+            "event": "activity_succeeded",
+            "activity_name": "publish_report",
+            "activity_id": "7",
+            "attempt": 1,
+            "step_number": null,
+            "outcome": "succeeded",
+            "decision": null,
+            "tool_name": null,
+            "publication_id": "pub-3a13596fd06636f3",
+            "duplicate": false,
+            "error": null,
+            "details": {}
+          }
+        ]
+      },
+      "pricing": null,
+      "pricing_note": "No pricing is documented for the configured router/model; monetary cost is not computed.",
+      "run_index": 0
+    },
+    {
+      "scenario": "llm_kill",
+      "job_id": "job-real-fa8afc1f-4dc1-4ef0-8d2b-55388c06993f",
+      "workflow_id": "job-real-fa8afc1f-4dc1-4ef0-8d2b-55388c06993f",
+      "task_queue": "real-llm-llm_kill-6bd145db",
+      "model": "qwen/qwen3.5-flash-02-23",
+      "status": "SUCCEEDED",
+      "answer": "Sam Bankman-Fried",
+      "error": null,
+      "steps_completed": 3,
+      "duration_seconds": 31.125,
+      "publication": {
+        "publication_id": "pub-ee160f8859a099d0",
+        "idempotency_key": "job-real-fa8afc1f-4dc1-4ef0-8d2b-55388c06993f:publish:final",
+        "uri": "file:///C:/Users/%D0%98%D0%BB%D1%8C%D1%8F/AppData/Local/Temp/real-llm-llm_kill-itp3yecq/reports/publications/pub-ee160f8859a099d0.json",
+        "duplicate": false
+      },
+      "sqlite_rows_total": 1,
+      "sqlite_rows_for_key": 1,
+      "duplicate_logical_publications": 0,
+      "decide_timeout_seconds": 20.0,
+      "kill_point": "during decide_next_action step 0 attempt 1 (after activity_started, before activity_succeeded)",
+      "kill_issued_at": "2026-12-20T19:09:45.621+00:00",
+      "kill_completed_at": "2026-12-20T19:09:45.960+00:00",
+      "restart_ready_at": "2026-12-20T19:09:47.824+00:00",
+      "kill_to_restart_seconds": 2.2030000000086147,
+      "restart_to_resumed_seconds": 18.77,
+      "restart_to_completion_seconds": 28.85899999999674,
+      "trigger_entry": {
+        "timestamp": "2026-12-20T19:09:45.590+00:00",
+        "level": "INFO",
+        "event": "activity_started",
+        "job_id": "job-real-fa8afc1f-4dc1-4ef0-8d2b-55388c06993f",
+        "tenant_id": "tenant-real-llm",
+        "workflow_id": "job-real-fa8afc1f-4dc1-4ef0-8d2b-55388c06993f",
+        "workflow_run_id": "01a294dc-26d2-728b-9022-2c3c29c4b65a",
+        "workflow_type": "AgentJobWorkflow",
+        "step_number": 0,
+        "activity_name": "decide_next_action",
+        "activity_id": "1",
+        "attempt": 1,
+        "tool_name": null,
+        "event_id": null,
+        "event_type": null,
+        "approval_id": null,
+        "decision": null,
+        "accepted": null,
+        "reason": null,
+        "status": null,
+        "outcome": "started",
+        "publication_id": null,
+        "duplicate": null,
+        "error": null,
+        "details": {
+          "max_steps": 16,
+          "require_approval": false,
+          "approval_granted": false,
+          "message_count": 1
+        },
+        "message": "activity_started"
+      },
+      "worker_pids": [
+        24540,
+        19892
+      ],
+      "worker_starts": [
+        {
+          "pid": 24540,
+          "ready_at": "2026-12-20T19:09:45.516+00:00",
+          "ready_monotonic": 120946.359
+        },
+        {
+          "pid": 19892,
+          "ready_at": "2026-12-20T19:09:47.824+00:00",
+          "ready_monotonic": 120948.656
+        }
+      ],
+      "workflow_started_at": "2026-12-20T19:09:45.547+00:00",
+      "completed_at": "2026-12-20T19:10:16.683+00:00",
+      "started_at": "2026-12-20T19:09:43.083+00:00",
+      "finished_at": "2026-12-20T19:10:17.243+00:00",
+      "measurements": {
+        "llm_attempts": 4,
+        "llm_completed_calls": 3,
+        "tool_attempts": 2,
+        "publish_attempts": 1,
+        "llm_attempts_by_step": {
+          "0": [
+            1,
+            2
+          ],
+          "1": [
+            1
+          ],
+          "2": [
+            1
+          ]
+        },
+        "tool_attempts_by_step": {
+          "0": [
+            1
+          ],
+          "1": [
+            1
+          ]
+        },
+        "repeated_llm_calls": 1,
+        "repeated_tool_calls": 0,
+        "repeated_publish_calls": 0,
+        "token_usage_available": true,
+        "token_usage": {
+          "input": 7928,
+          "output": 105,
+          "total": 8033
+        },
+        "llm_usage_by_call": [
+          {
+            "step_number": 0,
+            "attempt": 2,
+            "available": true,
+            "input": 1663,
+            "output": 41,
+            "total": 1704,
+            "model": "qwen/qwen3.5-flash-02-23"
+          },
+          {
+            "step_number": 1,
+            "attempt": 1,
+            "available": true,
+            "input": 3079,
+            "output": 59,
+            "total": 3138,
+            "model": "qwen/qwen3.5-flash-02-23"
+          },
+          {
+            "step_number": 2,
+            "attempt": 1,
+            "available": true,
+            "input": 3186,
+            "output": 5,
+            "total": 3191,
+            "model": "qwen/qwen3.5-flash-02-23"
+          }
+        ],
+        "activity_events": [
+          {
+            "timestamp": "2026-12-20T19:09:45.590+00:00",
+            "event": "activity_started",
+            "activity_name": "decide_next_action",
+            "activity_id": "1",
+            "attempt": 1,
+            "step_number": 0,
+            "outcome": "started",
+            "decision": null,
+            "tool_name": null,
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:10:06.594+00:00",
+            "event": "activity_started",
+            "activity_name": "decide_next_action",
+            "activity_id": "1",
+            "attempt": 2,
+            "step_number": 0,
+            "outcome": "started",
+            "decision": null,
+            "tool_name": null,
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:10:11.758+00:00",
+            "event": "activity_succeeded",
+            "activity_name": "decide_next_action",
+            "activity_id": "1",
+            "attempt": 2,
+            "step_number": 0,
+            "outcome": "succeeded",
+            "decision": "CALL_TOOL",
+            "tool_name": null,
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {
+              "llm_usage": {
+                "available": true,
+                "input": 1663,
+                "output": 41,
+                "total": 1704,
+                "model": "qwen/qwen3.5-flash-02-23"
+              }
+            }
+          },
+          {
+            "timestamp": "2026-12-20T19:10:11.795+00:00",
+            "event": "activity_started",
+            "activity_name": "execute_tool",
+            "activity_id": "2",
+            "attempt": 1,
+            "step_number": 0,
+            "outcome": "started",
+            "decision": null,
+            "tool_name": "keyword_search",
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:10:13.250+00:00",
+            "event": "activity_succeeded",
+            "activity_name": "execute_tool",
+            "activity_id": "2",
+            "attempt": 1,
+            "step_number": 0,
+            "outcome": "succeeded",
+            "decision": null,
+            "tool_name": "keyword_search",
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:10:13.266+00:00",
+            "event": "activity_started",
+            "activity_name": "decide_next_action",
+            "activity_id": "3",
+            "attempt": 1,
+            "step_number": 1,
+            "outcome": "started",
+            "decision": null,
+            "tool_name": null,
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:10:14.711+00:00",
+            "event": "activity_succeeded",
+            "activity_name": "decide_next_action",
+            "activity_id": "3",
+            "attempt": 1,
+            "step_number": 1,
+            "outcome": "succeeded",
+            "decision": "CALL_TOOL",
+            "tool_name": null,
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {
+              "llm_usage": {
+                "available": true,
+                "input": 3079,
+                "output": 59,
+                "total": 3138,
+                "model": "qwen/qwen3.5-flash-02-23"
+              }
+            }
+          },
+          {
+            "timestamp": "2026-12-20T19:10:14.729+00:00",
+            "event": "activity_started",
+            "activity_name": "execute_tool",
+            "activity_id": "4",
+            "attempt": 1,
+            "step_number": 1,
+            "outcome": "started",
+            "decision": null,
+            "tool_name": "read_summary",
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:10:15.479+00:00",
+            "event": "activity_succeeded",
+            "activity_name": "execute_tool",
+            "activity_id": "4",
+            "attempt": 1,
+            "step_number": 1,
+            "outcome": "succeeded",
+            "decision": null,
+            "tool_name": "read_summary",
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:10:15.506+00:00",
+            "event": "activity_started",
+            "activity_name": "decide_next_action",
+            "activity_id": "5",
+            "attempt": 1,
+            "step_number": 2,
+            "outcome": "started",
+            "decision": null,
+            "tool_name": null,
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:10:16.587+00:00",
+            "event": "activity_succeeded",
+            "activity_name": "decide_next_action",
+            "activity_id": "5",
+            "attempt": 1,
+            "step_number": 2,
+            "outcome": "succeeded",
+            "decision": "COMPLETE",
+            "tool_name": null,
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {
+              "llm_usage": {
+                "available": true,
+                "input": 3186,
+                "output": 5,
+                "total": 3191,
+                "model": "qwen/qwen3.5-flash-02-23"
+              }
+            }
+          },
+          {
+            "timestamp": "2026-12-20T19:10:16.604+00:00",
+            "event": "activity_started",
+            "activity_name": "save_final_report",
+            "activity_id": "6",
+            "attempt": 1,
+            "step_number": 3,
+            "outcome": "started",
+            "decision": null,
+            "tool_name": null,
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:10:16.604+00:00",
+            "event": "activity_succeeded",
+            "activity_name": "save_final_report",
+            "activity_id": "6",
+            "attempt": 1,
+            "step_number": 3,
+            "outcome": "succeeded",
+            "decision": null,
+            "tool_name": null,
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:10:16.623+00:00",
+            "event": "activity_started",
+            "activity_name": "publish_report",
+            "activity_id": "7",
+            "attempt": 1,
+            "step_number": null,
+            "outcome": "started",
+            "decision": null,
+            "tool_name": null,
+            "publication_id": null,
+            "duplicate": null,
+            "error": null,
+            "details": {}
+          },
+          {
+            "timestamp": "2026-12-20T19:10:16.665+00:00",
+            "event": "activity_succeeded",
+            "activity_name": "publish_report",
+            "activity_id": "7",
+            "attempt": 1,
+            "step_number": null,
+            "outcome": "succeeded",
+            "decision": null,
+            "tool_name": null,
+            "publication_id": "pub-ee160f8859a099d0",
+            "duplicate": false,
+            "error": null,
+            "details": {}
+          }
+        ]
+      },
+      "pricing": null,
+      "pricing_note": "No pricing is documented for the configured router/model; monetary cost is not computed.",
+      "run_index": 0
+    }
+  ]
+}

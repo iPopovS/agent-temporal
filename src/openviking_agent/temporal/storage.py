@@ -82,9 +82,7 @@ class LocalReportStore:
         _write_text_atomic(path, content)
         return DraftRef(draft_id=draft_id, uri=path.resolve().as_uri())
 
-    def save_final_report(
-        self, job_id: str, tenant_id: str, content: str
-    ) -> ReportRef:
+    def save_final_report(self, job_id: str, tenant_id: str, content: str) -> ReportRef:
         path = self._job_dir(tenant_id, job_id) / "final.md"
         _write_text_atomic(path, content)
         return ReportRef(job_id=job_id, uri=path.resolve().as_uri())
@@ -114,7 +112,15 @@ class SqlitePublicationStore:
     def _connect(self) -> sqlite3.Connection:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(self.db_path, timeout=30, isolation_level=None)
-        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA busy_timeout=30000")
+        try:
+            conn.execute("PRAGMA journal_mode=WAL")
+        except sqlite3.OperationalError:
+            # WAL is persistent in the database file. Concurrent first-time
+            # connections can race while switching the journal mode; the
+            # connection still works in the current mode and a later
+            # connection will observe WAL.
+            pass
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS publications (
@@ -223,7 +229,9 @@ def get_publication_store() -> PublicationStore:
     db_override = os.getenv("PUBLICATIONS_DB")
     dir_override = os.getenv("PUBLICATIONS_DIR")
     root = _reports_root()
-    db_path = Path(db_override).expanduser() if db_override else root / "publications.db"
+    db_path = (
+        Path(db_override).expanduser() if db_override else root / "publications.db"
+    )
     artifacts_dir = (
         Path(dir_override).expanduser() if dir_override else root / "publications"
     )
