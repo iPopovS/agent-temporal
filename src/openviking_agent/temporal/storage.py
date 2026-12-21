@@ -14,6 +14,7 @@ import re
 import sqlite3
 import tempfile
 from contextlib import closing
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Protocol
@@ -114,7 +115,15 @@ class SqlitePublicationStore:
     def _connect(self) -> sqlite3.Connection:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(self.db_path, timeout=30, isolation_level=None)
-        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA busy_timeout=30000")
+        try:
+            conn.execute("PRAGMA journal_mode=WAL")
+        except sqlite3.OperationalError:
+            # WAL is persistent in the database file. Concurrent first-time
+            # connections can race while switching the journal mode; the
+            # connection still works in the current mode and a later
+            # connection observes WAL.
+            pass
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS publications (
@@ -139,12 +148,20 @@ class SqlitePublicationStore:
             conn.execute("BEGIN IMMEDIATE")
             try:
                 row = conn.execute(
-                    "SELECT publication_id, idempotency_key, report_uri, created_at "
-                    "FROM publications WHERE idempotency_key = ?",
+                    "SELECT publication_id, idempotency_key, job_id, tenant_id, "
+                    "report_uri, created_at FROM publications "
+                    "WHERE idempotency_key = ?",
                     (idempotency_key,),
                 ).fetchone()
                 if row is not None:
-                    publication_id, key, uri, created_at = row
+                    (
+                        publication_id,
+                        key,
+                        stored_job_id,
+                        stored_tenant_id,
+                        uri,
+                        created_at,
+                    ) = row
                     artifact = self._artifact_path(publication_id)
                     if not artifact.is_file():
                         _write_json_atomic(
@@ -152,8 +169,8 @@ class SqlitePublicationStore:
                             {
                                 "publication_id": publication_id,
                                 "idempotency_key": key,
-                                "job_id": job_id,
-                                "tenant_id": tenant_id,
+                                "job_id": stored_job_id,
+                                "tenant_id": stored_tenant_id,
                                 "report_uri": uri,
                                 "created_at": created_at,
                             },
@@ -208,26 +225,77 @@ class SqlitePublicationStore:
                 raise
 
 
-def _reports_root() -> Path:
-    override = os.getenv("REPORTS_DIR")
-    return Path(override).expanduser() if override else _REPO_ROOT / "reports"
+@dataclass(frozen=True)
+class StoragePaths:
+    """Resolved persistent paths for reports and publications."""
+
+    reports_dir: Path
+    publications_db: Path
+    publications_dir: Path
+
+    def as_dict(self) -> dict[str, str]:
+        return {
+            "reports_dir": str(self.reports_dir),
+            "publications_db": str(self.publications_db),
+            "publications_dir": str(self.publications_dir),
+        }
+
+
+def get_storage_paths() -> StoragePaths:
+    """Return the configured report/publication paths.
+
+    ``REPORTS_DIR``, ``PUBLICATIONS_DB`` and ``PUBLICATIONS_DIR`` must point to
+    storage that survives Worker replacement and is shared by every Worker on
+    the task queue (see README).
+    """
+    reports_override = os.getenv("REPORTS_DIR")
+    root = (
+        Path(reports_override).expanduser().resolve()
+        if reports_override
+        else (_REPO_ROOT / "reports").resolve()
+    )
+    db_override = os.getenv("PUBLICATIONS_DB")
+    dir_override = os.getenv("PUBLICATIONS_DIR")
+    db_path = (
+        Path(db_override).expanduser().resolve()
+        if db_override
+        else root / "publications.db"
+    )
+    artifacts_dir = (
+        Path(dir_override).expanduser().resolve()
+        if dir_override
+        else root / "publications"
+    )
+    return StoragePaths(
+        reports_dir=root,
+        publications_db=db_path,
+        publications_dir=artifacts_dir,
+    )
+
+
+def prepare_storage_paths() -> StoragePaths:
+    """Create/validate persistent storage directories at Worker startup."""
+    paths = get_storage_paths()
+    for directory in (
+        paths.reports_dir,
+        paths.publications_db.parent,
+        paths.publications_dir,
+    ):
+        directory.mkdir(parents=True, exist_ok=True)
+        if not directory.is_dir():
+            raise NotADirectoryError(f"storage path is not a directory: {directory}")
+    return paths
 
 
 def get_report_store() -> ReportStore:
     """Return the configured report store (local files by default)."""
-    return LocalReportStore(_reports_root())
+    return LocalReportStore(get_storage_paths().reports_dir)
 
 
 def get_publication_store() -> PublicationStore:
     """Return the configured publication store (SQLite by default)."""
-    db_override = os.getenv("PUBLICATIONS_DB")
-    dir_override = os.getenv("PUBLICATIONS_DIR")
-    root = _reports_root()
-    db_path = Path(db_override).expanduser() if db_override else root / "publications.db"
-    artifacts_dir = (
-        Path(dir_override).expanduser() if dir_override else root / "publications"
-    )
-    return SqlitePublicationStore(db_path, artifacts_dir)
+    paths = get_storage_paths()
+    return SqlitePublicationStore(paths.publications_db, paths.publications_dir)
 
 
 __all__ = [
@@ -235,6 +303,9 @@ __all__ = [
     "PublicationStore",
     "ReportStore",
     "SqlitePublicationStore",
+    "StoragePaths",
     "get_publication_store",
     "get_report_store",
+    "get_storage_paths",
+    "prepare_storage_paths",
 ]
