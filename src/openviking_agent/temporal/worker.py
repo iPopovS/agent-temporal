@@ -16,31 +16,23 @@ import os
 from temporalio.client import Client
 from temporalio.worker import Worker
 
-from .activities import (
-    decide_next_action,
-    execute_tool,
-    publish_report,
-    save_draft,
-    save_final_report,
-)
+from .activities import ALL_ACTIVITIES
 from .models import TASK_QUEUE
+from .observability import configure_logging
 from .workflows import AgentJobWorkflow
 
 
 async def main() -> None:
+    # Emit the structured INFO logs (job_id, tenant_id, step_number, activity,
+    # attempt) from Workflow code and Activities.
+    configure_logging()
     address = os.getenv("TEMPORAL_ADDRESS", "localhost:7233")
     client = await Client.connect(address)
     worker = Worker(
         client,
         task_queue=TASK_QUEUE,
         workflows=[AgentJobWorkflow],
-        activities=[
-            decide_next_action,
-            execute_tool,
-            save_draft,
-            save_final_report,
-            publish_report,
-        ],
+        activities=list(ALL_ACTIVITIES),
     )
     print(f"Worker started on {address} (task queue: {TASK_QUEUE}).")
     await worker.run()

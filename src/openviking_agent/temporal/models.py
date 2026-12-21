@@ -45,6 +45,16 @@ ERROR_DEADLINE_EXPIRED = "deadline_expired"
 ERROR_STEP_LIMIT = "step_limit_exceeded"
 ERROR_APPROVAL_REJECTED = "approval_rejected"
 
+# ApplicationError type names raised by Activities. ``non_retryable=True`` on
+# the error and the retry policies' ``non_retryable_error_types`` both refer to
+# these names: permanent failures never retry, transient failures do.
+ACTIVITY_ERROR_CONFIGURATION = "ConfigurationError"
+ACTIVITY_ERROR_INVALID_INPUT = "InvalidInput"
+ACTIVITY_ERROR_LLM = "LLMError"
+ACTIVITY_ERROR_PERMISSION_DENIED = "PermissionDenied"
+ACTIVITY_ERROR_STORAGE = "StorageError"
+ACTIVITY_ERROR_TOOL = "ToolError"
+
 
 @dataclass
 class JobInput:
@@ -103,10 +113,15 @@ class DecideInput:
 
 @dataclass
 class DecisionResult:
-    """Decision plus the AI message to append to the conversation."""
+    """Decision plus the AI message to append to the conversation.
+
+    ``usage`` carries only token counts the provider reported; it stays
+    ``None`` when the provider omits usage instead of inventing numbers.
+    """
 
     decision: Decision
     ai_message: MessageRecord | None = None
+    usage: dict[str, int] | None = None
 
 
 @dataclass
@@ -132,13 +147,23 @@ class ToolResult:
 
 @dataclass
 class StepRecord:
-    """Durable record of one completed tool step."""
+    """Durable result of one completed logical step.
+
+    The Workflow appends this record to ``JobState.completed_steps`` before it
+    launches the next logical step. ``result_preview``/``result_chars`` plus
+    ``result_ref`` (a draft/report URI for storage steps) summarise the result
+    without duplicating a document body; the resumable conversation record
+    lives in ``JobState.agent_state``.
+    """
 
     step_number: int
-    tool_name: str
+    tool_name: str = ""
     arguments: dict[str, Any] = field(default_factory=dict)
     result_preview: str = ""
     is_error: bool = False
+    action: str = ACTION_CALL_TOOL
+    result_chars: int = 0
+    result_ref: str | None = None
 
 
 @dataclass
@@ -149,6 +174,7 @@ class DraftInput:
     tenant_id: str
     draft_id: str
     content: str
+    step_number: int = 0
 
 
 @dataclass
@@ -179,12 +205,17 @@ class ReportRef:
 
 @dataclass
 class PublishInput:
-    """Input for publishing a report."""
+    """Input for publishing a report.
+
+    ``idempotency_key`` is fixed by the Workflow for the logical publication
+    and is identical for every retry attempt of that publication.
+    """
 
     job_id: str
     tenant_id: str
     report_uri: str
     idempotency_key: str
+    step_number: int = 0
 
 
 @dataclass
@@ -282,6 +313,12 @@ __all__ = [
     "ACTION_CALL_TOOL",
     "ACTION_COMPLETE",
     "ACTION_REQUEST_APPROVAL",
+    "ACTIVITY_ERROR_CONFIGURATION",
+    "ACTIVITY_ERROR_INVALID_INPUT",
+    "ACTIVITY_ERROR_LLM",
+    "ACTIVITY_ERROR_PERMISSION_DENIED",
+    "ACTIVITY_ERROR_STORAGE",
+    "ACTIVITY_ERROR_TOOL",
     "DECISION_APPROVED",
     "DECISION_REJECTED",
     "ERROR_APPROVAL_REJECTED",

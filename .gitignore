@@ -14,9 +14,10 @@ wheels/
 
 # Local files
 data
-tests
-notes.txt
+docs/00-START-HERE.md
+docs/part1-design.md
+docs/TEMPORAL_LANGGRAPH_LLM_GUIDE.md
+docs/Temporal_platform_documentation.md
 traces
-reports
-docs
 temporal_example
+.clinerules
