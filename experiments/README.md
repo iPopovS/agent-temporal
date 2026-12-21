@@ -76,7 +76,7 @@ Outputs:
 - `experiments/charts/*.png`
 
 p50/p95 use the nearest-rank method on the available observations; `n` is
-reported alongside every percentile. See `REPORT.md` at the repository root for
+reported alongside every percentile. See `PART_1_REPORT.md` at the repository root for
 the Part 1 experimental report.
 
 ## Scenarios

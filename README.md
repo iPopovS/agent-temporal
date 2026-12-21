@@ -564,7 +564,7 @@ uv run python experiments/analyze_results.py
 
 This writes `experiments/results/summary.json`,
 `experiments/results/summary.md`, and charts under `experiments/charts/`. See
-`REPORT.md` for the Part 1 experimental report.
+`PART_1_REPORT.md` for the Part 1 experimental report.
 
 ### Reproduce failures
 
@@ -628,7 +628,7 @@ service. Outputs:
 - CLI text trace: `traces/trace-*.txt`.
 
 Real-LLM and simulated results are separate; do not mix them. The consolidated
-Part 1 report is `REPORT.md` at the repository root; it includes the
+Part 1 report is `PART_1_REPORT.md` at the repository root; it includes the
 environment, raw measurement tables, charts, answers to the assignment report
 questions, and the stated guarantees and limitations. The reproducible analysis
 script is `experiments/analyze_results.py`; the real-LLM experiment script is
