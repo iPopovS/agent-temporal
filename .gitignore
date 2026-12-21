@@ -19,6 +19,7 @@ docs/01-baseline-and-contract.md
 docs/02-workflow-retries-and-bounds.md
 docs/03-idempotency-and-cli.md
 docs/04-failure-tests.md
+docs/05-experiments-and-report.md
 docs/part1-design.md
 docs/TEMPORAL_LANGGRAPH_LLM_GUIDE.md
 docs/Temporal_platform_documentation.md

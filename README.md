@@ -80,6 +80,61 @@ returns `JobResult`. `JobState`, the resumable transcript and completed step
 records live in Temporal history and are rebuilt by replay after a Worker
 restart; reports and publication records live in external persistent storage.
 
+### Architecture: Workflow orchestration vs Activities
+
+`AgentJobWorkflow` is the sole orchestrator. It makes only deterministic
+decisions from recorded state, calls Activities, waits with
+`workflow.wait_condition`, and reads time through `workflow.now()`. It performs
+no LLM, OpenViking/tool, filesystem, database or network I/O and reads no
+environment variables or random values.
+
+Every side-effecting or non-deterministic operation is an Activity:
+
+| Activity | Responsibility | Side effect |
+| --- | --- | --- |
+| `decide_next_action` | One model turn (LangGraph/LangChain) and structured decision | LLM HTTP call (repeatable; no durable side effect) |
+| `execute_tool` | One scoped tool call through `retrieval.run_tool` | Read-only tools (+ idempotent BM25 cache write) |
+| `save_draft` | Atomic draft file write | `REPORTS_DIR/<tenant>/<job>/drafts/<draft_id>.md` |
+| `save_final_report` | Atomic final report write | `REPORTS_DIR/<tenant>/<job>/final.md` |
+| `publish_report` | Idempotent publication | SQLite row + JSON artifact under `PUBLICATIONS_DB`/`PUBLICATIONS_DIR` |
+
+Temporal provides durable Workflow history/replay, durable timers, Activity
+dispatch and retry scheduling. Application code defines the steps, persisted
+payloads, timeout/retry/error policies, idempotent publication and storage
+paths. An Activity Execution is at-least-once; see the guarantee boundary
+below.
+
+### State and artifact locations
+
+| Data | Where it lives | Rebuilt/read after Worker restart |
+| --- | --- | --- |
+| `JobInput`, `JobState`, `agent_state` (`MessageRecord` list), `completed_steps` (`StepRecord` list), Activity inputs/results, approval update events, terminal `JobResult` | Temporal Workflow event history | Rebuilt deterministically by replay; completed Activity results are reused, not recomputed |
+| Drafts and final report | `REPORTS_DIR` (default `<repo>/reports`): `<tenant>/<job>/drafts/<draft_id>.md`, `<tenant>/<job>/final.md` | Read from the shared persistent path; `file://` URI is in history |
+| Publication dedup record | `PUBLICATIONS_DB` (default `<REPORTS_DIR>/publications.db`), table `publications` keyed by `idempotency_key` | Read by a retried or post-restart `publish_report` |
+| Publication artifact | `PUBLICATIONS_DIR` (default `<REPORTS_DIR>/publications/<publication_id>.json`) | Recreated if missing on the duplicate path |
+| Corpus | `data/multihoprag` (read-only for the agent) | Not job state; never used as scratch space |
+
+### Step sequence and persisted results
+
+One loop iteration is one logical step with a 0-based `step_number` passed to
+every Activity of the step. Before the next logical step is launched, the
+serializable result of the finished step is in `JobState` (Workflow history):
+
+| Step | Activity | Input | Output | Persisted in Workflow state before the next step | Timeout (start-to-close / schedule-to-close) | Retry policy | Safe to repeat? |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Decide | `decide_next_action` | `DecideInput` (`job_id`, `tenant_id`, `question`, `document_ids`, `messages`, `step_number`, `max_steps`, `require_approval`, `approval_granted`, `pending_draft`) | `DecisionResult` (`Decision`, optional AI `MessageRecord`, provider `usage` or `None`) | AI `MessageRecord` appended to `agent_state`; `StepRecord` appended after the step's tool/approval/complete work | 120s / 5 min, both capped by remaining deadline | 3 attempts; 1s, ×2.0, max 15s; non-retryable `InvalidInput`, `PermissionDenied`, `ConfigurationError` | Yes — LLM compute only; repeated calls cost tokens and may return a different decision |
+| Tool | `execute_tool` | `ToolInput` (`job_id`, `tenant_id`, `document_ids`, `step_number`, `tool_name`, `arguments`) | `ToolResult` (`tool_name`, `content`, `is_error`) | Tool `MessageRecord` (full result text) appended to `agent_state`; `StepRecord(action=CALL_TOOL, step_number, tool_name, arguments, result_preview[:500], result_chars, is_error)` appended to `completed_steps` | 30s / 2 min, both capped | 3 attempts; same backoff/classification | Safe for current read-only tools; not assumed safe for future tools |
+| Approval draft | `save_draft` | `DraftInput` (`job_id`, `tenant_id`, `draft_id`, `content`, `step_number`) | `DraftRef` (`draft_id`, `uri`) | `draft_id`, `draft_uri`, `draft_text`, `approval_id` set; `StepRecord(action=REQUEST_APPROVAL, result_preview=draft_text[:500], result_chars, result_ref=draft_uri)` appended before `wait_condition` | 30s / 2 min, both capped | 3 attempts; same backoff/classification | Yes — atomic overwrite of the same draft path with identical content |
+| Approval wait | none (Workflow `wait_condition` + `submit_event` update) | `ApprovalEvent` (`event_id`, `job_id`, `event_type`, `approval_id`, `decision`, `reason`) | `EventAck` (`accepted`, `reason`, `status`) | `approval_result`, `processed_event_ids`; `status=WAITING_EVENT` | Remaining job deadline (durable timer) | n/a | Yes — duplicate `event_id` rejected; wrong state/approval id rejected |
+| Final report | `save_final_report` | `ReportInput` (`job_id`, `tenant_id`, `report`, `step_number`) | `ReportRef` (`job_id`, `uri`) | `report`, `report_uri`; `StepRecord(action=COMPLETE, result_preview=report[:500], result_chars, result_ref=report_uri)` appended before `_finish(SUCCEEDED)` | 30s / 2 min, both capped | 3 attempts; same backoff/classification | Yes — atomic overwrite of `final.md` with identical content |
+| Publication | `publish_report` | `PublishInput` (`job_id`, `tenant_id`, `report_uri`, `idempotency_key="{job_id}:publish:final"`, `step_number`) | `PublishResult` (`publication_id`, `idempotency_key`, `uri`, `duplicate`) | `publication` set; `StepRecord` appended; `JobResult` returned | 30s / 2 min, both capped | 5 attempts; same backoff/classification | Yes — SQLite primary key `idempotency_key`; repeat returns the existing row with `duplicate=True` and the same deterministic `publication_id` |
+
+`JobResult` carries `job_id`, `status`, `steps_completed`, `report`,
+`report_uri`, `publication`, `error`, `draft_id`, `draft_uri`,
+`rejection_reason`. `steps_completed` equals the final `step_number` (it
+includes the final `COMPLETE` or approval turn). `decide_next_action` forces
+finalization when `step_number >= max_steps - 1`.
+
 ### Running the Worker and CLI
 
 ```bash
@@ -142,6 +197,44 @@ Activity/timeout/retry defaults are defined in
 coefficient 2.0, max interval 15s. Both timeouts are capped by the remaining
 job deadline. Permanent error types (`InvalidInput`, `PermissionDenied`,
 `ConfigurationError`) are not retried.
+
+### Timeout, retry and error-classification policy
+
+| Activity | `start_to_close` | `schedule_to_close` | `maximum_attempts` | Backoff | Non-retryable application error types |
+| --- | ---: | ---: | ---: | --- | --- |
+| `decide_next_action` | 120s | 5 min | 3 | initial 1s, ×2.0, max 15s | `InvalidInput`, `PermissionDenied`, `ConfigurationError` |
+| `execute_tool` | 30s | 2 min | 3 | same | same |
+| `save_draft` | 30s | 2 min | 3 | same | same |
+| `save_final_report` | 30s | 2 min | 3 | same | same |
+| `publish_report` | 30s | 2 min | 5 | same | same |
+
+Both timeouts are capped by the positive remaining job deadline
+(`bound_activity_timeouts`), so an Activity retry chain cannot continue past
+`deadline_at`; an expired deadline yields `TIMED_OUT` / `deadline_expired`.
+With `max_steps=16` the hard upper bound is 48 `decide_next_action` attempts,
+48 `execute_tool` attempts, 3 `save_draft`, 3 `save_final_report` and 5
+`publish_report` attempts (107 physical Activity attempts). The per-call LLM
+output ceiling is `LLM_MAX_OUTPUT_TOKENS` (default 2048, sent as
+`max_completion_tokens`).
+
+Error classification (Activity side):
+
+| Failure | `ApplicationError.type` | Retried? |
+| --- | --- | --- |
+| Missing/invalid model configuration, provider 4xx except 408/409/429 (bad key, unknown model, malformed request) | `ConfigurationError` | No |
+| Model timeout/connection error, 408/409/429, 5xx, unrecognised provider failure | `LLMError` | Yes (≤3 attempts) |
+| Unknown tool, bad tool arguments, unsupported operation, unsupported message role | `InvalidInput` | No |
+| Tool `PermissionError` | `PermissionDenied` | No |
+| Tool `FileNotFoundError` (missing corpus) | `ConfigurationError` | No |
+| Other tool failure (`OpenVikingError`, `OSError`, ...) | `ToolError` | Yes (≤3 attempts) |
+| SQLite `OperationalError` locked/busy, `IntegrityError`, other `OSError` | `StorageError` | Yes (≤3 / ≤5 attempts) |
+| Other SQLite `OperationalError`/`DatabaseError`, storage `FileNotFoundError`, `TypeError`/`ValueError` | `ConfigurationError` / `InvalidInput` | No |
+| Storage `PermissionError` | `PermissionDenied` | No |
+
+Unknown failures default to retryable; only explicitly permanent cases are
+non-retryable. After exhaustion the Workflow ends terminal `FAILED` with
+`activity_failed:<activity>:<error_type>: <bounded message>`; a permanent
+error ends after one attempt with `RETRY_STATE_NON_RETRYABLE_FAILURE`.
 
 ### Idempotent job creation
 
@@ -236,6 +329,14 @@ implementation (the Protocol is the intended seam). The Worker validates/creates
 these directories at startup and logs a structured `storage_paths_ready` event
 with the resolved paths.
 
+Temporal Server persistence must also be durable: Workflow history/replay,
+timers and closed-execution retention are the source of truth for orchestration
+state and job-creation uniqueness. The local `temporal server start-dev` used
+for the Part 1 experiments has default development-server persistence and is
+not durable across a Temporal Server restart; the experiments restart Workers
+only, not the Temporal Server. A production deployment must use a durable
+Temporal Server persistence configuration.
+
 
 ### State model and approval events
 
@@ -295,7 +396,8 @@ corpus is required.
 | `tests/temporal/test_repeated_failures.py` | Scenario 4 (bounded transient retries/backoff, exhaustion, permanent error). |
 | `tests/temporal/test_replay.py` | Replay of recorded history with `Replayer`: completed Activity results are reused. |
 | `tests/temporal/test_fault_injection.py` | Harness unit tests and the guard that fault injection is test-scoped. |
-| `tests/temporal/worker_restart_experiment.py` | Standalone Worker-restart integration experiment against the already-running Temporal Server. |
+| `tests/temporal/worker_restart_experiment.py` | Standalone Part 1 experiment against the already-running Temporal Server: all six simulated scenarios (baseline, between-steps, during-Activity, lost acknowledgment, retry exhaustion, permanent-error control) with run IDs, UTC/monotonic timing and raw JSON/CSV output. |
+| `tests/temporal/real_llm_job.py` | Separate real-LLM job runner: production Worker + CLI `create`/`status`, configured model and existing OpenViking corpus, independent publication verification and raw measurement output. |
 
 Fault injection is test-scoped and disabled by default: the fake Activities
 exist only under `tests/temporal/`, are never imported by
@@ -387,11 +489,87 @@ replayed Workflow on the replacement Worker likewise reuses completed Activity
 results from history instead of recomputing them (the attempt recorder shows
 step 0 ran once across both Workers).
 
-Simulated results are kept separate from real-model measurements: all Stage 4
-tests and the experiment use deterministic fake LLM/tool Activities. No real
-LLM/API call is made and no token usage or cost is measured; simulated counts
-are labelled `simulated_*` in the experiment output. Real-model runs and token
-metrics are reported separately.
+Simulated results are kept separate from real-model measurements: the
+automated tests and the simulated experiment use deterministic fake LLM/tool
+Activities. No real LLM/API call is made and no token usage or cost is measured
+in those runs; simulated counts are labelled `simulated_*` in the experiment
+output. The separate real-LLM job (`tests/temporal/real_llm_job.py`) uses the
+configured model and the existing OpenViking corpus and is labelled
+`simulated: false`; its token usage is reported only when the provider returns
+usage metadata.
+
+### Reproducing the Part 1 scenarios
+
+All commands run from the repo root with `uv run --locked`. The simulated
+experiment connects to the already-running Temporal Server (`TEMPORAL_ADDRESS`
+or `--address`, default `localhost:7233`), uses unique task queues and isolated
+temporary storage, and writes raw JSON/CSV plus per-run event/history files
+under `docs/measurements/`.
+
+| Scenario | Automated test | Experiment scenario | Command |
+| --- | --- | --- | --- |
+| 1. Normal completion, no failure | `tests/test_agent_job_workflow.py::test_happy_path_calls_tool_then_completes` | `baseline_no_failure` | `uv run --locked python tests/temporal/worker_restart_experiment.py --output-dir docs/measurements` |
+| 2. Worker terminated between steps, then restart | `tests/temporal/test_worker_termination.py::test_worker_terminated_between_steps_resumes_without_approval_event` | `worker_terminated_between_steps` | same experiment command |
+| 3. Worker terminated during a simulated LLM/tool Activity, timeout detection and retry after restart | `tests/temporal/test_worker_termination.py::test_worker_hard_killed_during_tool_activity_times_out_and_retries` | `worker_terminated_during_tool_activity` | same experiment command |
+| 4. Publication committed, Activity acknowledgment lost, retry with the same key | `tests/temporal/test_lost_acknowledgment.py::test_publication_committed_ack_lost_retries_without_duplicate` | `publication_ack_lost` | same experiment command |
+| 5. Repeated transient failures until retry exhaustion | `tests/temporal/test_repeated_failures.py::test_repeated_transient_failure_exhausts_retries_and_fails_clearly` | `repeated_transient_failure_exhausted` | same experiment command |
+| 5b. Permanent-error control | `tests/temporal/test_repeated_failures.py::test_permanent_error_is_not_retried` | `permanent_error_control` | same experiment command |
+| Real-LLM job (separate, no failure injected) | n/a | n/a | `uv run --locked python tests/temporal/real_llm_job.py --output-dir docs/measurements` |
+
+Focused automated runs:
+
+```bash
+uv run --locked pytest tests/temporal -q
+uv run --locked pytest tests/temporal/test_worker_termination.py -q
+uv run --locked pytest tests/temporal/test_lost_acknowledgment.py tests/temporal/test_repeated_failures.py -q
+```
+
+The experiment script accepts `--address`, `--work-dir`, `--output-dir`
+(default `docs/measurements`) and `--run-id` (default
+`part1-<UTC timestamp>-<short uuid>`). The real-LLM script starts the
+production Worker, uses the CLI `create`/`status` operations, stores artifacts
+under `reports/part1-real-llm/` by default, and independently verifies the
+SQLite row, publication artifact, report file and Workflow result.
+
+### Part 1 experiments and measurements
+
+The measured results, run identifiers, environment details, raw file locations
+and limitations are in [`docs/part1-report.md`](docs/part1-report.md). Raw
+machine-readable measurements are in `docs/measurements/`:
+
+- `part1-runs.json` / `part1-runs.csv` — all simulated scenarios (baseline,
+  between-steps, during-Activity, lost acknowledgment, retry exhaustion,
+  permanent-error control);
+- `raw/<run_id>/events.jsonl` and `raw/<run_id>/history.json` — per-run
+  Activity attempt recorder and Temporal history summary;
+- `part1-real-llm.json` / `part1-real-llm.csv` and
+  `raw/<real-run-id>/` — the separate real-model run (Worker log, CLI outputs,
+  history, report, publication artifact, verification).
+
+### Recovery, retry and idempotency guarantees
+
+| Mechanism | What it guarantees | What it does not guarantee |
+| --- | --- | --- |
+| Worker restart recovery | Temporal replays the Workflow from event history; `JobState`, the transcript and completed `StepRecord`s are rebuilt; completed Activity results in history are reused, not recomputed; the job resumes automatically when a Worker polls the same task queue | It does not make an in-flight Activity's external call happen once; a lost attempt has no completion event and is retried |
+| Activity retry | Temporal retries a failed or timed-out Activity Execution under the configured policy (bounded attempts, exponential backoff, non-retryable error types, deadline-capped timeouts) | It does not guarantee a single physical LLM/tool call; a timed-out or Worker-lost attempt may execute again, and a repeated LLM call may return a different decision |
+| External side-effect idempotency | `publish_report` uses one stable `idempotency_key` per logical publication (`{job_id}:publish:final`); the SQLite `publications` table enforces `idempotency_key` as its primary key; a retry after a committed-but-unacknowledged publication returns the existing `publication_id` with `duplicate=True` and creates no second row | It is not exactly-once Activity execution and not exactly-once behavior in arbitrary external systems; only the tested SQLite sink is covered |
+
+Exact guarantee boundary: **one logical publication per `idempotency_key` in
+the tested SQLite sink**. LLM/tool Activities may execute more than once if
+their completion is uncertain; repeated computation is not a duplicate
+publication. Job-creation uniqueness relies on Temporal namespace retention of
+the closed execution (see the scope boundary above).
+
+### Scope and pending work
+
+- Part 1 (this stage): durable multi-step execution, bounded retries,
+  idempotent publication, restart recovery, experiments and measurements.
+- Pending Part 2: event submission and cancellation CLI operations, new
+  cancellation/deadline race semantics, and the Part 2 event-driven lifecycle
+  experiments. The existing approval `submit_event` update is preserved.
+- Pending Part 3: fair scheduling, concurrency/admission limits and the
+  load/FIFO comparison experiment.
+- No HTTP API is provided.
 
 ```bash
 # Automated failure/recovery suite: uses WorkflowEnvironment (an ephemeral
@@ -407,15 +585,24 @@ uv run --locked pytest tests/temporal/test_waiting_state_recovery.py \
   tests/temporal/test_repeated_failures.py tests/temporal/test_replay.py \
   tests/temporal/test_fault_injection.py -q
 
-# Worker-restart integration experiment against the already-running Temporal
-# Server (TEMPORAL_ADDRESS or --address; default localhost:7233). It does not
-# start another server; it launches real Worker processes (worker_process.py),
-# kills them and starts replacement processes on the same task queue, then
-# prints a JSON summary with timings and attempt counts (~45s).
-uv run --locked python tests/temporal/worker_restart_experiment.py
-# optional explicit address / isolated work directory:
+# Part 1 experiment against the already-running Temporal Server
+# (TEMPORAL_ADDRESS or --address; default localhost:7233). It does not start
+# another server; it launches real Worker processes (worker_process.py), kills
+# them and starts replacement processes on the same task queue, and runs all
+# Part 1 scenarios (baseline, between-steps, during-Activity, lost
+# acknowledgment, retry exhaustion, permanent-error control). It writes raw
+# JSON/CSV and per-run event/history files under docs/measurements/ (~60s).
 uv run --locked python tests/temporal/worker_restart_experiment.py \
-  --address localhost:7233 --work-dir C:\temp\restart-experiment
+  --output-dir docs/measurements
+# optional explicit address / isolated work directory / run id:
+uv run --locked python tests/temporal/worker_restart_experiment.py \
+  --address localhost:7233 --work-dir C:\temp\restart-experiment \
+  --output-dir docs/measurements --run-id part1-local
+
+# Separate real-LLM job (production Worker + CLI create/status; configured
+# model and existing OpenViking corpus; no failure injected):
+uv run --locked python tests/temporal/real_llm_job.py \
+  --output-dir docs/measurements
 ```
 
 Test/experiment isolation: every in-process test sets `REPORTS_DIR`,
@@ -424,35 +611,20 @@ Workers receive `--storage-root` and set their own process environment from it;
 the experiment uses a fresh temporary directory (`tempfile.mkdtemp`). Nothing
 uses the repository's `reports/` or `data/` as scratch space.
 
-Measured example from one run of the experiment against the local dev server
-(simulated Activities, real wall-clock):
-
-| Measurement | Between steps | During tool Activity |
-| --- | ---: | ---: |
-| Baseline simulated job completion | 0.17s | 0.17s |
-| Completion with Worker kill and restart | 6.07s | 31.20s |
-| Worker down (Worker 1 fully stopped to Worker 2 ready) | 2.81s | 2.85s |
-| Workflow-task role stopped to step 0 recorded in history | 3.05s | — |
-| Step 0 recorded to step 1 started | 2.84s | — |
-| Replacement Worker ready to resumed processing / retry start | 0.03s | 28.13s |
-| Lost attempt start to retry started | — | 31.01s |
-| Simulated Activity attempts (decide / tool / draft / save / publish) | 2 / 1 / — / 1 / 1 | 2 / 2 / — / 1 / 1 |
-| Repeated step-0 attempts after restart | 0 | — |
-| Additional simulated tool attempts (vs baseline) | — | 1 |
-| Harness approval/update/signal events supplied | 0 | 0 |
-| Duplicate logical publications | 0 | 0 |
-| Publication rows / artifacts | 1 / 1 | 1 / 1 |
-
-The between-steps scenario supplies **no** approval, update, signal or state
-change: Worker 2 resumes the existing Workflow purely by polling the same task
-queue, and step 1's decision started 0.03s after Worker 2's ready marker. Most
-of the elapsed time is Worker process startup and the controllably slow step-0
-tool (3s, during which Worker 1's workflow-task role is already stopped); the
-2.84s from "step 0 recorded" to "step 1 started" is ~0.0s to stop Worker 1's
-activity role + 2.81s to start Worker 2 + 0.03s to resume. The during-Activity
-retry starts ~31s after the lost attempt started: the configured 30s
-Start-To-Close timeout detects the loss and the 1s initial retry backoff
-follows; attempt 2 runs on the replacement Worker with the identical input.
+Measured results from the Stage 5 run (simulated Activities, real wall-clock)
+are in [`docs/part1-report.md`](docs/part1-report.md) and
+`docs/measurements/part1-runs.json`. Key numbers from that run: baseline
+completion 0.188s; between-steps completion 6.047s with 0.046s from replacement
+Worker ready to the first resumed step and 0 repeated step-0 attempts;
+during-Activity completion 31.235s with 31.006s from the lost attempt start to
+the retry start (30s Start-To-Close timeout + 1s backoff) and 1 repeated tool
+attempt; lost-acknowledgment completion 1.203s with 2 publish attempts, 1 row,
+1 artifact and 0 duplicate logical publications; retry exhaustion 3.110s with
+3 tool attempts, observed gaps 1.010s/2.013s and terminal `FAILED`; permanent
+error control 0.094s with 1 attempt and no retry. The separate real-LLM run
+completed in 20.531s with 3 steps, 3 LLM calls, provider-reported usage
+(7928 input / 105 output / 8033 total tokens), 1 publication row and 0
+duplicates.
 
 ### Validation commands
 

@@ -1,0 +1,1987 @@
+{
+  "address": "localhost:7233",
+  "configuration": {
+    "configured_retry_delays_seconds": {
+      "decide_next_action": [
+        1.0,
+        2.0
+      ],
+      "execute_tool": [
+        1.0,
+        2.0
+      ],
+      "publish_report": [
+        1.0,
+        2.0,
+        4.0,
+        8.0
+      ],
+      "save_draft": [
+        1.0,
+        2.0
+      ],
+      "save_final_report": [
+        1.0,
+        2.0
+      ]
+    },
+    "job_defaults": {
+      "deadline_seconds": 120.0,
+      "document_ids": [],
+      "max_steps": 16,
+      "priority": 0,
+      "question": "Who is the individual?",
+      "require_approval": false,
+      "tenant_id": "tenant-test"
+    },
+    "max_attempts_for_job_at_max_steps_16": {
+      "decide_next_action": 48,
+      "execute_tool": 48,
+      "publish_report": 5,
+      "save_draft": 3,
+      "save_final_report": 3
+    },
+    "monetary_cost": "not reported (pricing unknown)",
+    "retry_policy": {
+      "backoff_coefficient": 2.0,
+      "initial_interval_seconds": 1.0,
+      "maximum_attempts": {
+        "decide_next_action": 3,
+        "execute_tool": 3,
+        "publish_report": 5,
+        "save_draft": 3,
+        "save_final_report": 3
+      },
+      "maximum_interval_seconds": 15.0,
+      "non_retryable_error_types": [
+        "InvalidInput",
+        "PermissionDenied",
+        "ConfigurationError"
+      ]
+    },
+    "simulated": true,
+    "task_queue_prefix": "exp-",
+    "timeouts_seconds": {
+      "decide_next_action": {
+        "schedule_to_close": 300.0,
+        "start_to_close": 120.0
+      },
+      "execute_tool": {
+        "schedule_to_close": 120.0,
+        "start_to_close": 30.0
+      },
+      "publish_report": {
+        "schedule_to_close": 120.0,
+        "start_to_close": 30.0
+      },
+      "save_draft": {
+        "schedule_to_close": 120.0,
+        "start_to_close": 30.0
+      },
+      "save_final_report": {
+        "schedule_to_close": 120.0,
+        "start_to_close": 30.0
+      }
+    },
+    "token_usage": "not applicable (simulated; no provider call)"
+  },
+  "experiment_run_id": "part1-20261221T175638Z-07c239",
+  "generated_at_utc": "2026-12-21T17:57:37.312861+00:00",
+  "note": "Deterministic simulated LLM/tool Activities only: wall-clock timings are real, but no real LLM/API calls or token consumption are measured.",
+  "raw_outputs": {
+    "csv": "docs\\measurements\\part1-runs.csv",
+    "json": "docs\\measurements\\part1-runs.json",
+    "raw_dir": "docs\\measurements\\raw"
+  },
+  "scenarios": [
+    {
+      "activity_attempts": {
+        "decide_next_action": 2,
+        "execute_tool": 1,
+        "publish_report": 1,
+        "save_final_report": 1
+      },
+      "completed_at_utc": "2026-12-21T17:56:41.191436+00:00",
+      "completion_duration_monotonic_seconds": 0.188,
+      "configured_retry_delays_seconds": {
+        "decide_next_action": [
+          1.0,
+          2.0
+        ],
+        "execute_tool": [
+          1.0,
+          2.0
+        ],
+        "publish_report": [
+          1.0,
+          2.0,
+          4.0,
+          8.0
+        ],
+        "save_draft": [
+          1.0,
+          2.0
+        ],
+        "save_final_report": [
+          1.0,
+          2.0
+        ]
+      },
+      "first_resumed_activity_at_utc": null,
+      "history_evidence": [
+        {
+          "activity_id": "1",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 5,
+          "event_time": "2026-12-21 17:56:41.038150+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "1",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 6,
+          "event_time": "2026-12-21 17:56:41.038150+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "baseline-worker-24548",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "1",
+          "activity_type": "decide_next_action",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 7,
+          "event_time": "2026-12-21 17:56:41.047647+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "baseline-worker-24548",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "2",
+          "activity_type": "execute_tool",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 11,
+          "event_time": "2026-12-21 17:56:41.061907+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "2",
+          "activity_type": "execute_tool",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 12,
+          "event_time": "2026-12-21 17:56:41.061907+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "baseline-worker-24548",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "2",
+          "activity_type": "execute_tool",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 13,
+          "event_time": "2026-12-21 17:56:41.069153+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "baseline-worker-24548",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "3",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 17,
+          "event_time": "2026-12-21 17:56:41.081552+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "3",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 18,
+          "event_time": "2026-12-21 17:56:41.081552+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "baseline-worker-24548",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "3",
+          "activity_type": "decide_next_action",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 19,
+          "event_time": "2026-12-21 17:56:41.090109+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "baseline-worker-24548",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "4",
+          "activity_type": "save_final_report",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 23,
+          "event_time": "2026-12-21 17:56:41.100698+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "4",
+          "activity_type": "save_final_report",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 24,
+          "event_time": "2026-12-21 17:56:41.100698+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "baseline-worker-24548",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "4",
+          "activity_type": "save_final_report",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 25,
+          "event_time": "2026-12-21 17:56:41.117763+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "baseline-worker-24548",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "5",
+          "activity_type": "publish_report",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 29,
+          "event_time": "2026-12-21 17:56:41.129217+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "5",
+          "activity_type": "publish_report",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 30,
+          "event_time": "2026-12-21 17:56:41.129726+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "baseline-worker-24548",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "5",
+          "activity_type": "publish_report",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 31,
+          "event_time": "2026-12-21 17:56:41.175155+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "baseline-worker-24548",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        }
+      ],
+      "idempotency_key": "tenant-test:job-ba636da6e38d",
+      "job_id": "job-ba636da6e38d",
+      "logical_attempts": {
+        "decide_next_action": 2,
+        "execute_tool": 1,
+        "publish_report": 1,
+        "save_final_report": 1
+      },
+      "metrics": {
+        "publication": {
+          "artifacts": 1,
+          "distinct_idempotency_keys": 1,
+          "distinct_publication_ids": 1,
+          "duplicate_logical_publications": 0,
+          "idempotency_key": "job-ba636da6e38d:publish:final",
+          "publication_id": "pub-476f74d5ba74aaf8",
+          "rows": 1,
+          "rows_for_key": 1
+        },
+        "simulated_activity_attempts": {
+          "decide_next_action": 2,
+          "execute_tool": 1,
+          "publish_report": 1,
+          "save_final_report": 1
+        },
+        "simulated_job_completion_seconds": 0.188,
+        "simulated_tool_attempts": 1
+      },
+      "monetary_cost": {
+        "status": "not reported (pricing unknown)"
+      },
+      "notes": "Deterministic simulated LLM/tool Activities only: wall-clock timings are real, but no real LLM/API calls or token consumption are measured.",
+      "observed_retry_gaps_seconds": [],
+      "observed_retry_timing": {
+        "note": "no retries"
+      },
+      "publication": {
+        "artifacts": 1,
+        "distinct_idempotency_keys": 1,
+        "distinct_publication_ids": 1,
+        "duplicate_logical_publications": 0,
+        "idempotency_key": "job-ba636da6e38d:publish:final",
+        "publication_id": "pub-476f74d5ba74aaf8",
+        "rows": 1,
+        "rows_for_key": 1
+      },
+      "raw_event_log": "docs\\measurements\\raw\\part1-20261221T175638Z-07c239-baseline\\events.jsonl",
+      "raw_history": "docs\\measurements\\raw\\part1-20261221T175638Z-07c239-baseline\\history.json",
+      "repeated_computations": {
+        "decide_next_action": 0,
+        "execute_tool": 0,
+        "publish_report": 0,
+        "save_final_report": 0
+      },
+      "repeated_computations_cause": "none",
+      "run_id": "part1-20261221T175638Z-07c239-baseline",
+      "scenario": "baseline_no_failure",
+      "simulated": true,
+      "started_at_utc": "2026-12-21T17:56:41.000248+00:00",
+      "status": "SUCCEEDED",
+      "task_queue": "exp-baseline-e8e58f69",
+      "terminal_reason": null,
+      "token_usage": {
+        "calls_with_usage": 0,
+        "calls_without_usage": 2,
+        "input_tokens": null,
+        "output_tokens": null,
+        "status": "not applicable (simulated; no provider call)",
+        "total_tokens": null
+      },
+      "worker_availability_restored_at_utc": null,
+      "worker_availability_restored_to_resumed_seconds": null,
+      "workflow_closed_at_utc": "2026-12-21T17:56:41.186042+00:00",
+      "workflow_id": "job-ba636da6e38d",
+      "workflow_run_id": "01a299bf-9bae-7ab0-9389-e47d8f8438b8",
+      "workflow_started_at_utc": "2026-12-21T17:56:41.006700+00:00",
+      "workflow_status": "COMPLETED"
+    },
+    {
+      "activity_attempts": {
+        "decide_next_action": 2,
+        "execute_tool": 1,
+        "publish_report": 1,
+        "save_final_report": 1
+      },
+      "completed_at_utc": "2026-12-21T17:56:50.101158+00:00",
+      "completion_duration_monotonic_seconds": 6.047,
+      "configured_retry_delays_seconds": {
+        "decide_next_action": [
+          1.0,
+          2.0
+        ],
+        "execute_tool": [
+          1.0,
+          2.0
+        ],
+        "publish_report": [
+          1.0,
+          2.0,
+          4.0,
+          8.0
+        ],
+        "save_draft": [
+          1.0,
+          2.0
+        ],
+        "save_final_report": [
+          1.0,
+          2.0
+        ]
+      },
+      "first_resumed_activity_at_utc": "2026-12-21T17:56:49.987851+00:00",
+      "history_evidence": [
+        {
+          "activity_id": "1",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 5,
+          "event_time": "2026-12-21 17:56:44.089004+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "1",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 6,
+          "event_time": "2026-12-21 17:56:44.092471+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-23636",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "1",
+          "activity_type": "decide_next_action",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 7,
+          "event_time": "2026-12-21 17:56:44.101600+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-23636",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "2",
+          "activity_type": "execute_tool",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 11,
+          "event_time": "2026-12-21 17:56:44.112962+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "2",
+          "activity_type": "execute_tool",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 12,
+          "event_time": "2026-12-21 17:56:44.115853+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-23636",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "2",
+          "activity_type": "execute_tool",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 13,
+          "event_time": "2026-12-21 17:56:47.128273+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-23636",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "3",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 19,
+          "event_time": "2026-12-21 17:56:49.985047+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "3",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 20,
+          "event_time": "2026-12-21 17:56:49.985047+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-2-26440",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "3",
+          "activity_type": "decide_next_action",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 21,
+          "event_time": "2026-12-21 17:56:49.992543+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-2-26440",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "4",
+          "activity_type": "save_final_report",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 25,
+          "event_time": "2026-12-21 17:56:50.005307+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "4",
+          "activity_type": "save_final_report",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 26,
+          "event_time": "2026-12-21 17:56:50.005342+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-2-26440",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "4",
+          "activity_type": "save_final_report",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 27,
+          "event_time": "2026-12-21 17:56:50.019555+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-2-26440",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "5",
+          "activity_type": "publish_report",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 31,
+          "event_time": "2026-12-21 17:56:50.031176+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "5",
+          "activity_type": "publish_report",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 32,
+          "event_time": "2026-12-21 17:56:50.031264+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-2-26440",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "5",
+          "activity_type": "publish_report",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 33,
+          "event_time": "2026-12-21 17:56:50.082240+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-2-26440",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        }
+      ],
+      "idempotency_key": "tenant-test:job-f5b50910e683",
+      "job_id": "job-f5b50910e683",
+      "logical_attempts": {
+        "decide_next_action": 2,
+        "execute_tool": 1,
+        "publish_report": 1,
+        "save_final_report": 1
+      },
+      "metrics": {
+        "baseline_simulated_activity_attempts": {
+          "decide_next_action": 2,
+          "execute_tool": 1,
+          "publish_report": 1,
+          "save_final_report": 1
+        },
+        "baseline_simulated_job_completion_seconds": 0.188,
+        "duplicate_logical_publications": 0,
+        "extra_simulated_activity_attempts": 0,
+        "harness_approval_events_supplied": 0,
+        "publication": {
+          "artifacts": 1,
+          "distinct_idempotency_keys": 1,
+          "distinct_publication_ids": 1,
+          "duplicate_logical_publications": 0,
+          "idempotency_key": "job-f5b50910e683:publish:final",
+          "publication_id": "pub-d6d65420791573fd",
+          "rows": 1,
+          "rows_for_key": 1
+        },
+        "replacement_worker_ready_to_resumed_processing_seconds": 0.037,
+        "restart_simulated_job_completion_seconds": 6.047,
+        "simulated_activity_attempts": {
+          "decide_next_action": 2,
+          "execute_tool": 1,
+          "publish_report": 1,
+          "save_final_report": 1
+        },
+        "step_0_attempts_after_restart": 0,
+        "step_0_recorded_to_step_1_started_seconds": 2.855,
+        "step_0_recorded_to_worker_1_stopped_seconds": 0.001,
+        "worker_1_workflow_role_stopped_to_step_0_recorded_seconds": 2.998,
+        "worker_down_seconds": 2.816
+      },
+      "monetary_cost": {
+        "status": "not reported (pricing unknown)"
+      },
+      "notes": "Deterministic simulated LLM/tool Activities only: wall-clock timings are real, but no real LLM/API calls or token consumption are measured. No approval response, update, signal or manual state change is used; Worker 2 resumes the existing Workflow by polling the same task queue.",
+      "observed_retry_gaps_seconds": [],
+      "observed_retry_timing": {
+        "note": "no retries; Worker restart recovery only"
+      },
+      "publication": {
+        "artifacts": 1,
+        "distinct_idempotency_keys": 1,
+        "distinct_publication_ids": 1,
+        "duplicate_logical_publications": 0,
+        "idempotency_key": "job-f5b50910e683:publish:final",
+        "publication_id": "pub-d6d65420791573fd",
+        "rows": 1,
+        "rows_for_key": 1
+      },
+      "raw_event_log": "docs\\measurements\\raw\\part1-20261221T175638Z-07c239-between-steps\\events.jsonl",
+      "raw_history": "docs\\measurements\\raw\\part1-20261221T175638Z-07c239-between-steps\\history.json",
+      "repeated_computations": {
+        "decide_next_action": 0,
+        "execute_tool": 0,
+        "publish_report": 0,
+        "save_final_report": 0
+      },
+      "repeated_computations_cause": "recovery",
+      "run_id": "part1-20261221T175638Z-07c239-between-steps",
+      "scenario": "worker_terminated_between_steps",
+      "simulated": true,
+      "started_at_utc": "2026-12-21T17:56:44.059844+00:00",
+      "status": "SUCCEEDED",
+      "task_queue": "exp-between-steps-6ce06fd5",
+      "terminal_reason": null,
+      "token_usage": {
+        "calls_with_usage": 0,
+        "calls_without_usage": 2,
+        "input_tokens": null,
+        "output_tokens": null,
+        "status": "not applicable (simulated; no provider call)",
+        "total_tokens": null
+      },
+      "worker_availability_restored_at_utc": "2026-12-21T17:56:49.941986+00:00",
+      "worker_availability_restored_to_resumed_seconds": 0.046,
+      "workflow_closed_at_utc": "2026-12-21T17:56:50.094126+00:00",
+      "workflow_id": "job-f5b50910e683",
+      "workflow_run_id": "01a299bf-a79e-7a9b-9948-7b5f330e61b0",
+      "workflow_started_at_utc": "2026-12-21T17:56:44.062695+00:00",
+      "workflow_status": "COMPLETED"
+    },
+    {
+      "activity_attempts": {
+        "decide_next_action": 2,
+        "execute_tool": 2,
+        "publish_report": 1,
+        "save_final_report": 1
+      },
+      "completed_at_utc": "2026-12-21T17:57:24.189101+00:00",
+      "completion_duration_monotonic_seconds": 31.235,
+      "configured_retry_delays_seconds": {
+        "decide_next_action": [
+          1.0,
+          2.0
+        ],
+        "execute_tool": [
+          1.0,
+          2.0
+        ],
+        "publish_report": [
+          1.0,
+          2.0,
+          4.0,
+          8.0
+        ],
+        "save_draft": [
+          1.0,
+          2.0
+        ],
+        "save_final_report": [
+          1.0,
+          2.0
+        ]
+      },
+      "first_resumed_activity_at_utc": "2026-12-21T17:57:24.032397+00:00",
+      "history_evidence": [
+        {
+          "activity_id": "1",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 5,
+          "event_time": "2026-12-21 17:56:52.999796+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "1",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 6,
+          "event_time": "2026-12-21 17:56:52.999796+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-9124",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "1",
+          "activity_type": "decide_next_action",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 7,
+          "event_time": "2026-12-21 17:56:53.008515+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-9124",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "2",
+          "activity_type": "execute_tool",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 11,
+          "event_time": "2026-12-21 17:56:53.022481+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "2",
+          "activity_type": "execute_tool",
+          "attempt": 2,
+          "event": "started",
+          "event_id": 12,
+          "event_time": "2026-12-21 17:57:24.028000+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-2-4156",
+          "last_failure_message": "activity StartToClose timeout",
+          "last_failure_timeout_type": "TIMEOUT_TYPE_START_TO_CLOSE",
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "2",
+          "activity_type": "execute_tool",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 13,
+          "event_time": "2026-12-21 17:57:24.036343+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-2-4156",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "3",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 17,
+          "event_time": "2026-12-21 17:57:24.077723+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "3",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 18,
+          "event_time": "2026-12-21 17:57:24.077723+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-2-4156",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "3",
+          "activity_type": "decide_next_action",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 19,
+          "event_time": "2026-12-21 17:57:24.085491+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-2-4156",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "4",
+          "activity_type": "save_final_report",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 23,
+          "event_time": "2026-12-21 17:57:24.098760+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "4",
+          "activity_type": "save_final_report",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 24,
+          "event_time": "2026-12-21 17:57:24.098760+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-2-4156",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "4",
+          "activity_type": "save_final_report",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 25,
+          "event_time": "2026-12-21 17:57:24.115249+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-2-4156",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "5",
+          "activity_type": "publish_report",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 29,
+          "event_time": "2026-12-21 17:57:24.127311+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "5",
+          "activity_type": "publish_report",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 30,
+          "event_time": "2026-12-21 17:57:24.127311+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-2-4156",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "5",
+          "activity_type": "publish_report",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 31,
+          "event_time": "2026-12-21 17:57:24.172768+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-2-4156",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        }
+      ],
+      "idempotency_key": "tenant-test:job-9cb15081ed7d",
+      "job_id": "job-9cb15081ed7d",
+      "logical_attempts": {
+        "decide_next_action": 2,
+        "execute_tool": 1,
+        "publish_report": 1,
+        "save_final_report": 1
+      },
+      "metrics": {
+        "additional_simulated_tool_attempts": 1,
+        "baseline_simulated_activity_attempts": {
+          "decide_next_action": 2,
+          "execute_tool": 1,
+          "publish_report": 1,
+          "save_final_report": 1
+        },
+        "baseline_simulated_job_completion_seconds": 0.188,
+        "configured_start_to_close_timeout_seconds": 30.0,
+        "duplicate_logical_publications": 0,
+        "extra_simulated_activity_attempts": 1,
+        "harness_approval_events_supplied": 0,
+        "lost_attempt_start_to_retry_started_seconds": 31.006,
+        "publication": {
+          "artifacts": 1,
+          "distinct_idempotency_keys": 1,
+          "distinct_publication_ids": 1,
+          "duplicate_logical_publications": 0,
+          "idempotency_key": "job-9cb15081ed7d:publish:final",
+          "publication_id": "pub-5b66eb5aaa1ec333",
+          "rows": 1,
+          "rows_for_key": 1
+        },
+        "replacement_worker_ready_to_retry_started_seconds": 28.2,
+        "restart_simulated_job_completion_seconds": 31.235,
+        "retry_started_to_completion_seconds": 0.157,
+        "simulated_activity_attempts": {
+          "decide_next_action": 2,
+          "execute_tool": 2,
+          "publish_report": 1,
+          "save_final_report": 1
+        },
+        "simulated_tool_attempts": 2,
+        "worker_down_seconds": 2.791
+      },
+      "monetary_cost": {
+        "status": "not reported (pricing unknown)"
+      },
+      "notes": "Deterministic simulated LLM/tool Activities only: wall-clock timings are real, but no real LLM/API calls or token consumption are measured. The lost attempt's external call outcome is uncertain: the simulated tool call started on worker-1 and ran again on worker-2.",
+      "observed_retry_gaps_seconds": [],
+      "observed_retry_timing": {
+        "activity": "execute_tool",
+        "configured_initial_backoff_seconds": 1.0,
+        "configured_start_to_close_timeout_seconds": 30.0,
+        "expected_detection_plus_backoff_seconds": 31.0,
+        "lost_attempt_start_to_retry_started_seconds": 31.006,
+        "note": "The lost attempt was hard-killed; no failure event was recorded. The retry started after the configured Start-To-Close timeout plus the initial retry backoff."
+      },
+      "publication": {
+        "artifacts": 1,
+        "distinct_idempotency_keys": 1,
+        "distinct_publication_ids": 1,
+        "duplicate_logical_publications": 0,
+        "idempotency_key": "job-9cb15081ed7d:publish:final",
+        "publication_id": "pub-5b66eb5aaa1ec333",
+        "rows": 1,
+        "rows_for_key": 1
+      },
+      "raw_event_log": "docs\\measurements\\raw\\part1-20261221T175638Z-07c239-during-activity\\events.jsonl",
+      "raw_history": "docs\\measurements\\raw\\part1-20261221T175638Z-07c239-during-activity\\history.json",
+      "repeated_computations": {
+        "decide_next_action": 0,
+        "execute_tool": 1,
+        "publish_report": 0,
+        "save_final_report": 0
+      },
+      "repeated_computations_cause": "recovery",
+      "run_id": "part1-20261221T175638Z-07c239-during-activity",
+      "scenario": "worker_terminated_during_tool_activity",
+      "simulated": true,
+      "started_at_utc": "2026-12-21T17:56:52.966497+00:00",
+      "status": "SUCCEEDED",
+      "task_queue": "exp-during-activity-fa8d8840",
+      "terminal_reason": null,
+      "token_usage": {
+        "calls_with_usage": 0,
+        "calls_without_usage": 2,
+        "input_tokens": null,
+        "output_tokens": null,
+        "status": "not applicable (simulated; no provider call)",
+        "total_tokens": null
+      },
+      "worker_availability_restored_at_utc": "2026-12-21T17:56:55.819611+00:00",
+      "worker_availability_restored_to_resumed_seconds": 28.213,
+      "workflow_closed_at_utc": "2026-12-21T17:57:24.183784+00:00",
+      "workflow_id": "job-9cb15081ed7d",
+      "workflow_run_id": "01a299bf-ca69-70b0-b9e7-d830ada658c9",
+      "workflow_started_at_utc": "2026-12-21T17:56:52.969045+00:00",
+      "workflow_status": "COMPLETED"
+    },
+    {
+      "activity_attempts": {
+        "decide_next_action": 2,
+        "execute_tool": 1,
+        "publish_report": 2,
+        "save_final_report": 1
+      },
+      "completed_at_utc": "2026-12-21T17:57:28.404974+00:00",
+      "completion_duration_monotonic_seconds": 1.203,
+      "configured_retry_delays_seconds": {
+        "decide_next_action": [
+          1.0,
+          2.0
+        ],
+        "execute_tool": [
+          1.0,
+          2.0
+        ],
+        "publish_report": [
+          1.0,
+          2.0,
+          4.0,
+          8.0
+        ],
+        "save_draft": [
+          1.0,
+          2.0
+        ],
+        "save_final_report": [
+          1.0,
+          2.0
+        ]
+      },
+      "first_resumed_activity_at_utc": null,
+      "history_evidence": [
+        {
+          "activity_id": "1",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 5,
+          "event_time": "2026-12-21 17:57:27.229006+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "1",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 6,
+          "event_time": "2026-12-21 17:57:27.229006+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-25148",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "1",
+          "activity_type": "decide_next_action",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 7,
+          "event_time": "2026-12-21 17:57:27.239635+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-25148",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "2",
+          "activity_type": "execute_tool",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 11,
+          "event_time": "2026-12-21 17:57:27.252561+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "2",
+          "activity_type": "execute_tool",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 12,
+          "event_time": "2026-12-21 17:57:27.252561+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-25148",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "2",
+          "activity_type": "execute_tool",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 13,
+          "event_time": "2026-12-21 17:57:27.260081+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-25148",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "3",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 17,
+          "event_time": "2026-12-21 17:57:27.271504+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "3",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 18,
+          "event_time": "2026-12-21 17:57:27.271504+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-25148",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "3",
+          "activity_type": "decide_next_action",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 19,
+          "event_time": "2026-12-21 17:57:27.280776+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-25148",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "4",
+          "activity_type": "save_final_report",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 23,
+          "event_time": "2026-12-21 17:57:27.293013+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "4",
+          "activity_type": "save_final_report",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 24,
+          "event_time": "2026-12-21 17:57:27.293013+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-25148",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "4",
+          "activity_type": "save_final_report",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 25,
+          "event_time": "2026-12-21 17:57:27.307552+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-25148",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "5",
+          "activity_type": "publish_report",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 29,
+          "event_time": "2026-12-21 17:57:27.318738+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "5",
+          "activity_type": "publish_report",
+          "attempt": 2,
+          "event": "started",
+          "event_id": 30,
+          "event_time": "2026-12-21 17:57:28.374102+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-25148",
+          "last_failure_message": "publication committed but acknowledgment lost",
+          "last_failure_timeout_type": null,
+          "last_failure_type": "StorageError",
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "5",
+          "activity_type": "publish_report",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 31,
+          "event_time": "2026-12-21 17:57:28.387346+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-25148",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        }
+      ],
+      "idempotency_key": "tenant-test:job-2b5596073501",
+      "job_id": "job-2b5596073501",
+      "logical_attempts": {
+        "decide_next_action": 2,
+        "execute_tool": 1,
+        "publish_report": 1,
+        "save_final_report": 1
+      },
+      "metrics": {
+        "baseline_simulated_job_completion_seconds": 0.188,
+        "commit_duplicate_flags": [
+          false,
+          true
+        ],
+        "duplicate_logical_publications": 0,
+        "publication": {
+          "artifacts": 1,
+          "distinct_idempotency_keys": 1,
+          "distinct_publication_ids": 1,
+          "duplicate_logical_publications": 0,
+          "idempotency_key": "job-2b5596073501:publish:final",
+          "publication_id": "pub-f41df6cc26839594",
+          "rows": 1,
+          "rows_for_key": 1
+        },
+        "publication_id": "pub-f41df6cc26839594",
+        "publish_attempts": [
+          1,
+          2
+        ],
+        "restart_simulated_job_completion_seconds": 1.203,
+        "retry_gaps_seconds": [
+          1.014
+        ]
+      },
+      "monetary_cost": {
+        "status": "not reported (pricing unknown)"
+      },
+      "notes": "Deterministic simulated LLM/tool Activities only: wall-clock timings are real, but no real LLM/API calls or token consumption are measured. The publication Activity committed to the real SQLite sink and then failed before returning; the retry used the same idempotency key and did not create a second logical publication.",
+      "observed_retry_gaps_seconds": [
+        1.014
+      ],
+      "observed_retry_timing": {
+        "activity": "publish_report",
+        "attempts": [
+          1,
+          2
+        ],
+        "note": "Attempt 1 committed to SQLite and then failed before returning the Activity result; attempt 2 used the identical PublishInput/idempotency key and returned duplicate=True."
+      },
+      "publication": {
+        "artifacts": 1,
+        "distinct_idempotency_keys": 1,
+        "distinct_publication_ids": 1,
+        "duplicate_logical_publications": 0,
+        "idempotency_key": "job-2b5596073501:publish:final",
+        "publication_id": "pub-f41df6cc26839594",
+        "rows": 1,
+        "rows_for_key": 1
+      },
+      "raw_event_log": "docs\\measurements\\raw\\part1-20261221T175638Z-07c239-lost-ack\\events.jsonl",
+      "raw_history": "docs\\measurements\\raw\\part1-20261221T175638Z-07c239-lost-ack\\history.json",
+      "repeated_computations": {
+        "decide_next_action": 0,
+        "execute_tool": 0,
+        "publish_report": 1,
+        "save_final_report": 0
+      },
+      "repeated_computations_cause": "lost_acknowledgment",
+      "run_id": "part1-20261221T175638Z-07c239-lost-ack",
+      "scenario": "publication_ack_lost",
+      "simulated": true,
+      "started_at_utc": "2026-12-21T17:57:27.195026+00:00",
+      "status": "SUCCEEDED",
+      "task_queue": "exp-lost-ack-21bdc3a1",
+      "terminal_reason": null,
+      "token_usage": {
+        "calls_with_usage": 0,
+        "calls_without_usage": 2,
+        "input_tokens": null,
+        "output_tokens": null,
+        "status": "not applicable (simulated; no provider call)",
+        "total_tokens": null
+      },
+      "worker_availability_restored_at_utc": null,
+      "worker_availability_restored_to_resumed_seconds": null,
+      "workflow_closed_at_utc": "2026-12-21T17:57:28.404974+00:00",
+      "workflow_id": "job-2b5596073501",
+      "workflow_run_id": "01a299c0-501d-7ba1-8dfc-4d478b72233f",
+      "workflow_started_at_utc": "2026-12-21T17:57:27.197762+00:00",
+      "workflow_status": "COMPLETED"
+    },
+    {
+      "activity_attempts": {
+        "decide_next_action": 1,
+        "execute_tool": 3
+      },
+      "completed_at_utc": "2026-12-21T17:57:34.447552+00:00",
+      "completion_duration_monotonic_seconds": 3.11,
+      "configured_retry_delays_seconds": {
+        "decide_next_action": [
+          1.0,
+          2.0
+        ],
+        "execute_tool": [
+          1.0,
+          2.0
+        ],
+        "publish_report": [
+          1.0,
+          2.0,
+          4.0,
+          8.0
+        ],
+        "save_draft": [
+          1.0,
+          2.0
+        ],
+        "save_final_report": [
+          1.0,
+          2.0
+        ]
+      },
+      "first_resumed_activity_at_utc": null,
+      "history_evidence": [
+        {
+          "activity_id": "1",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 5,
+          "event_time": "2026-12-21 17:57:31.366830+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "1",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 6,
+          "event_time": "2026-12-21 17:57:31.366830+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-20216",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "1",
+          "activity_type": "decide_next_action",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 7,
+          "event_time": "2026-12-21 17:57:31.375368+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-20216",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "2",
+          "activity_type": "execute_tool",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 11,
+          "event_time": "2026-12-21 17:57:31.388237+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "2",
+          "activity_type": "execute_tool",
+          "attempt": 3,
+          "event": "started",
+          "event_id": 12,
+          "event_time": "2026-12-21 17:57:34.420702+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-20216",
+          "last_failure_message": "tool backend unavailable",
+          "last_failure_timeout_type": null,
+          "last_failure_type": "ToolError",
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "2",
+          "activity_type": "execute_tool",
+          "attempt": null,
+          "event": "failed",
+          "event_id": 13,
+          "event_time": "2026-12-21 17:57:34.431498+00:00",
+          "failure_message": "tool backend unavailable",
+          "failure_type": "ToolError",
+          "identity": "worker-1-20216",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": "RETRY_STATE_MAXIMUM_ATTEMPTS_REACHED",
+          "timeout_type": null
+        }
+      ],
+      "idempotency_key": "tenant-test:job-b47644c21b9c",
+      "job_id": "job-b47644c21b9c",
+      "logical_attempts": {
+        "decide_next_action": 1,
+        "execute_tool": 1
+      },
+      "metrics": {
+        "baseline_simulated_job_completion_seconds": 0.188,
+        "maximum_attempts": 3,
+        "publication": {
+          "artifacts": 0,
+          "distinct_idempotency_keys": 0,
+          "distinct_publication_ids": 0,
+          "duplicate_logical_publications": 0,
+          "idempotency_key": "job-b47644c21b9c:publish:final",
+          "publication_id": null,
+          "rows": 0,
+          "rows_for_key": 0
+        },
+        "restart_simulated_job_completion_seconds": 3.11,
+        "retry_gaps_seconds": [
+          1.01,
+          2.013
+        ],
+        "terminal_reason": "activity_failed:execute_tool:ToolError: tool backend unavailable",
+        "terminal_retry_state": "RETRY_STATE_MAXIMUM_ATTEMPTS_REACHED"
+      },
+      "monetary_cost": {
+        "status": "not reported (pricing unknown)"
+      },
+      "notes": "Deterministic simulated LLM/tool Activities only: wall-clock timings are real, but no real LLM/API calls or token consumption are measured. The repeated tool attempts are caused by the injected transient failures and bounded retry policy, not by Worker recovery.",
+      "observed_retry_gaps_seconds": [
+        1.01,
+        2.013
+      ],
+      "observed_retry_timing": {
+        "activity": "execute_tool",
+        "attempts": [
+          1,
+          2,
+          3
+        ],
+        "note": "Transient ToolError failed every attempt; the configured maximum_attempts=3 bound was reached and the job ended terminal FAILED.",
+        "terminal_retry_state": "RETRY_STATE_MAXIMUM_ATTEMPTS_REACHED"
+      },
+      "publication": {
+        "artifacts": 0,
+        "distinct_idempotency_keys": 0,
+        "distinct_publication_ids": 0,
+        "duplicate_logical_publications": 0,
+        "idempotency_key": "job-b47644c21b9c:publish:final",
+        "publication_id": null,
+        "rows": 0,
+        "rows_for_key": 0
+      },
+      "raw_event_log": "docs\\measurements\\raw\\part1-20261221T175638Z-07c239-retry-exhaust\\events.jsonl",
+      "raw_history": "docs\\measurements\\raw\\part1-20261221T175638Z-07c239-retry-exhaust\\history.json",
+      "repeated_computations": {
+        "decide_next_action": 0,
+        "execute_tool": 2
+      },
+      "repeated_computations_cause": "transient_retries",
+      "run_id": "part1-20261221T175638Z-07c239-retry-exhaust",
+      "scenario": "repeated_transient_failure_exhausted",
+      "simulated": true,
+      "started_at_utc": "2026-12-21T17:57:31.327944+00:00",
+      "status": "FAILED",
+      "task_queue": "exp-retry-exhaust-ddc81f87",
+      "terminal_reason": "activity_failed:execute_tool:ToolError: tool backend unavailable",
+      "token_usage": {
+        "calls_with_usage": 0,
+        "calls_without_usage": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "status": "not applicable (simulated; no provider call)",
+        "total_tokens": null
+      },
+      "worker_availability_restored_at_utc": null,
+      "worker_availability_restored_to_resumed_seconds": null,
+      "workflow_closed_at_utc": "2026-12-21T17:57:34.442971+00:00",
+      "workflow_id": "job-b47644c21b9c",
+      "workflow_run_id": "01a299c0-6042-7ca4-bde9-1e407e763aac",
+      "workflow_started_at_utc": "2026-12-21T17:57:31.330828+00:00",
+      "workflow_status": "COMPLETED"
+    },
+    {
+      "activity_attempts": {
+        "decide_next_action": 1,
+        "execute_tool": 1
+      },
+      "completed_at_utc": "2026-12-21T17:57:37.288287+00:00",
+      "completion_duration_monotonic_seconds": 0.094,
+      "configured_retry_delays_seconds": {
+        "decide_next_action": [
+          1.0,
+          2.0
+        ],
+        "execute_tool": [
+          1.0,
+          2.0
+        ],
+        "publish_report": [
+          1.0,
+          2.0,
+          4.0,
+          8.0
+        ],
+        "save_draft": [
+          1.0,
+          2.0
+        ],
+        "save_final_report": [
+          1.0,
+          2.0
+        ]
+      },
+      "first_resumed_activity_at_utc": null,
+      "history_evidence": [
+        {
+          "activity_id": "1",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 5,
+          "event_time": "2026-12-21 17:57:37.232120+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "1",
+          "activity_type": "decide_next_action",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 6,
+          "event_time": "2026-12-21 17:57:37.232120+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-25924",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "1",
+          "activity_type": "decide_next_action",
+          "attempt": null,
+          "event": "completed",
+          "event_id": 7,
+          "event_time": "2026-12-21 17:57:37.241361+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-25924",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "2",
+          "activity_type": "execute_tool",
+          "attempt": 1,
+          "event": "scheduled",
+          "event_id": 11,
+          "event_time": "2026-12-21 17:57:37.255167+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": null,
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "2",
+          "activity_type": "execute_tool",
+          "attempt": 1,
+          "event": "started",
+          "event_id": 12,
+          "event_time": "2026-12-21 17:57:37.255167+00:00",
+          "failure_message": null,
+          "failure_type": null,
+          "identity": "worker-1-25924",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": null,
+          "timeout_type": null
+        },
+        {
+          "activity_id": "2",
+          "activity_type": "execute_tool",
+          "attempt": null,
+          "event": "failed",
+          "event_id": 13,
+          "event_time": "2026-12-21 17:57:37.273071+00:00",
+          "failure_message": "Unknown tool: not_a_tool",
+          "failure_type": "InvalidInput",
+          "identity": "worker-1-25924",
+          "last_failure_message": null,
+          "last_failure_timeout_type": null,
+          "last_failure_type": null,
+          "retry_state": "RETRY_STATE_NON_RETRYABLE_FAILURE",
+          "timeout_type": null
+        }
+      ],
+      "idempotency_key": "tenant-test:job-72a18595b897",
+      "job_id": "job-72a18595b897",
+      "logical_attempts": {
+        "decide_next_action": 1,
+        "execute_tool": 1
+      },
+      "metrics": {
+        "baseline_simulated_job_completion_seconds": 0.188,
+        "publication": {
+          "artifacts": 0,
+          "distinct_idempotency_keys": 0,
+          "distinct_publication_ids": 0,
+          "duplicate_logical_publications": 0,
+          "idempotency_key": "job-72a18595b897:publish:final",
+          "publication_id": null,
+          "rows": 0,
+          "rows_for_key": 0
+        },
+        "restart_simulated_job_completion_seconds": 0.094,
+        "retry_gaps_seconds": [],
+        "terminal_reason": "activity_failed:execute_tool:InvalidInput: Unknown tool: not_a_tool",
+        "terminal_retry_state": "RETRY_STATE_NON_RETRYABLE_FAILURE"
+      },
+      "monetary_cost": {
+        "status": "not reported (pricing unknown)"
+      },
+      "notes": "Deterministic simulated LLM/tool Activities only: wall-clock timings are real, but no real LLM/API calls or token consumption are measured. The permanent InvalidInput error ended the Activity after one attempt with no retry backoff.",
+      "observed_retry_gaps_seconds": [],
+      "observed_retry_timing": {
+        "activity": "execute_tool",
+        "attempts": [
+          1
+        ],
+        "note": "permanent InvalidInput error; no retry was attempted",
+        "terminal_retry_state": "RETRY_STATE_NON_RETRYABLE_FAILURE"
+      },
+      "publication": {
+        "artifacts": 0,
+        "distinct_idempotency_keys": 0,
+        "distinct_publication_ids": 0,
+        "duplicate_logical_publications": 0,
+        "idempotency_key": "job-72a18595b897:publish:final",
+        "publication_id": null,
+        "rows": 0,
+        "rows_for_key": 0
+      },
+      "raw_event_log": "docs\\measurements\\raw\\part1-20261221T175638Z-07c239-permanent-error\\events.jsonl",
+      "raw_history": "docs\\measurements\\raw\\part1-20261221T175638Z-07c239-permanent-error\\history.json",
+      "repeated_computations": {
+        "decide_next_action": 0,
+        "execute_tool": 0
+      },
+      "repeated_computations_cause": "none",
+      "run_id": "part1-20261221T175638Z-07c239-permanent-error",
+      "scenario": "permanent_error_control",
+      "simulated": true,
+      "started_at_utc": "2026-12-21T17:57:37.202128+00:00",
+      "status": "FAILED",
+      "task_queue": "exp-permanent-error-1f93ff7e",
+      "terminal_reason": "activity_failed:execute_tool:InvalidInput: Unknown tool: not_a_tool",
+      "token_usage": {
+        "calls_with_usage": 0,
+        "calls_without_usage": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "status": "not applicable (simulated; no provider call)",
+        "total_tokens": null
+      },
+      "worker_availability_restored_at_utc": null,
+      "worker_availability_restored_to_resumed_seconds": null,
+      "workflow_closed_at_utc": "2026-12-21T17:57:37.283427+00:00",
+      "workflow_id": "job-72a18595b897",
+      "workflow_run_id": "01a299c0-7735-715d-9eac-63dd145d46b9",
+      "workflow_started_at_utc": "2026-12-21T17:57:37.205089+00:00",
+      "workflow_status": "COMPLETED"
+    }
+  ],
+  "simulated": true,
+  "work_dir": "C:\\Users\\75BD~1\\AppData\\Local\\Temp\\temporal-worker-restart-0kvpyzqw"
+}

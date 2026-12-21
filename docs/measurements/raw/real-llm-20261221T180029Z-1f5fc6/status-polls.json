@@ -1,0 +1,32 @@
+[
+  {
+    "at_utc": "2026-12-21T18:00:38.765443+00:00",
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "job_id: job-f77367aa18699d101955a1e6cd6ed245\ntenant_id: tenant-real-llm\nstatus: RUNNING\nworkflow_status: RUNNING\nstep_number: 0\ndeadline_at: 2026-12-21T18:10:33.093798+00:00\n"
+  },
+  {
+    "at_utc": "2026-12-21T18:00:42.275868+00:00",
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "job_id: job-f77367aa18699d101955a1e6cd6ed245\ntenant_id: tenant-real-llm\nstatus: RUNNING\nworkflow_status: RUNNING\nstep_number: 0\ndeadline_at: 2026-12-21T18:10:33.093798+00:00\n"
+  },
+  {
+    "at_utc": "2026-12-21T18:00:45.642934+00:00",
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "job_id: job-f77367aa18699d101955a1e6cd6ed245\ntenant_id: tenant-real-llm\nstatus: RUNNING\nworkflow_status: RUNNING\nstep_number: 1\ndeadline_at: 2026-12-21T18:10:33.093798+00:00\n"
+  },
+  {
+    "at_utc": "2026-12-21T18:00:49.000224+00:00",
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "job_id: job-f77367aa18699d101955a1e6cd6ed245\ntenant_id: tenant-real-llm\nstatus: RUNNING\nworkflow_status: RUNNING\nstep_number: 3\ndeadline_at: 2026-12-21T18:10:33.093798+00:00\n"
+  },
+  {
+    "at_utc": "2026-12-21T18:00:52.341418+00:00",
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "workflow_status: COMPLETED\nclose_time: 2026-12-21T18:00:48.953691+00:00\njob_id: job-f77367aa18699d101955a1e6cd6ed245\nstatus: SUCCEEDED\nsteps_completed: 3\nSam Bankman-Fried\nreport_uri: file:///C:/agent-temporal/reports/part1-real-llm/tenant-real-llm/job-f77367aa18699d101955a1e6cd6ed245/final.md\npublication: pub-8990c3948562a7b0 (file:///C:/agent-temporal/reports/part1-real-llm/publications/pub-8990c3948562a7b0.json)\npublication_duplicate: false\n"
+  }
+]
