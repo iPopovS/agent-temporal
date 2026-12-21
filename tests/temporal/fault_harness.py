@@ -24,6 +24,7 @@ import dataclasses
 import inspect
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -51,11 +52,13 @@ from openviking_agent.temporal.models import (
     ACTION_REQUEST_APPROVAL,
     ACTIVITY_ERROR_INVALID_INPUT,
     ACTIVITY_ERROR_TOOL,
+    ApprovalEvent,
     DecideInput,
     Decision,
     DecisionResult,
     DraftInput,
     DraftRef,
+    EventAck,
     JobInput,
     MessageRecord,
     PublishInput,
@@ -65,6 +68,7 @@ from openviking_agent.temporal.models import (
     ToolInput,
     ToolResult,
 )
+from openviking_agent.temporal.workflows import AgentJobWorkflow
 
 # Fault actions. ``error`` raises an ApplicationError before doing any work,
 # ``sleep`` holds the Activity attempt for ``delay_seconds`` (used to have a
@@ -950,6 +954,16 @@ async def fetch_history_events(handle: Any) -> list[Any]:
     return [event async for event in handle.fetch_history_events()]
 
 
+def history_event_names(events: Iterable[Any]) -> list[str]:
+    """Return the Temporal history event type names in history order."""
+    from temporalio.api.enums.v1 import EventType
+
+    return [
+        EventType.Name(event.event_type).removeprefix("EVENT_TYPE_")
+        for event in events
+    ]
+
+
 def env_address(env: Any) -> str:
     """Return the frontend ``host:port`` of a WorkflowEnvironment's server."""
     target = getattr(getattr(env, "_server", None), "target", None)
@@ -1037,3 +1051,245 @@ def spawn_worker_process(
     if ready_file is not None:
         command += ["--ready-file", str(ready_file)]
     return subprocess.Popen(command)
+
+
+# ---------------------------------------------------------------------------
+# Part 2: event, attempt, step and cancellation counters with timestamps
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class EventRecord:
+    """One external event submission observed by the test harness.
+
+    ``submitted_at``/``completed_at`` are wall-clock timestamps taken around
+    the ``submit_event`` Workflow update, so a test can assert event latency
+    and ordering. ``accepted``/``reason``/``status`` are the ``EventAck``
+    fields; ``error`` is set when the update itself failed (for example
+    because the execution is already closed).
+    """
+
+    event_id: str
+    job_id: str
+    event_type: str
+    approval_id: str
+    decision: str
+    submitted_at: float
+    completed_at: float
+    accepted: bool | None = None
+    reason: str | None = None
+    status: str | None = None
+    error: str | None = None
+
+    @property
+    def duplicate(self) -> bool:
+        """True when the Workflow rejected the event as a duplicate."""
+        return self.reason == "duplicate_event"
+
+    @property
+    def late(self) -> bool:
+        """True when the event arrived after the job was already terminal.
+
+        A late event is either rejected by the Workflow with ``job_terminal``
+        or rejected by the Temporal server because the execution is closed.
+        """
+        return self.reason == "job_terminal" or self.error is not None
+
+    @property
+    def rejected(self) -> bool:
+        return self.accepted is False or self.error is not None
+
+    def to_json(self) -> str:
+        return json.dumps(dataclasses.asdict(self), sort_keys=True, default=str)
+
+
+class EventLedger:
+    """Event counters and timestamps for one test.
+
+    Records every external event submission so a test can count accepted,
+    duplicate and late events and assert that a rejected event changed
+    nothing.
+    """
+
+    def __init__(self) -> None:
+        self.events: list[EventRecord] = []
+        self._lock = threading.Lock()
+
+    def add(self, record: EventRecord) -> EventRecord:
+        with self._lock:
+            self.events.append(record)
+        return record
+
+    @property
+    def accepted(self) -> list[EventRecord]:
+        return [record for record in self.events if record.accepted is True]
+
+    @property
+    def duplicates(self) -> list[EventRecord]:
+        return [record for record in self.events if record.duplicate]
+
+    @property
+    def late(self) -> list[EventRecord]:
+        return [record for record in self.events if record.late]
+
+    def reasons(self) -> dict[str, int]:
+        """Count submissions per machine-readable reason (or ``error``)."""
+        counts: dict[str, int] = {}
+        for record in self.events:
+            key = record.reason or "error"
+            counts[key] = counts.get(key, 0) + 1
+        return counts
+
+    def count(self, reason: str) -> int:
+        return self.reasons().get(reason, 0)
+
+
+async def submit_event(
+    handle: Any,
+    event: ApprovalEvent,
+    *,
+    ledger: EventLedger | None = None,
+) -> EventRecord:
+    """Send one external event through the ``submit_event`` update.
+
+    The returned :class:`EventRecord` carries the ``EventAck`` or the update
+    error, so a test can assert both accepted and rejected deliveries without
+    the helper raising. When ``ledger`` is supplied the record is also added
+    to it.
+    """
+    submitted_at = time.time()
+    ack: EventAck | None = None
+    error: str | None = None
+    try:
+        ack = await handle.execute_update(AgentJobWorkflow.submit_event, event)
+    except Exception as exc:  # noqa: BLE001 - recorded, asserted by the test
+        error = f"{type(exc).__name__}: {exc}"
+    completed_at = time.time()
+    record = EventRecord(
+        event_id=event.event_id,
+        job_id=event.job_id,
+        event_type=event.event_type,
+        approval_id=event.approval_id,
+        decision=event.decision,
+        submitted_at=submitted_at,
+        completed_at=completed_at,
+        accepted=ack.accepted if ack is not None else None,
+        reason=ack.reason if ack is not None else None,
+        status=ack.status if ack is not None else None,
+        error=error,
+    )
+    if ledger is not None:
+        ledger.add(record)
+    return record
+
+
+
+@dataclass
+class CancellationProbe:
+    """Timing of one cancellation request and the observed stop of work.
+
+    ``requested_at`` is taken immediately before ``WorkflowHandle.cancel``;
+    ``closed_at`` when the test observes the execution closed; ``stopped_at``
+    the timestamp of the last harness Activity record at or after the request
+    (the point at which processing stopped). All timestamps use the same wall
+    clock as :attr:`ActivityRecord.timestamp`.
+    """
+
+    reason: str
+    requested_at: float = 0.0
+    closed_at: float | None = None
+    stopped_at: float | None = None
+
+    async def request(self, handle: Any) -> None:
+        self.requested_at = time.time()
+        await handle.cancel(reason=self.reason)
+
+    def observe_closed(self) -> None:
+        self.closed_at = time.time()
+
+    def observe_stop(self, records: Iterable[ActivityRecord]) -> None:
+        after = [
+            record.timestamp
+            for record in records
+            if record.timestamp >= self.requested_at
+        ]
+        self.stopped_at = max(after) if after else self.requested_at
+
+    @property
+    def stop_seconds(self) -> float | None:
+        """Seconds from the cancel request until processing stopped."""
+        if self.stopped_at is None:
+            return None
+        return self.stopped_at - self.requested_at
+
+    @property
+    def close_seconds(self) -> float | None:
+        """Seconds from the cancel request until the execution was closed."""
+        if self.closed_at is None:
+            return None
+        return self.closed_at - self.requested_at
+
+
+def records_after(
+    records: Iterable[ActivityRecord], timestamp: float
+) -> list[ActivityRecord]:
+    """Return the harness records written at or after ``timestamp``."""
+    return [record for record in records if record.timestamp >= timestamp]
+
+
+def activity_counts(
+    records: Iterable[ActivityRecord], *, event: str = "started"
+) -> dict[str, int]:
+    """Count recorded Activity events per Activity type."""
+    counts: dict[str, int] = {}
+    for record in records:
+        if record.event != event:
+            continue
+        counts[record.activity] = counts.get(record.activity, 0) + 1
+    return counts
+
+
+def step_counts(
+    records: Iterable[ActivityRecord], *, event: str = "started"
+) -> dict[int, int]:
+    """Count recorded Activity events per logical step number."""
+    counts: dict[int, int] = {}
+    for record in records:
+        if record.event != event or record.step_number is None:
+            continue
+        counts[record.step_number] = counts.get(record.step_number, 0) + 1
+    return counts
+
+
+def publication_rows(db_path: Path) -> list[dict[str, str]]:
+    """Read the rows of the isolated SQLite publication sink.
+
+    Returns an empty list when the database does not exist yet, so a test can
+    assert "no publication was created" without creating the file.
+    """
+    path = Path(db_path)
+    if not path.is_file():
+        return []
+    conn = sqlite3.connect(path, timeout=30)
+    try:
+        try:
+            rows = conn.execute(
+                "SELECT idempotency_key, publication_id, job_id, tenant_id, "
+                "report_uri, created_at FROM publications ORDER BY created_at"
+            ).fetchall()
+        except sqlite3.OperationalError:
+            return []
+    finally:
+        conn.close()
+    return [
+        {
+            "idempotency_key": row[0],
+            "publication_id": row[1],
+            "job_id": row[2],
+            "tenant_id": row[3],
+            "report_uri": row[4],
+            "created_at": row[5],
+        }
+        for row in rows
+    ]
+

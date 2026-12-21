@@ -509,11 +509,11 @@ corpus is required.
 | `tests/temporal/fault_harness.py` | Test-only deterministic decision scripts, fault plans and attempt/step recorder for in-process Workers and the subprocess Worker. |
 | `tests/temporal/worker_process.py` | Test-only Worker OS process used by the kill/restart tests and the experiment. |
 | `tests/temporal/test_worker_termination.py` | Scenario 1 (Worker terminated between steps; no approval/event input) and Scenario 2 (Worker hard-killed during a tool Activity). |
-| `tests/temporal/test_waiting_state_recovery.py` | Separate waiting-state recovery test (Worker replaced while the job waits for an approval event; the normal approval response is delivered after the restart). |
+| `tests/temporal/test_waiting_state_recovery.py` | Separate waiting-state recovery tests (Worker replaced while the job waits for an approval event; the normal approval response is delivered after the restart). Part 2 scenario 6: an in-process Worker replacement and a real `worker_process.py` hard-kill/restart that preserves the wait state, deadline and correlation. |
 | `tests/temporal/test_lost_acknowledgment.py` | Scenario 3 (publication committed, Activity acknowledgment lost). |
 | `tests/temporal/test_repeated_failures.py` | Scenario 4 (bounded transient retries/backoff, exhaustion, permanent error). |
 | `tests/temporal/test_replay.py` | Replay of recorded history with `Replayer`: completed Activity results are reused. |
-| `tests/temporal/test_part2_lifecycle.py` | Part 2 event-driven lifecycle, deadline, cancellation (queued/running/waiting/after terminal) and replay tests. |
+| `tests/temporal/test_part2_lifecycle.py` | Part 2 event-driven lifecycle, deadline, cancellation (queued/running/waiting/after terminal), race-resolution, invalid-transition, publication and log-correlation tests. |
 | `tests/temporal/test_part2_cli.py` | Part 2 CLI tests for `event` (accepted/rejected/duplicate/late) and `cancel` (queued/running/waiting/after terminal) exit codes against the ephemeral Temporal server. |
 | `tests/temporal/test_fault_injection.py` | Harness unit tests and the guard that fault injection is test-scoped. |
 | `tests/temporal/worker_restart_experiment.py` | Standalone Part 1 experiment against the already-running Temporal Server: all six simulated scenarios (baseline, between-steps, during-Activity, lost acknowledgment, retry exhaustion, permanent-error control) with run IDs, UTC/monotonic timing and raw JSON/CSV output. |
@@ -618,6 +618,98 @@ configured model and the existing OpenViking corpus and is labelled
 `simulated: false`; its token usage is reported only when the provider returns
 usage metadata.
 
+### Part 2 automated tests
+
+`tests/temporal/test_part2_lifecycle.py`, `tests/temporal/test_part2_cli.py` and
+`tests/temporal/test_waiting_state_recovery.py` cover the Part 2 lifecycle with
+the same deterministic fake Activities and the ephemeral `WorkflowEnvironment`
+(no paid model, API key or OpenViking corpus). `fault_harness` records the
+event, attempt, step and cancellation counters/timestamps the tests assert on:
+`EventLedger`/`submit_event` (accepted, duplicate and late events with
+timestamps), `CancellationProbe` (time from the cancel request until processing
+stops and the execution closes), `activity_counts`/`step_counts`,
+`publication_rows` (the isolated SQLite sink) and `history_event_names`.
+
+| Part 2 scenario | Test | Asserted evidence |
+| --- | --- | --- |
+| 1. Approval arrives on time | `test_part2_lifecycle.py::test_approval_on_time_continues_and_completes` | `WAITING_EVENT → RUNNING → SUCCEEDED`, 2 steps, report = draft, one `publish_report` (attempt 1, `duplicate=False`), one publication row/artifact, 1 accepted event |
+| 2. Approval does not arrive | `test_part2_lifecycle.py::test_approval_wait_times_out_at_deadline` | `TIMED_OUT` / `deadline_expired` at the deadline, 0 steps, draft preserved, no `publish_report`, no publication, `deadline_expired` log |
+| 3. Same event delivered twice | `test_part2_lifecycle.py::test_duplicate_event_is_rejected_without_second_transition_or_publication` | second delivery rejected `duplicate_event`, one `WAITING_EVENT → RUNNING` transition, one `save_draft`, one `publish_report`, one publication row, ledger 1 accepted / 1 duplicate |
+| 4. Approval after cancellation or timeout | `test_part2_lifecycle.py::test_approval_after_cancellation_is_rejected_and_terminal_state_unchanged`, `test_approval_after_timeout_is_rejected_and_terminal_state_unchanged` | late event rejected and counted as late, terminal status/result unchanged, no publication, no `RUNNING → SUCCEEDED` transition |
+| 5. Approval, cancellation and step completion almost simultaneous | `test_part2_lifecycle.py::test_approval_cancel_and_step_completion_race_resolves_to_cancelled` | `resolve_race_outcome(cancelled=True, deadline_expired=True, approval_rejected=True, step_completed=True) == CANCELLED`; exact terminal `CANCELED`; no publication; terminal unchanged by a second cancel or a late event |
+| 6. Worker restarts while waiting | `test_waiting_state_recovery.py::test_worker_process_restart_while_waiting_preserves_wait_state_and_deadline` (real `worker_process.py` hard-kill) and `test_worker_terminated_while_waiting_for_approval_preserves_wait_state` (in-process) | `WAITING_EVENT`, `approval_id`, `draft_uri` and `deadline_at` preserved; job resumes after the normal approval event; step 0 not repeated; one publication row |
+
+Additional assertions in the same files:
+
+- invalid transitions and terminal immutability:
+  `test_invalid_event_transitions_are_rejected_with_machine_readable_reasons`
+  (end-to-end `not_waiting_for_approval`, `job_id_mismatch`,
+  `unsupported_event_type`, `approval_id_mismatch`, `invalid_decision`, then
+  accepted, then late) and `test_event_rejection_reasons_direct`
+  (`not_initialized`, `job_terminal` for all four terminal statuses,
+  `deadline_expired`; `_transition`/`_finish` raise `RuntimeError` with
+  `invalid state transition …` / `cannot transition from terminal status …`);
+- cancellation while queued, running and waiting with the time until processing
+  stops: `test_cancel_while_queued`, `test_cancel_while_running`,
+  `test_cancel_while_waiting`, `test_cancel_during_step_completion`,
+  `test_cancel_after_approval_keeps_accepted_event`,
+  `test_cancel_after_terminal_does_not_change_state` (`CancellationProbe`
+  `stop_seconds`/`close_seconds`, no Activity record after the request, history
+  `ACTIVITY_TASK_CANCEL_REQUESTED` and `WORKFLOW_EXECUTION_CANCELED`);
+- deadline includes queue time: `test_queue_time_counts_toward_deadline`
+  (Workflow started with no Worker, waited past the deadline, then a Worker
+  started: `TIMED_OUT` with 0 steps and no Activity);
+- duplicate and late event counters: `EventLedger.reasons()`, `duplicates`,
+  `late`;
+- one publication per idempotency key: `_assert_single_publication` /
+  `_assert_no_publication` read the isolated SQLite sink and artifact directory;
+- correlated logs: `test_logs_correlate_job_step_attempt_and_event` (Workflow
+  logs carry `job_id`, `tenant_id`, `step_number`, `workflow_id` and event
+  fields; Activity logs carry `activity`, `attempt`, `activity_id`; no draft,
+  report or question text is logged).
+
+
+Commands:
+
+```bash
+# Part 2 automated suite (ephemeral WorkflowEnvironment, no model/API key)
+uv run --locked pytest tests/temporal/test_part2_lifecycle.py -q
+uv run --locked pytest tests/temporal/test_part2_cli.py -q
+uv run --locked pytest tests/temporal/test_waiting_state_recovery.py -q
+# all Temporal failure/recovery + Part 2 tests
+uv run --locked pytest tests/temporal -q
+# full suite (the non-temporal integration tests use TEMPORAL_ADDRESS/localhost:7233)
+uv run --locked pytest -q
+```
+
+Test isolation: every test sets `REPORTS_DIR`, `PUBLICATIONS_DB` and
+`PUBLICATIONS_DIR` under pytest `tmp_path` (`storage_env`); the subprocess
+Workers receive `--storage-root` and set their own process environment from it.
+Nothing uses the repository's `reports/` or `data/` as scratch space.
+
+Part 2 experiment (manual, against the already-running Temporal Server and
+Worker; the measured Part 2 experiment and report are Stage 5):
+
+```bash
+# Terminal 1: Worker
+uv run --locked python -m openviking_agent.temporal.worker
+
+# Terminal 2: create a job that waits for approval, then approve it
+uv run --locked python -m openviking_agent.temporal.starter create \
+  "Who is the individual?" --tenant tenant-a --idempotency-key part2-1 \
+  --require-approval --deadline-seconds 300
+uv run --locked python -m openviking_agent.temporal.starter status <job_id>
+uv run --locked python -m openviking_agent.temporal.starter event <job_id> \
+  --event-type APPROVAL_RESPONSE --approval-id "<job_id>:approval:0" \
+  --decision APPROVED --event-id approval-1
+# duplicate delivery of the same event_id is rejected (exit 1, duplicate_event)
+# cancel a queued/running/waiting job (exit 0, cancel_requested: true)
+uv run --locked python -m openviking_agent.temporal.starter cancel <job_id> \
+  --reason "no longer needed"
+uv run --locked python -m openviking_agent.temporal.starter status <job_id>
+```
+
+
 ### Reproducing the Part 1 scenarios
 
 All commands run from the repo root with `uv run --locked`. The simulated
@@ -689,6 +781,10 @@ the closed execution (see the scope boundary above).
   cancellation while queued/running/waiting, the race-resolution rule, and the
   CLI `event`/`cancel` operations. The existing approval `submit_event` update
   is preserved.
+- Part 2 automated tests (this stage): the six required scenarios, invalid
+  transitions/terminal immutability, cancellation timing, queue-time deadline,
+  duplicate/late event counters, one publication per idempotency key and
+  correlated logs (see "Part 2 automated tests" above).
 - Pending Part 2 experiments/report and Part 3: fair scheduling,
   concurrency/admission limits and the load/FIFO comparison experiment.
 - No HTTP API is provided.
