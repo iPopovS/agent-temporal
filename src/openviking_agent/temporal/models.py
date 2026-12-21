@@ -28,6 +28,31 @@ TERMINAL_STATUSES = frozenset(
     {STATUS_SUCCEEDED, STATUS_FAILED, STATUS_CANCELLED, STATUS_TIMED_OUT}
 )
 
+# Allowed state transitions (from -> set of allowed target statuses). Terminal
+# statuses are intentionally absent: they have no outgoing transitions and are
+# immutable once reached.
+ALLOWED_TRANSITIONS: dict[str, frozenset[str]] = {
+    STATUS_QUEUED: frozenset({STATUS_RUNNING, STATUS_CANCELLED, STATUS_TIMED_OUT}),
+    STATUS_RUNNING: frozenset(
+        {
+            STATUS_RUNNING,
+            STATUS_WAITING_EVENT,
+            STATUS_SUCCEEDED,
+            STATUS_FAILED,
+            STATUS_CANCELLED,
+            STATUS_TIMED_OUT,
+        }
+    ),
+    STATUS_WAITING_EVENT: frozenset(
+        {
+            STATUS_RUNNING,
+            STATUS_FAILED,
+            STATUS_CANCELLED,
+            STATUS_TIMED_OUT,
+        }
+    ),
+}
+
 # Structured decisions returned by the decision Activity.
 ACTION_CALL_TOOL = "CALL_TOOL"
 ACTION_REQUEST_APPROVAL = "REQUEST_APPROVAL"
@@ -44,6 +69,7 @@ DECISION_REJECTED = "REJECTED"
 ERROR_DEADLINE_EXPIRED = "deadline_expired"
 ERROR_STEP_LIMIT = "step_limit_exceeded"
 ERROR_APPROVAL_REJECTED = "approval_rejected"
+ERROR_CANCELLED = "cancelled"
 
 # ApplicationError type names raised by Activities. ``non_retryable=True`` on
 # the error and the retry policies' ``non_retryable_error_types`` both refer to
@@ -270,6 +296,7 @@ class JobState:
     report_uri: str | None = None
     publication: PublishResult | None = None
     error: str | None = None
+    cancel_reason: str | None = None
     processed_event_ids: list[str] = field(default_factory=list)
 
 
@@ -291,6 +318,7 @@ class JobStateView:
     report_uri: str | None = None
     publication: PublishResult | None = None
     error: str | None = None
+    cancel_reason: str | None = None
 
 
 @dataclass
@@ -319,9 +347,11 @@ __all__ = [
     "ACTIVITY_ERROR_PERMISSION_DENIED",
     "ACTIVITY_ERROR_STORAGE",
     "ACTIVITY_ERROR_TOOL",
+    "ALLOWED_TRANSITIONS",
     "DECISION_APPROVED",
     "DECISION_REJECTED",
     "ERROR_APPROVAL_REJECTED",
+    "ERROR_CANCELLED",
     "ERROR_DEADLINE_EXPIRED",
     "ERROR_STEP_LIMIT",
     "EVENT_APPROVAL_RESPONSE",

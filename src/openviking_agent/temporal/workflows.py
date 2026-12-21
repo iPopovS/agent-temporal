@@ -35,13 +35,18 @@ replay; completed Activity results are replayed rather than recomputed.
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from temporalio import workflow
 from temporalio.common import RetryPolicy
-from temporalio.exceptions import ActivityError, ApplicationError
+from temporalio.exceptions import (
+    ActivityError,
+    ApplicationError,
+    is_cancelled_exception,
+)
 from temporalio.exceptions import TimeoutError as ActivityTimeoutError
 
 with workflow.unsafe.imports_passed_through():
@@ -59,12 +64,15 @@ with workflow.unsafe.imports_passed_through():
         ACTIVITY_ERROR_CONFIGURATION,
         ACTIVITY_ERROR_INVALID_INPUT,
         ACTIVITY_ERROR_PERMISSION_DENIED,
+        ALLOWED_TRANSITIONS,
         DECISION_APPROVED,
         DECISION_REJECTED,
         ERROR_APPROVAL_REJECTED,
+        ERROR_CANCELLED,
         ERROR_DEADLINE_EXPIRED,
         ERROR_STEP_LIMIT,
         EVENT_APPROVAL_RESPONSE,
+        STATUS_CANCELLED,
         STATUS_FAILED,
         STATUS_QUEUED,
         STATUS_RUNNING,
@@ -270,6 +278,39 @@ def _as_utc(value: datetime) -> datetime:
     return value.astimezone(UTC)
 
 
+def resolve_race_outcome(
+    *,
+    cancelled: bool = False,
+    deadline_expired: bool = False,
+    approval_rejected: bool = False,
+    step_completed: bool = False,
+) -> str | None:
+    """Resolve simultaneous outcomes to one deterministic terminal status.
+
+    This is the single place that encodes the documented race-resolution rule.
+    The priority, highest first, is:
+
+    1. ``CANCELLED`` — an external cancel request was delivered.
+    2. ``TIMED_OUT`` — ``workflow.now() >= deadline_at``.
+    3. ``FAILED`` — approval rejected, step limit, unknown action, Activity
+       failure.
+    4. ``SUCCEEDED`` — the final step completed and published.
+
+    The inputs are observations made from replay-derived state and Temporal
+    time, so the result is deterministic on replay and independent of wall
+    clock reads or nondeterministic ordering.
+    """
+    if cancelled:
+        return STATUS_CANCELLED
+    if deadline_expired:
+        return STATUS_TIMED_OUT
+    if approval_rejected:
+        return STATUS_FAILED
+    if step_completed:
+        return STATUS_SUCCEEDED
+    return None
+
+
 @workflow.defn
 class AgentJobWorkflow:
     """One durable Workflow execution per agent job."""
@@ -291,14 +332,31 @@ class AgentJobWorkflow:
             max_steps=job.max_steps,
             require_approval=job.require_approval,
             deadline_at=self._state.deadline_at.isoformat(),
+            status=self._state.status,
         )
-        if self._deadline_expired():
+        cancel_reason = workflow.cancellation_reason()
+        start_outcome = resolve_race_outcome(
+            cancelled=cancel_reason is not None,
+            deadline_expired=self._deadline_expired(),
+        )
+        if start_outcome == STATUS_CANCELLED:
+            self._record_cancelled(cancel_reason or "")
+            raise asyncio.CancelledError()
+        if start_outcome == STATUS_TIMED_OUT:
             return self._finish(STATUS_TIMED_OUT, error=ERROR_DEADLINE_EXPIRED)
-        self._state.status = STATUS_RUNNING
+        self._transition(STATUS_RUNNING, reason="started")
 
         try:
             while True:
-                if self._deadline_expired():
+                cancel_reason = workflow.cancellation_reason()
+                loop_outcome = resolve_race_outcome(
+                    cancelled=cancel_reason is not None,
+                    deadline_expired=self._deadline_expired(),
+                )
+                if loop_outcome == STATUS_CANCELLED:
+                    self._record_cancelled(cancel_reason or "")
+                    raise asyncio.CancelledError()
+                if loop_outcome == STATUS_TIMED_OUT:
                     return self._finish(STATUS_TIMED_OUT, error=ERROR_DEADLINE_EXPIRED)
                 if self._state.step_number >= job.max_steps:
                     return self._finish(STATUS_FAILED, error=ERROR_STEP_LIMIT)
@@ -359,9 +417,27 @@ class AgentJobWorkflow:
         except DeadlineExpired:
             return self._finish(STATUS_TIMED_OUT, error=ERROR_DEADLINE_EXPIRED)
         except ActivityError as exc:
+            # A cancelled in-flight Activity surfaces as an ActivityError whose
+            # cause is CancelledError. Cancellation outranks failure, so record
+            # the cancellation and preserve the CANCELED execution outcome.
+            if is_cancelled_exception(exc):
+                reason = workflow.cancellation_reason()
+                if reason is not None:
+                    if self._state.status != STATUS_CANCELLED:
+                        self._record_cancelled(reason)
+                    raise asyncio.CancelledError()
             if self._deadline_expired():
                 return self._finish(STATUS_TIMED_OUT, error=ERROR_DEADLINE_EXPIRED)
             return self._finish(STATUS_FAILED, error=activity_failure_error(exc))
+        except asyncio.CancelledError:
+            reason = workflow.cancellation_reason()
+            if reason is None:
+                # Inner asyncio task cancellation, not a job cancel request:
+                # preserve it without changing Workflow state.
+                raise
+            if self._state.status != STATUS_CANCELLED:
+                self._record_cancelled(reason)
+            raise
 
     async def _handle_tool(self, job: JobInput, decision: Decision, step: int) -> None:
         assert self._state is not None
@@ -451,7 +527,11 @@ class AgentJobWorkflow:
                 result_ref=draft_ref.uri,
             )
         )
-        self._state.status = STATUS_WAITING_EVENT
+        self._transition(
+            STATUS_WAITING_EVENT,
+            reason="approval_requested",
+            approval_id=self._state.approval_id,
+        )
         self._approval_result = None
         self._rejection_reason = None
         self._log(
@@ -477,17 +557,31 @@ class AgentJobWorkflow:
         except TimeoutError:
             raise DeadlineExpired() from None
 
+        # The deadline wins over the approval decision: if the same Workflow
+        # task resumed the wait at or after the deadline, do not apply the
+        # approval/rejection. This keeps TIMED_OUT ahead of approval_rejected.
+        outcome = resolve_race_outcome(
+            deadline_expired=self._deadline_expired(),
+            approval_rejected=self._approval_result == DECISION_REJECTED,
+        )
+        if outcome == STATUS_TIMED_OUT:
+            raise DeadlineExpired()
+
         self._state.approval_result = self._approval_result
         self._log(
             "approval_resolved",
             step_number=step,
             decision=self._approval_result,
         )
-        if self._approval_result == DECISION_REJECTED:
+        if outcome == STATUS_FAILED:
             self._state.rejection_reason = self._rejection_reason
             return self._finish(STATUS_FAILED, error=ERROR_APPROVAL_REJECTED)
 
-        self._state.status = STATUS_RUNNING
+        self._transition(
+            STATUS_RUNNING,
+            reason="approval_accepted",
+            approval_id=self._state.approval_id,
+        )
         self._approval_granted = True
         self._pending_draft = draft_text
         return None
@@ -539,6 +633,15 @@ class AgentJobWorkflow:
             idempotency_key=publication.idempotency_key,
             duplicate=publication.duplicate,
         )
+        outcome = resolve_race_outcome(
+            cancelled=workflow.cancellation_reason() is not None,
+            deadline_expired=self._deadline_expired(),
+            step_completed=True,
+        )
+        if outcome == STATUS_CANCELLED:
+            raise asyncio.CancelledError()
+        if outcome == STATUS_TIMED_OUT:
+            raise DeadlineExpired()
         return self._finish(STATUS_SUCCEEDED)
 
     @workflow.update
@@ -559,6 +662,10 @@ class AgentJobWorkflow:
             )
         elif state.status in TERMINAL_STATUSES:
             ack = EventAck(accepted=False, reason="job_terminal", status=state.status)
+        elif self._deadline_expired():
+            ack = EventAck(
+                accepted=False, reason="deadline_expired", status=state.status
+            )
         elif state.status != STATUS_WAITING_EVENT:
             ack = EventAck(
                 accepted=False, reason="not_waiting_for_approval", status=state.status
@@ -582,7 +689,7 @@ class AgentJobWorkflow:
             self._rejection_reason = event.reason
             ack = EventAck(accepted=True, reason="accepted", status=state.status)
 
-        self._log_event(event, accepted=ack.accepted, reason=ack.reason)
+        self._log_event(event, ack=ack)
         return ack
 
     @workflow.query
@@ -606,6 +713,7 @@ class AgentJobWorkflow:
             report_uri=state.report_uri,
             publication=state.publication,
             error=state.error,
+            cancel_reason=state.cancel_reason,
         )
 
     def _initialize(self, job: JobInput) -> JobState:
@@ -636,18 +744,110 @@ class AgentJobWorkflow:
             **fields,
         )
 
-    def _log_event(self, event: ApprovalEvent, **fields: Any) -> None:
+    def _log_event(self, event: ApprovalEvent, *, ack: EventAck) -> None:
         state = self._state
+        job_id = state.job_id if state is not None else event.job_id
+        tenant_id = state.tenant_id if state is not None else ""
+        step_number = state.step_number if state is not None else 0
+        log_workflow(
+            "event_received",
+            job_id=job_id,
+            tenant_id=tenant_id,
+            step_number=step_number,
+            event_id=event.event_id,
+            event_type=event.event_type,
+            approval_id=event.approval_id,
+            accepted=ack.accepted,
+            reason=ack.reason,
+            status=ack.status,
+        )
         log_workflow(
             "approval_event",
-            job_id=state.job_id if state is not None else event.job_id,
-            tenant_id=state.tenant_id if state is not None else "",
-            step_number=state.step_number if state is not None else 0,
+            job_id=job_id,
+            tenant_id=tenant_id,
+            step_number=step_number,
             event_id=event.event_id,
             event_type=event.event_type,
             approval_id=event.approval_id,
             decision=event.decision,
+            accepted=ack.accepted,
+            reason=ack.reason,
+            status=ack.status,
+        )
+
+    def _transition(
+        self,
+        new_status: str,
+        *,
+        reason: str | None = None,
+        **fields: Any,
+    ) -> None:
+        """Apply one validated state transition and log it.
+
+        Terminal statuses are immutable and only transitions listed in
+        ``ALLOWED_TRANSITIONS`` are accepted. ``_finish`` is the only caller
+        that writes a terminal status.
+        """
+        assert self._state is not None
+        current = self._state.status
+        if current in TERMINAL_STATUSES:
+            raise RuntimeError(
+                f"cannot transition from terminal status {current} to {new_status}"
+            )
+        allowed = ALLOWED_TRANSITIONS.get(current, frozenset())
+        if new_status not in allowed:
+            raise RuntimeError(f"invalid state transition {current} -> {new_status}")
+        self._state.status = new_status
+        self._log(
+            "state_transition",
+            step_number=self._state.step_number,
+            from_status=current,
+            to_status=new_status,
+            status=new_status,
+            reason=reason,
             **fields,
+        )
+
+    def _log_finished(
+        self, status: str, *, error: str | None, **fields: Any
+    ) -> None:
+        assert self._state is not None
+        self._log(
+            "job_finished",
+            step_number=self._state.step_number,
+            status=status,
+            steps_completed=self._state.step_number,
+            error=error,
+            **fields,
+        )
+
+    def _record_cancelled(self, reason: str) -> None:
+        """Record a job cancellation without returning a ``JobResult``.
+
+        The caller re-raises ``asyncio.CancelledError`` so the SDK closes the
+        execution as ``CANCELED`` instead of ``COMPLETED``.
+        """
+        assert self._state is not None
+        bounded_reason = bounded(reason)
+        self._log(
+            "cancellation_observed",
+            step_number=self._state.step_number,
+            status=self._state.status,
+            reason=ERROR_CANCELLED,
+            cancel_reason=bounded_reason,
+            approval_id=self._state.approval_id,
+        )
+        self._state.cancel_reason = bounded_reason
+        self._transition(
+            STATUS_CANCELLED,
+            reason=ERROR_CANCELLED,
+            cancel_reason=bounded_reason,
+        )
+        self._state.error = ERROR_CANCELLED
+        self._log_finished(
+            STATUS_CANCELLED,
+            error=ERROR_CANCELLED,
+            cancel_reason=bounded_reason,
         )
 
     async def _call_activity(
@@ -710,15 +910,17 @@ class AgentJobWorkflow:
 
     def _finish(self, status: str, *, error: str | None = None) -> JobResult:
         assert self._state is not None
-        self._state.status = status
+        if status == STATUS_TIMED_OUT and error == ERROR_DEADLINE_EXPIRED:
+            self._log(
+                "deadline_expired",
+                step_number=self._state.step_number,
+                status=self._state.status,
+                reason=error,
+                approval_id=self._state.approval_id,
+            )
+        self._transition(status, reason=error)
         self._state.error = error
-        self._log(
-            "job_finished",
-            step_number=self._state.step_number,
-            status=status,
-            steps_completed=self._state.step_number,
-            error=error,
-        )
+        self._log_finished(status, error=error)
         return JobResult(
             job_id=self._state.job_id,
             status=status,

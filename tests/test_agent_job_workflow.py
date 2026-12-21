@@ -26,6 +26,7 @@ from temporalio.exceptions import ApplicationError
 from temporalio.testing import ActivityEnvironment
 from temporalio.worker import Worker
 
+from openviking_agent.temporal import workflows
 from openviking_agent.temporal.activities import (
     ai_message_to_decision,
     execute_tool,
@@ -46,7 +47,9 @@ from openviking_agent.temporal.models import (
     ERROR_DEADLINE_EXPIRED,
     ERROR_STEP_LIMIT,
     EVENT_APPROVAL_RESPONSE,
+    STATUS_CANCELLED,
     STATUS_FAILED,
+    STATUS_QUEUED,
     STATUS_RUNNING,
     STATUS_SUCCEEDED,
     STATUS_TIMED_OUT,
@@ -66,7 +69,7 @@ from openviking_agent.temporal.models import (
     ToolResult,
 )
 from openviking_agent.temporal.storage import SqlitePublicationStore
-from openviking_agent.temporal.workflows import AgentJobWorkflow
+from openviking_agent.temporal.workflows import AgentJobWorkflow, resolve_race_outcome
 
 # ---------------------------------------------------------------------------
 # Scripted fake Activities for workflow tests
@@ -719,30 +722,140 @@ async def test_workflow_logs_correlate_job_and_step(
     assert "The answer." not in caplog.text
     assert job.question not in caplog.text
 
+@pytest.mark.asyncio
+async def test_workflow_logs_include_event_and_transition_fields(
+    temporal_address, storage_env, caplog
+):
+    client = await Client.connect(temporal_address)
+    job = _job(deadline_seconds=30, require_approval=True)
+    _SCRIPTS[job.job_id] = [_approval_decision(job.job_id, "Draft")]
 
-def _workflow_with_state(status: str) -> AgentJobWorkflow:
+    with caplog.at_level(logging.INFO, logger="temporalio.workflow"):
+        async with _workflow_handle(client, job) as handle:
+            state = await _wait_for_status(handle, STATUS_WAITING_EVENT)
+            ack = await handle.execute_update(
+                AgentJobWorkflow.submit_event,
+                ApprovalEvent(
+                    event_id="event-log",
+                    job_id=job.job_id,
+                    event_type=EVENT_APPROVAL_RESPONSE,
+                    approval_id=state.approval_id,
+                    decision=DECISION_APPROVED,
+                ),
+            )
+            assert ack.accepted is True
+            result = await asyncio.wait_for(handle.result(), timeout=30)
+
+    assert result.status == STATUS_SUCCEEDED
+    payloads = []
+    for record in caplog.records:
+        if record.name != "temporalio.workflow":
+            continue
+        try:
+            payloads.append(json.loads(record.getMessage()))
+        except json.JSONDecodeError:
+            continue
+    by_event: dict[str, list[dict]] = {}
+    for payload in payloads:
+        by_event.setdefault(payload["event"], []).append(payload)
+
+    event = by_event["approval_event"][0]
+    assert event["event_id"] == "event-log"
+    assert event["event_type"] == EVENT_APPROVAL_RESPONSE
+    assert event["approval_id"] == state.approval_id
+    assert event["accepted"] is True
+    assert event["reason"] == "accepted"
+    assert event["status"] == STATUS_WAITING_EVENT
+    assert event["job_id"] == job.job_id
+    assert event["tenant_id"] == "tenant-test"
+    assert event["step_number"] == 0
+
+    received = by_event["event_received"][0]
+    assert received["event_id"] == "event-log"
+    assert received["accepted"] is True
+    assert received["reason"] == "accepted"
+    assert received["status"] == STATUS_WAITING_EVENT
+
+    transitions = [
+        (item["from_status"], item["to_status"])
+        for item in by_event["state_transition"]
+    ]
+    assert (STATUS_QUEUED, STATUS_RUNNING) in transitions
+    assert (STATUS_RUNNING, STATUS_WAITING_EVENT) in transitions
+    assert (STATUS_WAITING_EVENT, STATUS_RUNNING) in transitions
+    assert (STATUS_RUNNING, STATUS_SUCCEEDED) in transitions
+    for item in by_event["state_transition"]:
+        assert item["job_id"] == job.job_id
+        assert item["tenant_id"] == "tenant-test"
+        assert item["status"] == item["to_status"]
+
+
+@pytest.mark.asyncio
+async def test_workflow_logs_deadline_expired(
+    temporal_address, storage_env, caplog
+):
+    client = await Client.connect(temporal_address)
+    job = _job(deadline_seconds=-1)
+
+    with caplog.at_level(logging.INFO, logger="temporalio.workflow"):
+        async with _workflow_handle(client, job) as handle:
+            result = await asyncio.wait_for(handle.result(), timeout=30)
+
+    assert result.status == STATUS_TIMED_OUT
+    payloads = []
+    for record in caplog.records:
+        if record.name != "temporalio.workflow":
+            continue
+        try:
+            payloads.append(json.loads(record.getMessage()))
+        except json.JSONDecodeError:
+            continue
+    expired = [item for item in payloads if item["event"] == "deadline_expired"]
+    assert len(expired) == 1
+    assert expired[0]["reason"] == ERROR_DEADLINE_EXPIRED
+    assert expired[0]["status"] == STATUS_QUEUED
+    assert expired[0]["job_id"] == job.job_id
+    assert expired[0]["tenant_id"] == "tenant-test"
+
+
+
+
+def _workflow_with_state(
+    status: str,
+    *,
+    deadline_at: datetime | None = None,
+    job_id: str = "job-1",
+) -> AgentJobWorkflow:
     wf = AgentJobWorkflow()
     wf._state = JobState(
-        job_id="job-1",
+        job_id=job_id,
         tenant_id="tenant-test",
         status=status,
         step_number=0,
         agent_state=[],
         completed_steps=[],
-        deadline_at=datetime.now(UTC) + timedelta(minutes=1),
-        approval_id="job-1:approval:0",
+        deadline_at=deadline_at or datetime.now(UTC) + timedelta(minutes=1),
+        approval_id=f"{job_id}:approval:0",
     )
     return wf
 
 
-def test_submit_event_validation_direct():
-    event = ApprovalEvent(
-        event_id="e1",
-        job_id="job-1",
-        event_type=EVENT_APPROVAL_RESPONSE,
-        approval_id="job-1:approval:0",
-        decision=DECISION_APPROVED,
-    )
+def _approval_event(**overrides) -> ApprovalEvent:
+    values = {
+        "event_id": "e1",
+        "job_id": "job-1",
+        "event_type": EVENT_APPROVAL_RESPONSE,
+        "approval_id": "job-1:approval:0",
+        "decision": DECISION_APPROVED,
+        "reason": None,
+    }
+    values.update(overrides)
+    return ApprovalEvent(**values)
+
+
+def test_submit_event_validation_direct(monkeypatch):
+    monkeypatch.setattr(workflows.workflow, "now", lambda: datetime.now(UTC))
+    event = _approval_event()
 
     running = _workflow_with_state(STATUS_RUNNING)
     ack = running.submit_event(event)
@@ -760,6 +873,154 @@ def test_submit_event_validation_direct():
     duplicate = waiting.submit_event(event)
     assert duplicate.accepted is False
     assert duplicate.reason == "duplicate_event"
+
+def test_submit_event_reasons_and_processing_order(monkeypatch):
+    now = datetime.now(UTC)
+    monkeypatch.setattr(workflows.workflow, "now", lambda: now)
+
+    uninitialized = AgentJobWorkflow()
+    ack = uninitialized.submit_event(_approval_event())
+    assert (ack.accepted, ack.reason, ack.status) == (
+        False,
+        "not_initialized",
+        STATUS_QUEUED,
+    )
+
+    # duplicate_event is checked before job_id_mismatch and job_terminal.
+    waiting = _workflow_with_state(STATUS_WAITING_EVENT)
+    waiting._processed_event_ids.add("e1")
+    ack = waiting.submit_event(_approval_event(job_id="other"))
+    assert (ack.accepted, ack.reason) == (False, "duplicate_event")
+    assert waiting._state.status == STATUS_WAITING_EVENT
+
+    terminal = _workflow_with_state(STATUS_SUCCEEDED)
+    terminal._processed_event_ids.add("e1")
+    ack = terminal.submit_event(_approval_event())
+    assert (ack.accepted, ack.reason) == (False, "duplicate_event")
+
+    waiting = _workflow_with_state(STATUS_WAITING_EVENT)
+    ack = waiting.submit_event(_approval_event(job_id="other"))
+    assert (ack.accepted, ack.reason) == (False, "job_id_mismatch")
+    assert waiting._state.status == STATUS_WAITING_EVENT
+
+    # job_terminal is checked before deadline_expired.
+    for terminal_status in (
+        STATUS_SUCCEEDED,
+        STATUS_FAILED,
+        STATUS_CANCELLED,
+        STATUS_TIMED_OUT,
+    ):
+        terminal = _workflow_with_state(
+            terminal_status, deadline_at=now - timedelta(seconds=1)
+        )
+        ack = terminal.submit_event(_approval_event())
+        assert (ack.accepted, ack.reason) == (False, "job_terminal")
+        assert terminal._state.status == terminal_status
+
+    # deadline_expired is checked before not_waiting_for_approval.
+    running = _workflow_with_state(
+        STATUS_RUNNING, deadline_at=now - timedelta(seconds=1)
+    )
+    ack = running.submit_event(_approval_event())
+    assert (ack.accepted, ack.reason) == (False, "deadline_expired")
+    assert running._state.status == STATUS_RUNNING
+
+    # not_waiting_for_approval is checked before unsupported_event_type.
+    running = _workflow_with_state(STATUS_RUNNING)
+    ack = running.submit_event(_approval_event(event_type="OTHER"))
+    assert (ack.accepted, ack.reason) == (False, "not_waiting_for_approval")
+
+    waiting = _workflow_with_state(STATUS_WAITING_EVENT)
+    ack = waiting.submit_event(_approval_event(event_type="OTHER"))
+    assert (ack.accepted, ack.reason) == (False, "unsupported_event_type")
+
+    waiting = _workflow_with_state(STATUS_WAITING_EVENT)
+    ack = waiting.submit_event(_approval_event(approval_id="other"))
+    assert (ack.accepted, ack.reason) == (False, "approval_id_mismatch")
+
+    waiting = _workflow_with_state(STATUS_WAITING_EVENT)
+    ack = waiting.submit_event(_approval_event(decision="MAYBE"))
+    assert (ack.accepted, ack.reason) == (False, "invalid_decision")
+    # Rejected events never change state or record the event id.
+    assert waiting._state.status == STATUS_WAITING_EVENT
+    assert waiting._approval_result is None
+    assert waiting._state.processed_event_ids == []
+    assert waiting._processed_event_ids == set()
+
+    waiting = _workflow_with_state(STATUS_WAITING_EVENT)
+    ack = waiting.submit_event(_approval_event(reason="ok"))
+    assert (ack.accepted, ack.reason, ack.status) == (
+        True,
+        "accepted",
+        STATUS_WAITING_EVENT,
+    )
+    assert waiting._approval_result == DECISION_APPROVED
+    assert waiting._rejection_reason == "ok"
+    assert waiting._state.processed_event_ids == ["e1"]
+    assert waiting._processed_event_ids == {"e1"}
+    assert waiting._state.status == STATUS_WAITING_EVENT
+
+
+def test_state_transitions_and_terminal_immutability():
+    wf = _workflow_with_state(STATUS_QUEUED)
+    wf._transition(STATUS_RUNNING)
+    assert wf._state.status == STATUS_RUNNING
+    wf._transition(STATUS_WAITING_EVENT)
+    assert wf._state.status == STATUS_WAITING_EVENT
+    wf._transition(STATUS_RUNNING)
+    assert wf._state.status == STATUS_RUNNING
+    wf._transition(STATUS_SUCCEEDED)
+    assert wf._state.status == STATUS_SUCCEEDED
+
+    with pytest.raises(RuntimeError):
+        wf._transition(STATUS_FAILED)
+    assert wf._state.status == STATUS_SUCCEEDED
+
+    with pytest.raises(RuntimeError):
+        wf._finish(STATUS_FAILED)
+    assert wf._state.status == STATUS_SUCCEEDED
+
+    invalid = [
+        (STATUS_QUEUED, STATUS_SUCCEEDED),
+        (STATUS_QUEUED, STATUS_FAILED),
+        (STATUS_QUEUED, STATUS_WAITING_EVENT),
+        (STATUS_RUNNING, STATUS_QUEUED),
+        (STATUS_WAITING_EVENT, STATUS_SUCCEEDED),
+        (STATUS_WAITING_EVENT, STATUS_WAITING_EVENT),
+    ]
+    for current, target in invalid:
+        wf = _workflow_with_state(current)
+        with pytest.raises(RuntimeError):
+            wf._transition(target)
+        assert wf._state.status == current
+
+
+def test_resolve_race_outcome_priority():
+    assert (
+        resolve_race_outcome(
+            cancelled=True,
+            deadline_expired=True,
+            approval_rejected=True,
+            step_completed=True,
+        )
+        == STATUS_CANCELLED
+    )
+    assert (
+        resolve_race_outcome(
+            deadline_expired=True,
+            approval_rejected=True,
+            step_completed=True,
+        )
+        == STATUS_TIMED_OUT
+    )
+    assert (
+        resolve_race_outcome(approval_rejected=True, step_completed=True)
+        == STATUS_FAILED
+    )
+    assert resolve_race_outcome(step_completed=True) == STATUS_SUCCEEDED
+    assert resolve_race_outcome() is None
+
+
 
 
 # ---------------------------------------------------------------------------
