@@ -278,6 +278,182 @@ argument values and secrets are not logged; secret-looking environment values
 are redacted from logged/stored error messages. `worker.py` calls
 `configure_logging()` (`LOG_LEVEL`, default `INFO`).
 
+### Failure and recovery tests
+
+`tests/temporal/` contains deterministic Part 1 failure/recovery tests using
+`pytest`, the Temporal Python SDK test environment (`WorkflowEnvironment`) and
+deterministic fake LLM/tool Activities. No paid model, API key or OpenViking
+corpus is required.
+
+| File | Purpose |
+| --- | --- |
+| `tests/temporal/fault_harness.py` | Test-only deterministic decision scripts, fault plans and attempt/step recorder for in-process Workers and the subprocess Worker. |
+| `tests/temporal/worker_process.py` | Test-only Worker OS process used by the kill/restart tests and the experiment. |
+| `tests/temporal/test_worker_termination.py` | Scenario 1 (Worker terminated between steps; no approval/event input) and Scenario 2 (Worker hard-killed during a tool Activity). |
+| `tests/temporal/test_waiting_state_recovery.py` | Separate waiting-state recovery test (Worker replaced while the job waits for an approval event; the normal approval response is delivered after the restart). |
+| `tests/temporal/test_lost_acknowledgment.py` | Scenario 3 (publication committed, Activity acknowledgment lost). |
+| `tests/temporal/test_repeated_failures.py` | Scenario 4 (bounded transient retries/backoff, exhaustion, permanent error). |
+| `tests/temporal/test_replay.py` | Replay of recorded history with `Replayer`: completed Activity results are reused. |
+| `tests/temporal/test_fault_injection.py` | Harness unit tests and the guard that fault injection is test-scoped. |
+| `tests/temporal/worker_restart_experiment.py` | Standalone Worker-restart integration experiment against the already-running Temporal Server. |
+
+Fault injection is test-scoped and disabled by default: the fake Activities
+exist only under `tests/temporal/`, are never imported by
+`src/openviking_agent/temporal/` (production Activities are unchanged), and no
+environment variable enables faults. A fault requires an explicit `FaultPlan`
+passed to a test Worker (in-process or via the subprocess Worker's
+`--config` JSON), matched by Activity name, logical step and attempt
+(`FaultRule`). The fake storage Activities delegate to the real SQLite/file
+sink under isolated test storage; fake `decide_next_action`/`execute_tool`
+never call an LLM, OpenViking or the network. With the default empty plan the
+fakes inject nothing. `test_fault_injection_is_test_scoped_and_has_no_environment_toggle`
+asserts these properties.
+
+What the scenarios prove:
+
+1. **Worker terminated between steps** (`test_worker_terminated_between_steps_resumes_without_approval_event`):
+   this test uses a normal job (`require_approval=False`) and supplies **no
+   approval response, update, signal or any other event**. Worker 1 runs the
+   two normal Temporal task-queue roles on the same task queue (a workflow-task
+   Worker and an activity-task Worker). Step 0's tool Activity is
+   controllably slow (2s), so while step 0 is running the workflow-task role is
+   stopped (no workflow task is in flight); step 0's result is then completed
+   by the activity role and durably recorded as `ActivityTaskCompleted` for
+   `execute_tool` while no workflow-capable Worker is polling, so Temporal
+   cannot run the workflow task that would schedule step 1. At that point
+   history shows only the step-0 `decide_next_action` and `execute_tool`
+   scheduled/started/completed (both with `identity=worker-1`) and no step-1
+   decision, `save_final_report` or `publish_report`. Worker 1's activity role
+   is then stopped (Worker 1 fully stopped; no Activity in flight). Worker 2
+   (one Worker with workflows and activities) starts on the same task queue,
+   picks up the pending workflow task, replays the existing Workflow from
+   history (reusing step 0's recorded result) and executes step 1
+   (`decide_next_action` → `save_final_report` → `publish_report`), all with
+   `identity=worker-2` and `attempt=1`; the job finishes `SUCCEEDED`. Step 0 is
+   not repeated; the recorder shows step 0 once on Worker 1 and step 1 only on
+   Worker 2; history has no failed/timed-out attempts and one Scheduled event
+   per logical Activity (decide twice: step 0 and step 1).
+
+   **Waiting-state recovery (separate test)**:
+   `test_waiting_state_recovery.py::test_worker_terminated_while_waiting_for_approval_preserves_wait_state`
+   uses a `require_approval=True` job. Step 0 (`REQUEST_APPROVAL` +
+   `save_draft`) completes and the Workflow pauses at its durable
+   `wait_condition` (`WAITING_EVENT`). Worker 1 is stopped while waiting;
+   Worker 2 starts and replays the wait state (`approval_id` and `draft_uri`
+   are unchanged). Only after Worker 2 is running (no Worker-2 Activity has
+   run yet) does the harness deliver the job's normal external
+   `APPROVAL_RESPONSE` via `submit_event`; that event then resumes the job and
+   `save_draft` is not repeated. This demonstrates recovery of a durable wait
+   for an external event, not the between-steps escalation above.
+2. **Worker terminated during an Activity** (`test_worker_hard_killed_during_tool_activity_times_out_and_retries`):
+   a real Worker process runs a controllably slow `execute_tool` attempt and is
+   **hard-killed** (`Process.kill()`); a replacement Worker process starts on
+   the same task queue. Temporal's configured
+   `TOOL_POLICY.start_to_close_timeout` (30s) detects the lost attempt and
+   retries it: history shows one Activity Execution whose
+   `ActivityTaskStarted(attempt=2)` carries the previous failure
+   `timeout_failure_info.timeout_type = TIMEOUT_TYPE_START_TO_CLOSE` (message
+   `activity StartToClose timeout`). The retry runs on the replacement Worker
+   with the identical `ToolInput`, and the job resumes and succeeds. The lost
+   attempt's external outcome is uncertain and the computation may (here,
+   does) repeat; the test asserts attempts `[1, 2]`, never a single physical
+   call.
+3. **Side effect committed, acknowledgment lost** (`test_publication_committed_ack_lost_retries_without_duplicate`):
+   the test publication Activity commits to the real SQLite sink under
+   `tmp_path` and then fails before returning the result; Temporal retries with
+   the identical `PublishInput`/idempotency key (`{job_id}:publish:final`).
+   Attempt 1 is `duplicate=False`, attempt 2 is `duplicate=True` with the same
+   `publication_id`; the table has one row, one JSON artifact exists and
+   duplicate logical publications = 0. Boundary: one logical publication per
+   idempotency key in this SQLite sink, not exactly-once Activity execution.
+4. **Repeated transient failure** (`test_transient_failure_for_known_attempts_then_recovers`,
+   `test_repeated_transient_failure_exhausts_retries_and_fails_clearly`,
+   `test_permanent_error_is_not_retried`): a selected Activity fails for a
+   known number of attempts. Recorded attempts (`[1, 2, 3]`, bounded by
+   `TOOL_POLICY.retry_policy.maximum_attempts = 3`) and real delays (~1s then
+   ~2s from the retry policy) show bounded exponential backoff. After
+   exhaustion the Workflow is terminal `FAILED` with
+   `activity_failed:execute_tool:ToolError: tool backend unavailable` and
+   history `retry_state = RETRY_STATE_MAXIMUM_ATTEMPTS_REACHED`. A permanent
+   error (`ConfigurationError` / `InvalidInput`) is not retried: one attempt,
+   `RETRY_STATE_NON_RETRYABLE_FAILURE`, no backoff, terminal `FAILED` with a
+   readable reason.
+
+`tests/temporal/test_replay.py` replays a completed run's history with
+`Replayer(workflows=[AgentJobWorkflow])`: replay succeeds deterministically
+(`replay_failure is None`), no fake Activity is invoked, and history contains
+one Scheduled event per logical Activity. In the Worker-termination tests the
+replayed Workflow on the replacement Worker likewise reuses completed Activity
+results from history instead of recomputing them (the attempt recorder shows
+step 0 ran once across both Workers).
+
+Simulated results are kept separate from real-model measurements: all Stage 4
+tests and the experiment use deterministic fake LLM/tool Activities. No real
+LLM/API call is made and no token usage or cost is measured; simulated counts
+are labelled `simulated_*` in the experiment output. Real-model runs and token
+metrics are reported separately.
+
+```bash
+# Automated failure/recovery suite: uses WorkflowEnvironment (an ephemeral
+# local dev server started and shut down by the tests), needs no model/API key
+# and no external server. Scenario 2 waits the real 30s Start-To-Close timeout;
+# the full directory runs in ~50s.
+uv run --locked pytest tests/temporal -q
+
+# Focused runs
+uv run --locked pytest tests/temporal/test_worker_termination.py -q
+uv run --locked pytest tests/temporal/test_waiting_state_recovery.py \
+  tests/temporal/test_lost_acknowledgment.py \
+  tests/temporal/test_repeated_failures.py tests/temporal/test_replay.py \
+  tests/temporal/test_fault_injection.py -q
+
+# Worker-restart integration experiment against the already-running Temporal
+# Server (TEMPORAL_ADDRESS or --address; default localhost:7233). It does not
+# start another server; it launches real Worker processes (worker_process.py),
+# kills them and starts replacement processes on the same task queue, then
+# prints a JSON summary with timings and attempt counts (~45s).
+uv run --locked python tests/temporal/worker_restart_experiment.py
+# optional explicit address / isolated work directory:
+uv run --locked python tests/temporal/worker_restart_experiment.py \
+  --address localhost:7233 --work-dir C:\temp\restart-experiment
+```
+
+Test/experiment isolation: every in-process test sets `REPORTS_DIR`,
+`PUBLICATIONS_DB` and `PUBLICATIONS_DIR` under pytest `tmp_path`; subprocess
+Workers receive `--storage-root` and set their own process environment from it;
+the experiment uses a fresh temporary directory (`tempfile.mkdtemp`). Nothing
+uses the repository's `reports/` or `data/` as scratch space.
+
+Measured example from one run of the experiment against the local dev server
+(simulated Activities, real wall-clock):
+
+| Measurement | Between steps | During tool Activity |
+| --- | ---: | ---: |
+| Baseline simulated job completion | 0.17s | 0.17s |
+| Completion with Worker kill and restart | 6.07s | 31.20s |
+| Worker down (Worker 1 fully stopped to Worker 2 ready) | 2.81s | 2.85s |
+| Workflow-task role stopped to step 0 recorded in history | 3.05s | — |
+| Step 0 recorded to step 1 started | 2.84s | — |
+| Replacement Worker ready to resumed processing / retry start | 0.03s | 28.13s |
+| Lost attempt start to retry started | — | 31.01s |
+| Simulated Activity attempts (decide / tool / draft / save / publish) | 2 / 1 / — / 1 / 1 | 2 / 2 / — / 1 / 1 |
+| Repeated step-0 attempts after restart | 0 | — |
+| Additional simulated tool attempts (vs baseline) | — | 1 |
+| Harness approval/update/signal events supplied | 0 | 0 |
+| Duplicate logical publications | 0 | 0 |
+| Publication rows / artifacts | 1 / 1 | 1 / 1 |
+
+The between-steps scenario supplies **no** approval, update, signal or state
+change: Worker 2 resumes the existing Workflow purely by polling the same task
+queue, and step 1's decision started 0.03s after Worker 2's ready marker. Most
+of the elapsed time is Worker process startup and the controllably slow step-0
+tool (3s, during which Worker 1's workflow-task role is already stopped); the
+2.84s from "step 0 recorded" to "step 1 started" is ~0.0s to stop Worker 1's
+activity role + 2.81s to start Worker 2 + 0.03s to resume. The during-Activity
+retry starts ~31s after the lost attempt started: the configured 30s
+Start-To-Close timeout detects the loss and the 1s initial retry backoff
+follows; attempt 2 runs on the replacement Worker with the identical input.
+
 ### Validation commands
 
 ```bash
