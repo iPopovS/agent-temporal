@@ -22,6 +22,7 @@ docs/04-failure-tests.md
 docs/05-experiments-and-report.md
 docs/part2/00-START-HERE.md
 docs/part2/01-baseline-and-contract.md
+docs/part2/02-event-lifecycle-and-deadlines.md
 docs/part1-design.md
 docs/part2-design.md
 docs/TEMPORAL_LANGGRAPH_LLM_GUIDE.md

@@ -828,6 +828,10 @@ class AgentJobWorkflow:
         execution as ``CANCELED`` instead of ``COMPLETED``.
         """
         assert self._state is not None
+        if self._state.status in TERMINAL_STATUSES:
+            # A cancellation request never changes an already-terminal state;
+            # repeated cancellation observations are idempotent.
+            return
         bounded_reason = bounded(reason)
         self._log(
             "cancellation_observed",

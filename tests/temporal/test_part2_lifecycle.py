@@ -19,6 +19,7 @@ from temporalio.client import (
     WorkflowFailureError,
 )
 from temporalio.exceptions import is_cancelled_exception
+from temporalio.service import RPCError
 from temporalio.worker import Replayer, Worker
 
 from openviking_agent.temporal.models import (
@@ -425,6 +426,48 @@ async def test_cancel_during_step_completion(
     finished = [item for item in payloads if item["event"] == "job_finished"]
     assert len(finished) == 1
     assert finished[0]["status"] == STATUS_CANCELLED
+
+
+@pytest.mark.asyncio
+async def test_cancel_after_terminal_does_not_change_state(
+    temporal_env, storage_env: Path
+):
+    job = fault_harness.make_job(deadline_seconds=120)
+    scripts = fault_harness.DecisionScripts(
+        [
+            fault_harness.DecisionScript(
+                job_id=job.job_id,
+                step_number=0,
+                action=fault_harness.SCRIPT_COMPLETE,
+                report="Final answer.",
+            )
+        ]
+    )
+    harness = fault_harness.Harness(scripts=scripts)
+    task_queue = fault_harness.unique_task_queue()
+
+    async with Worker(
+        temporal_env.client,
+        task_queue=task_queue,
+        workflows=[AgentJobWorkflow],
+        activities=fault_harness.build_fake_activities(harness),
+    ):
+        handle = await temporal_env.client.start_workflow(
+            AgentJobWorkflow.run, job, id=job.job_id, task_queue=task_queue
+        )
+        result = await asyncio.wait_for(handle.result(), timeout=30)
+        assert result.status == "SUCCEEDED"
+
+        # A cancel request after the terminal state is a no-op at the server
+        # (or an RPC error); it must not change the terminal state.
+        try:
+            await handle.cancel(reason="too late")
+        except RPCError:
+            pass
+        description = await handle.describe()
+        assert description.status == WorkflowExecutionStatus.COMPLETED
+        result_again = await handle.result()
+        assert result_again.status == "SUCCEEDED"
 
 
 @pytest.mark.asyncio

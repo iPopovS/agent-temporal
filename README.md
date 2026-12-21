@@ -63,7 +63,7 @@ deterministic decisions from recorded state.
 
 | Component | File | Role |
 | --- | --- | --- |
-| CLI starter | `src/openviking_agent/temporal/starter.py` | `create`, `status`, `run`; idempotent job creation |
+| CLI starter | `src/openviking_agent/temporal/starter.py` | `create`, `status`, `run`, `event`, `cancel`; idempotent job creation |
 | Job creation | `src/openviking_agent/temporal/job_creation.py` | deterministic IDs, request fingerprint, memo, Temporal policies |
 | Worker | `src/openviking_agent/temporal/worker.py` | validates storage paths, registers Workflow/Activities on `openviking-agent-jobs` |
 | Workflow | `src/openviking_agent/temporal/workflows.py` | `AgentJobWorkflow`: step loop, deadline checks, Activity policies, approval wait, `get_state` query, `submit_event` update |
@@ -152,6 +152,17 @@ uv run --locked python -m openviking_agent.temporal.starter status <job_id>
 # Optional blocking convenience: create and wait for the terminal result
 uv run --locked python -m openviking_agent.temporal.starter run \
   "Who is the individual?" --tenant tenant-a --idempotency-key request-123
+
+# Submit an approval event to a job waiting in WAITING_EVENT
+uv run --locked python -m openviking_agent.temporal.starter event <job_id> \
+  --event-type APPROVAL_RESPONSE \
+  --approval-id "<job_id>:approval:0" \
+  --decision APPROVED \
+  --event-id approval-1
+
+# Request cancellation of a queued or running job
+uv run --locked python -m openviking_agent.temporal.starter cancel <job_id> \
+  --reason "no longer needed"
 ```
 
 The legacy positional form without a subcommand is treated as `run`.
@@ -167,10 +178,30 @@ accepted job metadata (`tenant_id`, `idempotency_key`, `created_at`,
   execution description (Temporal `describe()` gives status and close time).
   `handle.result()` reads the Workflow close event, so it works on a closed
   handle even after the Worker has stopped;
+- for a cancelled execution (`WORKFLOW_EXECUTION_STATUS_CANCELED`), prints
+  `status: CANCELLED` and `error: cancelled` and exits `0`;
 - prints an error and exits non-zero if the execution is unknown.
 
-Event submission and cancellation CLI operations belong to Part 2 and are not
-implemented here. No HTTP API is provided.
+`event <job_id>` submits an `ApprovalEvent` through the existing
+`AgentJobWorkflow.submit_event` Workflow Update and prints the `EventAck`
+(`event_id`, `job_id`, `accepted`, `reason`, `status`). `--job-id` is accepted
+as an alternative to the positional job id; if both are supplied they must
+match. `--event-id` defaults to a generated `uuid4` (not deduplicated across
+retries). `--event-type` defaults to `APPROVAL_RESPONSE`. `--approval-id` and
+`--decision` are required; `--reason` is optional. Exit codes: `0` accepted,
+`1` rejected (`accepted: false` with a machine-readable `reason`), `2` RPC or
+update error (for example an unknown or already-closed execution).
+
+`cancel <job_id> [--reason <text>]` calls `describe()` first. If the execution
+is running (including queued before the first Workflow task), it calls
+`WorkflowHandle.cancel(reason=...)` and prints `cancel_requested: true`; if the
+execution is already closed, it prints the terminal status and
+`cancel_requested: false` and exits `0`. Unknown jobs and RPC errors print an
+error and exit `1`. The cancellation reason is recorded in the
+`WorkflowExecutionCancelRequested` history event and the `job_finished`
+Workflow log; the CLI does not parse history to display it.
+
+No HTTP API is provided.
 
 
 
@@ -185,7 +216,12 @@ implemented here. No HTTP API is provided.
 | `--max-steps` | `16` | Maximum logical agent steps |
 | `--require-approval` | `false` | Wait for an `APPROVAL_RESPONSE` before completing |
 | `--document-id` | none (repeatable) | Restrict retrieval scope; empty means no restriction |
-| `--job-id` | derived | Optional; if supplied it must equal the deterministic ID for `--tenant` + `--idempotency-key` |
+| `--job-id` | derived | Optional; if supplied it must equal the deterministic ID for `--tenant` + `--idempotency-key` (for `event`, an alternative to the positional job id) |
+| `--event-id` | none (generated `uuid4`) | Event deduplication key; generated when omitted, so retries are not deduplicated |
+| `--event-type` | `APPROVAL_RESPONSE` | Event type for `event` |
+| `--approval-id` | required for `event` | Approval correlation id (`"{job_id}:approval:{step}"`) |
+| `--decision` | required for `event` | `APPROVED` or `REJECTED` |
+| `--reason` | none for `event`; `""` for `cancel` | Optional rejection reason or cancellation reason |
 | task queue | `openviking-agent-jobs` | Shared by Worker and starter (`models.TASK_QUEUE`) |
 | Temporal address | `TEMPORAL_ADDRESS` or `localhost:7233` | Used by Worker and CLI |
 
@@ -342,13 +378,23 @@ Temporal Server persistence configuration.
 
 Job statuses: `QUEUED`, `RUNNING`, `WAITING_EVENT`, `SUCCEEDED`, `FAILED`,
 `CANCELLED`, `TIMED_OUT` (terminal: `SUCCEEDED`, `FAILED`, `CANCELLED`,
-`TIMED_OUT`). Temporal Workflow history is the source of truth for orchestration
-state and replay; `get_state` returns `JobStateView`. Reports (`REPORTS_DIR`) and
+`TIMED_OUT`). Terminal statuses are immutable: `_finish` is the only writer of
+a terminal status and `submit_event` rejects every event once the job is
+terminal. Allowed transitions are:
+
+| From | To | Trigger |
+| --- | --- | --- |
+| `QUEUED` | `RUNNING`, `CANCELLED`, `TIMED_OUT` | start, cancel request at start, deadline already passed |
+| `RUNNING` | `RUNNING`, `WAITING_EVENT`, `SUCCEEDED`, `FAILED`, `CANCELLED`, `TIMED_OUT` | step, approval request, completion, failure, cancel, deadline |
+| `WAITING_EVENT` | `RUNNING`, `FAILED`, `CANCELLED`, `TIMED_OUT` | approved approval, rejected approval, cancel, deadline |
+
+Temporal Workflow history is the source of truth for orchestration state and
+replay; `get_state` returns `JobStateView`. Reports (`REPORTS_DIR`) and
 publication records (`PUBLICATIONS_DB` / `PUBLICATIONS_DIR`) are external
 artifacts; the returned `JobResult`/`JobStateView` carry their URIs and
 publication result.
 
-The existing approval event payload (`ApprovalEvent`, delivered through the
+The approval event payload (`ApprovalEvent`, delivered through the
 `submit_event` Workflow update) has fields:
 - `event_id` — unique event identifier used for deduplication;
 - `job_id` — must match the target job;
@@ -358,15 +404,87 @@ The existing approval event payload (`ApprovalEvent`, delivered through the
 - `decision` — `APPROVED` or `REJECTED`;
 - `reason` — optional rejection reason.
 
-Processing rules/order: reject when Workflow state is uninitialized; reject a
-duplicate `event_id` (in-memory + `processed_event_ids`); reject `job_id`
-mismatch; reject if the job is already terminal; reject unless status is
-`WAITING_EVENT`; reject unsupported event type; reject `approval_id` mismatch;
-reject an invalid decision. Accepted events are recorded, wake the durable
-wait, and return `EventAck(accepted=True, reason="accepted", status=...)`.
-Rejected or late events return `accepted=False` with a machine-readable reason
-and do not change terminal state. CLI event submission and cancellation belong
-to Part 2 and are intentionally not implemented in this stage.
+Processing rules/order (exact, first match wins):
+1. `not_initialized` — Workflow state has not been initialized yet.
+2. `duplicate_event` — `event_id` was already accepted.
+3. `job_id_mismatch` — `event.job_id` does not match the job.
+4. `job_terminal` — the job is already terminal (late event).
+5. `deadline_expired` — `workflow.now() >= deadline_at`.
+6. `not_waiting_for_approval` — status is not `WAITING_EVENT`.
+7. `unsupported_event_type` — `event_type` is not `APPROVAL_RESPONSE`.
+8. `approval_id_mismatch` — `approval_id` does not match the current request.
+9. `invalid_decision` — `decision` is not `APPROVED` or `REJECTED`.
+10. accepted — record `event_id`, wake the durable wait, return
+    `EventAck(accepted=True, reason="accepted", status=...)`.
+
+Only accepted events are recorded; rejected events are re-validated on
+redelivery. A duplicate of an accepted event is always rejected as
+`duplicate_event` and never produces a second transition, a second
+`save_draft`, or a second publication. A late event after the job is terminal
+is rejected as `job_terminal` (or the update is rejected by the server because
+the execution is closed) and never changes the terminal state or creates a
+publication.
+
+### Cancellation boundaries
+
+Cancellation is requested through Temporal's native mechanism:
+`WorkflowHandle.cancel(reason=...)` (the CLI `cancel` command). Temporal records
+`WorkflowExecutionCancelRequested` in the Workflow history and delivers the
+cancel to the Workflow; inside the Workflow the SDK raises
+`asyncio.CancelledError` at the pending `await` and
+`workflow.cancellation_reason()` returns the reason (or `""` when the
+cancellation had no reason). No external cancellation service or manual state
+edit is used.
+
+- **Queued**: `run()` checks `workflow.cancellation_reason()` before
+  `RUNNING`. A cancelled queued job becomes `QUEUED → CANCELLED` with no
+  Activity scheduled.
+- **Running**: the step loop is cancelled at the pending `await`. No new
+  Activity is scheduled after the cancellation is observed; the Workflow
+  records `CANCELLED`, `error="cancelled"`, logs `job_finished` with
+  `status=CANCELLED` and the bounded `cancel_reason`, and re-raises
+  `asyncio.CancelledError` so the execution closes as `CANCELED` (not
+  `COMPLETED`).
+- **Waiting for an event**: the durable `wait_condition` is interrupted by
+  `asyncio.CancelledError`; the workflow ends `CANCELLED` rather than
+  `TIMED_OUT`. A late approval after cancellation is rejected and is not
+  applied to state.
+- **In-flight and late Activity results**: Activities use the SDK default
+  `CancellationType.TRY_CANCEL`. The cancellation request is sent to the
+  in-flight Activity and the Workflow does not wait for it to confirm. A late
+  result is recorded by the server but discarded by the closed Workflow; it
+  never produces a second transition. The Workflow does not retry an Activity
+  after cancellation.
+- **Compensation**: none is required. Completed `save_draft` /
+  `save_final_report` files remain in place (the draft is the human's input to
+  the approval decision). If `publish_report` committed before the
+  cancellation was observed, its SQLite row and JSON artifact remain; the
+  idempotency key `{job_id}:publish:final` prevents duplicate publications.
+  No new publication is created after cancellation.
+- **Terminal immutability**: a cancellation request never changes an already
+  terminal state. Repeated cancellation requests are idempotent; the CLI
+  reports `cancel_requested: false` for an already-closed execution.
+
+### Race-resolution rule
+
+Temporal history order is the tie-breaker, and the Workflow applies a fixed
+priority to the outcomes it observes. The priority, highest first, is:
+
+1. **`CANCELLED`** — an external cancel request was delivered
+   (`workflow.cancellation_reason() is not None`).
+2. **`TIMED_OUT`** — `workflow.now() >= deadline_at`.
+3. **`FAILED`** — approval rejected, step limit, unknown action, Activity
+   failure.
+4. **`SUCCEEDED`** — the final step completed and published.
+
+The rule is encoded in `resolve_race_outcome()` and applied at the start of
+`run()`, at the top of every loop iteration, after `wait_condition` resumes
+after an approval wait, and after `publish_report` returns. Consequences
+include: cancellation wins over timeout; timeout wins over approval rejection
+(an event at or after `deadline_at` is rejected with `deadline_expired`, and
+the deadline is re-checked after `wait_condition`); cancellation wins over an
+approval accepted in the same activation batch; and a step completion that
+already returned a terminal `JobResult` is not changed by a later cancel.
 
 ### Logging
 
@@ -395,6 +513,8 @@ corpus is required.
 | `tests/temporal/test_lost_acknowledgment.py` | Scenario 3 (publication committed, Activity acknowledgment lost). |
 | `tests/temporal/test_repeated_failures.py` | Scenario 4 (bounded transient retries/backoff, exhaustion, permanent error). |
 | `tests/temporal/test_replay.py` | Replay of recorded history with `Replayer`: completed Activity results are reused. |
+| `tests/temporal/test_part2_lifecycle.py` | Part 2 event-driven lifecycle, deadline, cancellation (queued/running/waiting/after terminal) and replay tests. |
+| `tests/temporal/test_part2_cli.py` | Part 2 CLI tests for `event` (accepted/rejected/duplicate/late) and `cancel` (queued/running/waiting/after terminal) exit codes against the ephemeral Temporal server. |
 | `tests/temporal/test_fault_injection.py` | Harness unit tests and the guard that fault injection is test-scoped. |
 | `tests/temporal/worker_restart_experiment.py` | Standalone Part 1 experiment against the already-running Temporal Server: all six simulated scenarios (baseline, between-steps, during-Activity, lost acknowledgment, retry exhaustion, permanent-error control) with run IDs, UTC/monotonic timing and raw JSON/CSV output. |
 | `tests/temporal/real_llm_job.py` | Separate real-LLM job runner: production Worker + CLI `create`/`status`, configured model and existing OpenViking corpus, independent publication verification and raw measurement output. |
@@ -562,13 +682,15 @@ the closed execution (see the scope boundary above).
 
 ### Scope and pending work
 
-- Part 1 (this stage): durable multi-step execution, bounded retries,
-  idempotent publication, restart recovery, experiments and measurements.
-- Pending Part 2: event submission and cancellation CLI operations, new
-  cancellation/deadline race semantics, and the Part 2 event-driven lifecycle
-  experiments. The existing approval `submit_event` update is preserved.
-- Pending Part 3: fair scheduling, concurrency/admission limits and the
-  load/FIFO comparison experiment.
+- Part 1: durable multi-step execution, bounded retries, idempotent
+  publication, restart recovery, experiments and measurements.
+- Part 2 (this stage): event-driven lifecycle, approval wait/correlation,
+  event deduplication and inappropriate-state handling, deadline enforcement,
+  cancellation while queued/running/waiting, the race-resolution rule, and the
+  CLI `event`/`cancel` operations. The existing approval `submit_event` update
+  is preserved.
+- Pending Part 2 experiments/report and Part 3: fair scheduling,
+  concurrency/admission limits and the load/FIFO comparison experiment.
 - No HTTP API is provided.
 
 ```bash
@@ -652,7 +774,6 @@ wipe the repository's `reports/` or `data/`.
   are not duplicate publications.
 - Job-creation idempotency relies on Temporal namespace retention of closed
   executions (see the scope boundary above).
-- Not implemented in this stage: Part 2 cancellation/race semantics and event
-  submission CLI; Part 3 fair scheduling, concurrency/admission limits and load
-  experiments. No HTTP API is provided.
+- Part 3 fair scheduling, concurrency/admission limits and load experiments
+  remain out of scope. No HTTP API is provided.
 

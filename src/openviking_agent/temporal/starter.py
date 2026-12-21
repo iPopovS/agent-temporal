@@ -5,6 +5,8 @@ Operations::
     python -m openviking_agent.temporal.starter create "Who is ...?" --tenant tenant-a --idempotency-key req-123
     python -m openviking_agent.temporal.starter status <job_id>
     python -m openviking_agent.temporal.starter run "Who is ...?" --tenant tenant-a
+    python -m openviking_agent.temporal.starter event <job_id> --event-type APPROVAL_RESPONSE --approval-id <id> --decision APPROVED
+    python -m openviking_agent.temporal.starter cancel <job_id> --reason "no longer needed"
 
 The legacy positional invocation without a subcommand behaves like ``run``.
 Job ids are deterministic from ``--tenant`` and ``--idempotency-key`` and are
@@ -23,7 +25,11 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from temporalio.api.enums.v1 import WorkflowExecutionStatus
-from temporalio.client import Client, WorkflowFailureError
+from temporalio.client import (
+    Client,
+    WorkflowFailureError,
+    WorkflowUpdateFailedError,
+)
 from temporalio.service import RPCError
 
 from .job_creation import (
@@ -34,6 +40,12 @@ from .job_creation import (
     request_fingerprint,
 )
 from .models import (
+    ERROR_CANCELLED,
+    EVENT_APPROVAL_RESPONSE,
+    STATUS_CANCELLED,
+    STATUS_FAILED,
+    STATUS_TIMED_OUT,
+    ApprovalEvent,
     JobInput,
     JobResult,
     JobStateView,
@@ -46,7 +58,7 @@ DEFAULT_DEADLINE_SECONDS = 600
 DEFAULT_PRIORITY = 0
 DEFAULT_MAX_STEPS = 16
 
-_OPERATIONS = ("create", "status", "run")
+_OPERATIONS = ("create", "status", "run", "event", "cancel")
 _HELP_FLAGS = {"-h", "--help"}
 
 
@@ -106,6 +118,60 @@ def _add_job_arguments(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _add_event_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "job_id",
+        nargs="?",
+        help="Target job id (the Temporal Workflow id).",
+    )
+    parser.add_argument(
+        "--job-id",
+        dest="event_job_id",
+        default=None,
+        help=(
+            "Target job id; accepted as an alternative to the positional "
+            "job_id. If both are supplied they must match."
+        ),
+    )
+    parser.add_argument(
+        "--event-id",
+        default=None,
+        help=(
+            "Unique event id used for deduplication. A uuid4 is generated "
+            "when omitted, so retries are not deduplicated."
+        ),
+    )
+    parser.add_argument(
+        "--event-type",
+        default=EVENT_APPROVAL_RESPONSE,
+        help=f"Event type (default: {EVENT_APPROVAL_RESPONSE}).",
+    )
+    parser.add_argument(
+        "--approval-id",
+        required=True,
+        help="Approval id to correlate with the job's current approval request.",
+    )
+    parser.add_argument(
+        "--decision",
+        required=True,
+        help="Approval decision: APPROVED or REJECTED.",
+    )
+    parser.add_argument(
+        "--reason",
+        default=None,
+        help="Optional reason (for example for a rejection).",
+    )
+
+
+def _add_cancel_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("job_id", help="Target job id (the Temporal Workflow id).")
+    parser.add_argument(
+        "--reason",
+        default="",
+        help="Optional cancellation reason (default: empty).",
+    )
+
+
 def _normalize_argv(argv: list[str] | None) -> list[str]:
     args = list(sys.argv[1:] if argv is None else argv)
     if not args:
@@ -137,6 +203,16 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "run", help="Create a job and wait for its terminal result."
     )
     _add_job_arguments(run_parser)
+    event_parser = subparsers.add_parser(
+        "event",
+        help="Submit an external approval event to a waiting job.",
+    )
+    _add_event_arguments(event_parser)
+    cancel_parser = subparsers.add_parser(
+        "cancel",
+        help="Request cancellation of a running or queued job.",
+    )
+    _add_cancel_arguments(cancel_parser)
     return parser.parse_args(_normalize_argv(argv))
 
 
@@ -280,7 +356,31 @@ async def get_status(client: Client, job_id: str) -> JobStateView | JobResult:
     description = await handle.describe()
     if description.status == WorkflowExecutionStatus.WORKFLOW_EXECUTION_STATUS_RUNNING:
         return await handle.query(AgentJobWorkflow.get_state)
+    if description.status == WorkflowExecutionStatus.WORKFLOW_EXECUTION_STATUS_CANCELED:
+        return JobResult(
+            job_id=job_id,
+            status=STATUS_CANCELLED,
+            steps_completed=0,
+            error=ERROR_CANCELLED,
+        )
     return await handle.result()
+
+
+async def _closed_job_status(handle: Any, description: Any) -> str:
+    """Return the job status for a closed Workflow execution."""
+    if description.status == WorkflowExecutionStatus.WORKFLOW_EXECUTION_STATUS_CANCELED:
+        return STATUS_CANCELLED
+    if description.status == WorkflowExecutionStatus.WORKFLOW_EXECUTION_STATUS_COMPLETED:
+        try:
+            result = await handle.result()
+        except WorkflowFailureError:
+            return STATUS_FAILED
+        return result.status
+    if description.status == WorkflowExecutionStatus.WORKFLOW_EXECUTION_STATUS_FAILED:
+        return STATUS_FAILED
+    if description.status == WorkflowExecutionStatus.WORKFLOW_EXECUTION_STATUS_TIMED_OUT:
+        return STATUS_TIMED_OUT
+    return _status_name(description.status)
 
 
 async def _print_status(client: Client, job_id: str) -> int:
@@ -308,6 +408,15 @@ async def _print_status(client: Client, job_id: str) -> int:
         _print_state_view(state, workflow_status)
         return 0
 
+    if description.status == WorkflowExecutionStatus.WORKFLOW_EXECUTION_STATUS_CANCELED:
+        print(f"job_id: {job_id}")
+        print(f"workflow_status: {workflow_status}")
+        if description.close_time is not None:
+            print(f"close_time: {description.close_time.isoformat()}")
+        print(f"status: {STATUS_CANCELLED}")
+        print(f"error: {ERROR_CANCELLED}")
+        return 0
+
     print(f"workflow_status: {workflow_status}")
     if description.close_time is not None:
         print(f"close_time: {description.close_time.isoformat()}")
@@ -325,6 +434,81 @@ async def _print_status(client: Client, job_id: str) -> int:
     return 0
 
 
+async def _submit_event(client: Client, args: argparse.Namespace) -> int:
+    job_id = args.job_id or args.event_job_id
+    if not job_id:
+        print("error: a job id is required", file=sys.stderr)
+        return 2
+    if args.job_id and args.event_job_id and args.job_id != args.event_job_id:
+        print(
+            f"error: positional job id {args.job_id!r} does not match "
+            f"--job-id {args.event_job_id!r}",
+            file=sys.stderr,
+        )
+        return 2
+    event = ApprovalEvent(
+        event_id=args.event_id or str(uuid.uuid4()),
+        job_id=job_id,
+        event_type=args.event_type,
+        approval_id=args.approval_id,
+        decision=args.decision,
+        reason=args.reason,
+    )
+    handle = client.get_workflow_handle(job_id, result_type=JobResult)
+    try:
+        ack = await handle.execute_update(AgentJobWorkflow.submit_event, event)
+    except WorkflowUpdateFailedError as exc:
+        print(
+            f"error: event update failed for job {job_id!r}: {exc}",
+            file=sys.stderr,
+        )
+        return 2
+    except RPCError as exc:
+        print(
+            f"error: event submission failed for job {job_id!r}: {exc}",
+            file=sys.stderr,
+        )
+        return 2
+    print(f"event_id: {event.event_id}")
+    print(f"job_id: {job_id}")
+    print(f"accepted: {str(ack.accepted).lower()}")
+    print(f"reason: {ack.reason}")
+    print(f"status: {ack.status}")
+    return 0 if ack.accepted else 1
+
+
+async def _cancel_job(client: Client, job_id: str, reason: str) -> int:
+    handle = client.get_workflow_handle(job_id, result_type=JobResult)
+    try:
+        description = await handle.describe()
+    except RPCError as exc:
+        print(f"error: job {job_id!r} not found: {exc}", file=sys.stderr)
+        return 1
+
+    workflow_status = _status_name(description.status)
+    if description.status != WorkflowExecutionStatus.WORKFLOW_EXECUTION_STATUS_RUNNING:
+        print(f"job_id: {job_id}")
+        print(f"workflow_status: {workflow_status}")
+        print(f"status: {await _closed_job_status(handle, description)}")
+        print("cancel_requested: false")
+        return 0
+
+    try:
+        await handle.cancel(reason=reason)
+    except RPCError as exc:
+        print(
+            f"error: cancel request failed for job {job_id!r}: {exc}",
+            file=sys.stderr,
+        )
+        return 1
+    print(f"job_id: {job_id}")
+    print(f"workflow_status: {workflow_status}")
+    print("cancel_requested: true")
+    if reason:
+        print(f"cancel_reason: {reason}")
+    return 0
+
+
 async def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
     address = os.getenv("TEMPORAL_ADDRESS", "localhost:7233")
@@ -332,6 +516,10 @@ async def main(argv: list[str] | None = None) -> int:
 
     if args.operation == "status":
         return await _print_status(client, args.job_id)
+    if args.operation == "event":
+        return await _submit_event(client, args)
+    if args.operation == "cancel":
+        return await _cancel_job(client, args.job_id, args.reason)
 
     try:
         job = _job_from_args(args)

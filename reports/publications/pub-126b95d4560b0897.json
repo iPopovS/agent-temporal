@@ -1,0 +1,8 @@
+{
+  "publication_id": "pub-126b95d4560b0897",
+  "idempotency_key": "job-90565cc4d2fed83492c9ef624725ddd1:publish:final",
+  "job_id": "job-90565cc4d2fed83492c9ef624725ddd1",
+  "tenant_id": "tenant-a",
+  "report_uri": "file:///C:/agent-temporal/reports/tenant-a/job-90565cc4d2fed83492c9ef624725ddd1/final.md",
+  "created_at": "2026-12-21T20:39:47.992436+00:00"
+}

@@ -295,6 +295,82 @@ def test_cli_help_documents_idempotency_and_defaults(capsys):
     assert "16" in output
 
 
+def test_parse_args_supports_event_and_cancel():
+    event = starter._parse_args(
+        [
+            "event",
+            "job-1",
+            "--event-id",
+            "e-1",
+            "--event-type",
+            "APPROVAL_RESPONSE",
+            "--approval-id",
+            "job-1:approval:0",
+            "--decision",
+            "APPROVED",
+            "--reason",
+            "ok",
+        ]
+    )
+    assert event.operation == "event"
+    assert event.job_id == "job-1"
+    assert event.event_job_id is None
+    assert event.event_id == "e-1"
+    assert event.event_type == "APPROVAL_RESPONSE"
+    assert event.approval_id == "job-1:approval:0"
+    assert event.decision == "APPROVED"
+    assert event.reason == "ok"
+
+    event_by_flag = starter._parse_args(
+        [
+            "event",
+            "--job-id",
+            "job-2",
+            "--approval-id",
+            "job-2:approval:0",
+            "--decision",
+            "REJECTED",
+        ]
+    )
+    assert event_by_flag.operation == "event"
+    assert event_by_flag.job_id is None
+    assert event_by_flag.event_job_id == "job-2"
+    assert event_by_flag.event_id is None
+    assert event_by_flag.event_type == "APPROVAL_RESPONSE"
+    assert event_by_flag.reason is None
+
+    cancel = starter._parse_args(["cancel", "job-1", "--reason", "stop"])
+    assert cancel.operation == "cancel"
+    assert cancel.job_id == "job-1"
+    assert cancel.reason == "stop"
+
+    cancel_default = starter._parse_args(["cancel", "job-1"])
+    assert cancel_default.operation == "cancel"
+    assert cancel_default.reason == ""
+
+
+def test_cli_help_documents_event_and_cancel(capsys):
+    with pytest.raises(SystemExit) as exc_info:
+        starter._parse_args(["event", "--help"])
+    assert exc_info.value.code == 0
+    output = capsys.readouterr().out
+    for flag in (
+        "--event-id",
+        "--job-id",
+        "--event-type",
+        "--approval-id",
+        "--decision",
+        "--reason",
+    ):
+        assert flag in output
+
+    with pytest.raises(SystemExit) as exc_info:
+        starter._parse_args(["cancel", "--help"])
+    assert exc_info.value.code == 0
+    output = capsys.readouterr().out
+    assert "--reason" in output
+
+
 
 def test_prepare_storage_paths_creates_configured_directories(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
