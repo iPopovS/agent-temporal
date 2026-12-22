@@ -84,11 +84,31 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         ),
     )
     parser.add_argument("--log-level", default="WARNING")
+    parser.add_argument(
+        "--log-file",
+        default=None,
+        help=(
+            "Optional path for structured Workflow JSON log lines with UTC "
+            "timestamps (used by the Part 2 experiment to measure event "
+            "receipt -> state transition latency). Default: no file."
+        ),
+    )
     return parser.parse_args(argv)
 
 
 async def run(args: argparse.Namespace) -> None:
     logging.basicConfig(level=args.log_level.upper())
+    if args.log_file:
+        log_path = Path(args.log_file)
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        handler = logging.FileHandler(log_path, encoding="utf-8")
+        handler.setFormatter(logging.Formatter("%(created)f %(message)s"))
+        workflow_logger = logging.getLogger("temporalio.workflow")
+        workflow_logger.setLevel(logging.INFO)
+        workflow_logger.addHandler(handler)
+        # Keep the structured Workflow lines out of the console; the file is
+        # the machine-readable record for the experiment.
+        workflow_logger.propagate = False
     apply_storage_root(Path(args.storage_root))
     config = json.loads(Path(args.config).read_text(encoding="utf-8"))
     if args.label:

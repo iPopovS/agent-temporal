@@ -1023,6 +1023,7 @@ def spawn_worker_process(
     label: str,
     ready_file: Path | None = None,
     role: str = "both",
+    log_file: Path | None = None,
 ) -> subprocess.Popen:
     """Launch ``tests/temporal/worker_process.py`` as a separate process.
 
@@ -1050,6 +1051,8 @@ def spawn_worker_process(
     ]
     if ready_file is not None:
         command += ["--ready-file", str(ready_file)]
+    if log_file is not None:
+        command += ["--log-file", str(log_file)]
     return subprocess.Popen(command)
 
 

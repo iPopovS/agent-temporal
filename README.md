@@ -425,6 +425,47 @@ is rejected as `job_terminal` (or the update is rejected by the server because
 the execution is closed) and never changes the terminal state or creates a
 publication.
 
+### Deadline semantics
+
+`deadline_at` is **absolute** and computed once on the client:
+`deadline_at = created_at + timedelta(seconds=--deadline-seconds)`
+(`starter.py`). It is stored in `JobInput` (Workflow history) and in the
+Workflow memo, so a duplicate create returns the originally accepted deadline.
+
+- **Queue time counts.** The deadline is not restarted when the Workflow
+  starts. The first check is at the start of `run()`, before `RUNNING`, so a
+  job that waited in the queue past `deadline_at` ends `TIMED_OUT` /
+  `deadline_expired` with `steps_completed=0` and no Activity scheduled.
+- **Approval wait counts.** The `wait_condition` timeout is
+  `remaining = deadline_at - workflow.now()`, a durable Temporal timer. Time
+  spent in `WAITING_EVENT` is not added back.
+- **Every Activity launch counts.** `_call_activity` caps both
+  `start_to_close_timeout` and `schedule_to_close_timeout` by `remaining`
+  (`bound_activity_timeouts`), so a retry chain cannot run past the deadline.
+- **Event at or after the deadline.** `submit_event` rejects an event with
+  `deadline_expired` when `workflow.now() >= deadline_at`; the deadline is
+  re-checked after `wait_condition` resumes, so `TIMED_OUT` outranks
+  `approval_rejected`.
+
+Check sites, in order:
+
+| Where | Result |
+| --- | --- |
+| start of `run()`, before `RUNNING` | `TIMED_OUT` / `deadline_expired` |
+| top of every loop iteration | `TIMED_OUT` / `deadline_expired` |
+| before every Activity | `DeadlineExpired` → `TIMED_OUT` |
+| before the approval wait | `DeadlineExpired` → `TIMED_OUT` |
+| during the approval wait | `TimeoutError` → `DeadlineExpired` → `TIMED_OUT` |
+| after an `ActivityError` | `TIMED_OUT` if the deadline has passed, else `FAILED` |
+
+Resulting terminal status/error: `status=TIMED_OUT`, `error="deadline_expired"`;
+`JobResult.steps_completed` is the number of steps completed before the
+deadline. A draft saved before the wait stays in `draft_id`/`draft_uri`.
+Limitation: `created_at`/`deadline_at` come from the client clock while the
+Workflow compares them with `workflow.now()` (Temporal server time); client/
+server clock skew shifts the effective deadline, and the accepted values are
+in history and the memo so the skew is observable.
+
 ### Cancellation boundaries
 
 Cancellation is requested through Temporal's native mechanism:
@@ -518,6 +559,7 @@ corpus is required.
 | `tests/temporal/test_fault_injection.py` | Harness unit tests and the guard that fault injection is test-scoped. |
 | `tests/temporal/worker_restart_experiment.py` | Standalone Part 1 experiment against the already-running Temporal Server: all six simulated scenarios (baseline, between-steps, during-Activity, lost acknowledgment, retry exhaustion, permanent-error control) with run IDs, UTC/monotonic timing and raw JSON/CSV output. |
 | `tests/temporal/real_llm_job.py` | Separate real-LLM job runner: production Worker + CLI `create`/`status`, configured model and existing OpenViking corpus, independent publication verification and raw measurement output. |
+| `tests/temporal/part2_experiment.py` | Standalone Part 2 experiment against the already-running Temporal Server: all six Part 2 scenarios plus invalid-transition and cancellation-timing runs, with run IDs, UTC/monotonic timing, event-receipt → state-transition latency p50/p95, duplicate/late/invalid/terminal-change counts, cancellation stop time and raw JSON/CSV output. |
 
 Fault injection is test-scoped and disabled by default: the fake Activities
 exist only under `tests/temporal/`, are never imported by
@@ -687,8 +729,44 @@ Test isolation: every test sets `REPORTS_DIR`, `PUBLICATIONS_DB` and
 Workers receive `--storage-root` and set their own process environment from it.
 Nothing uses the repository's `reports/` or `data/` as scratch space.
 
-Part 2 experiment (manual, against the already-running Temporal Server and
-Worker; the measured Part 2 experiment and report are Stage 5):
+### Part 2 experiments and measurements
+
+The measured Part 2 results, run identifiers, environment details, raw file
+locations, result tables and limitations are in
+[`docs/part2-report.md`](docs/part2-report.md). Raw machine-readable
+measurements are in `docs/measurements/`:
+
+- `part2-runs.json` / `part2-runs.csv` — all 11 scenarios × 5 repetitions
+  (the six required Part 2 scenarios, `invalid_transition_events`, and the
+  cancellation-timing runs `cancel_while_queued`/`cancel_while_running`/
+  `cancel_while_waiting`);
+- `raw/<run_id>/events.jsonl`, `raw/<run_id>/history.json` and
+  `raw/<run_id>/workflow-logs.jsonl` — per-run Activity attempt recorder,
+  Temporal history summary and Workflow structured log records with UTC
+  timestamps.
+
+Run the measured Part 2 experiment against the already-running Temporal Server
+(no new server, no model/API key; deterministic simulated Activities):
+
+```bash
+uv run --locked python tests/temporal/part2_experiment.py \
+  --output-dir docs/measurements
+# optional: --address localhost:7233 --work-dir C:\temp\part2-experiment \
+#           --run-id part2-local --repetitions 5
+```
+
+| Part 2 scenario | Automated test | Experiment scenario | Command |
+| --- | --- | --- | --- |
+| 1. Approval arrives on time | `test_part2_lifecycle.py::test_approval_on_time_continues_and_completes` | `approval_on_time` | `uv run --locked python tests/temporal/part2_experiment.py --output-dir docs/measurements` |
+| 2. Approval does not arrive | `test_part2_lifecycle.py::test_approval_wait_times_out_at_deadline` | `approval_missing_timeout` | same experiment command |
+| 3. Same event delivered twice | `test_part2_lifecycle.py::test_duplicate_event_is_rejected_without_second_transition_or_publication` | `duplicate_event` | same experiment command |
+| 4. Approval after cancellation or timeout | `test_part2_lifecycle.py::test_approval_after_cancellation_is_rejected_and_terminal_state_unchanged`, `test_approval_after_timeout_is_rejected_and_terminal_state_unchanged` | `late_approval_after_cancel`, `late_approval_after_timeout` | same experiment command |
+| 5. Approval, cancellation and step completion almost simultaneous | `test_part2_lifecycle.py::test_approval_cancel_and_step_completion_race_resolves_to_cancelled` | `race_approval_cancel_completion` | same experiment command |
+| 6. Worker restarts while waiting | `test_waiting_state_recovery.py::test_worker_process_restart_while_waiting_preserves_wait_state_and_deadline` | `worker_restart_while_waiting` | same experiment command |
+| Invalid transitions / terminal immutability | `test_part2_lifecycle.py::test_invalid_event_transitions_are_rejected_with_machine_readable_reasons`, `test_event_rejection_reasons_direct` | `invalid_transition_events` | same experiment command |
+| Cancellation while queued/running/waiting | `test_part2_lifecycle.py::test_cancel_while_queued`, `test_cancel_while_running`, `test_cancel_while_waiting` | `cancel_while_queued`, `cancel_while_running`, `cancel_while_waiting` | same experiment command |
+
+Manual CLI walkthrough (production Worker + CLI `create`/`status`/`event`/`cancel`):
 
 ```bash
 # Terminal 1: Worker
@@ -708,6 +786,15 @@ uv run --locked python -m openviking_agent.temporal.starter cancel <job_id> \
   --reason "no longer needed"
 uv run --locked python -m openviking_agent.temporal.starter status <job_id>
 ```
+
+Part 2 guarantee boundaries: one logical publication per `idempotency_key` in
+the tested SQLite sink; terminal states are immutable; duplicate `event_id`
+deliveries and late events never produce a second transition or publication;
+cancellation stops new steps at the documented boundary and does not require
+compensation; the event-receipt → state-transition latency is measured between
+Workflow log records (primary) and from client submission (secondary). Token
+usage is `not applicable (simulated)` and monetary cost is `not reported
+(pricing unknown)`.
 
 
 ### Reproducing the Part 1 scenarios
@@ -776,17 +863,20 @@ the closed execution (see the scope boundary above).
 
 - Part 1: durable multi-step execution, bounded retries, idempotent
   publication, restart recovery, experiments and measurements.
-- Part 2 (this stage): event-driven lifecycle, approval wait/correlation,
+- Part 2: event-driven lifecycle, approval wait/correlation,
   event deduplication and inappropriate-state handling, deadline enforcement,
   cancellation while queued/running/waiting, the race-resolution rule, and the
   CLI `event`/`cancel` operations. The existing approval `submit_event` update
   is preserved.
-- Part 2 automated tests (this stage): the six required scenarios, invalid
+- Part 2 automated tests: the six required scenarios, invalid
   transitions/terminal immutability, cancellation timing, queue-time deadline,
   duplicate/late event counters, one publication per idempotency key and
   correlated logs (see "Part 2 automated tests" above).
-- Pending Part 2 experiments/report and Part 3: fair scheduling,
-  concurrency/admission limits and the load/FIFO comparison experiment.
+- Part 2 experiments and measurements: `tests/temporal/part2_experiment.py`,
+  `docs/part2-report.md` and `docs/measurements/part2-runs.json`/`.csv` with
+  per-run raw files (see "Part 2 experiments and measurements" above).
+- Pending Part 3: fair scheduling, concurrency/admission limits and the
+  load/FIFO comparison experiment.
 - No HTTP API is provided.
 
 ```bash
