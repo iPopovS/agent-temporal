@@ -31,6 +31,11 @@ from openviking_agent.temporal.models import (
     STATUS_WAITING_EVENT,
     ApprovalEvent,
 )
+from openviking_agent.temporal.scheduler import (
+    SchedulerConfig,
+    SchedulerWorkflow,
+    ensure_scheduler,
+)
 from openviking_agent.temporal.workflows import AgentJobWorkflow
 
 
@@ -57,11 +62,12 @@ async def test_worker_terminated_while_waiting_for_approval_preserves_wait_state
         scripts=scripts, recorder=recorder, label="worker-2"
     )
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
 
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(worker_1),
         identity="worker-1",
     ):
@@ -105,7 +111,7 @@ async def test_worker_terminated_while_waiting_for_approval_preserves_wait_state
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(worker_2),
         identity="worker-2",
     ):
@@ -243,6 +249,7 @@ async def test_worker_process_restart_while_waiting_preserves_wait_state_and_dea
         tmp_path / "worker-2.json", worker_2
     )
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
     address = fault_harness.env_address(temporal_env)
 
     process_1 = fault_harness.spawn_worker_process(

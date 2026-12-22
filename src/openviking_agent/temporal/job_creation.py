@@ -45,6 +45,7 @@ MEMO_DEADLINE_AT = "agent_job_deadline_at"
 MEMO_PRIORITY = "agent_job_priority"
 MEMO_MAX_STEPS = "agent_job_max_steps"
 MEMO_REQUIRE_APPROVAL = "agent_job_require_approval"
+MEMO_SCHEDULER_ID = "agent_job_scheduler_id"
 MEMO_PAYLOAD_FINGERPRINT = "agent_job_payload_fingerprint"
 
 
@@ -94,6 +95,7 @@ def request_fingerprint(job: JobInput) -> str:
         "require_approval": job.require_approval,
         "max_steps": job.max_steps,
         "priority": job.priority,
+        "scheduler_id": job.scheduler_id or "",
         "deadline_seconds": round(
             (job.deadline_at - job.created_at).total_seconds(), 6
         ),
@@ -115,6 +117,7 @@ def job_memo(job: JobInput) -> dict[str, Any]:
         MEMO_PRIORITY: job.priority,
         MEMO_MAX_STEPS: job.max_steps,
         MEMO_REQUIRE_APPROVAL: job.require_approval,
+        MEMO_SCHEDULER_ID: job.scheduler_id,
         MEMO_PAYLOAD_FINGERPRINT: request_fingerprint(job),
     }
 
@@ -177,6 +180,7 @@ async def _accepted_job(
         require_approval=bool(
             memo.get(MEMO_REQUIRE_APPROVAL, incoming.require_approval)
         ),
+        scheduler_id=memo.get(MEMO_SCHEDULER_ID, incoming.scheduler_id),
     )
 
 

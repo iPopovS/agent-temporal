@@ -31,6 +31,7 @@ from temporalio.client import Client
 from temporalio.worker import Worker
 
 from openviking_agent.temporal.models import TASK_QUEUE
+from openviking_agent.temporal.scheduler import SchedulerWorkflow
 from openviking_agent.temporal.workflows import AgentJobWorkflow
 
 
@@ -83,6 +84,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             "workflow tasks only, or activity tasks only."
         ),
     )
+    parser.add_argument(
+        "--max-concurrent-activities",
+        type=int,
+        default=None,
+        help="Worker local safety-net limit for executing Activities.",
+    )
+    parser.add_argument(
+        "--max-concurrent-workflow-tasks",
+        type=int,
+        default=None,
+        help="Worker local safety-net limit for Workflow tasks.",
+    )
     parser.add_argument("--log-level", default="WARNING")
     parser.add_argument(
         "--log-file",
@@ -119,7 +132,11 @@ async def run(args: argparse.Namespace) -> None:
     identity = f"{label}-{pid}"
 
     client = await Client.connect(args.address)
-    workflows = [AgentJobWorkflow] if args.role in ("both", "workflow") else []
+    workflows = (
+        [AgentJobWorkflow, SchedulerWorkflow]
+        if args.role in ("both", "workflow")
+        else []
+    )
     activities = (
         fault_harness.build_fake_activities(harness)
         if args.role in ("both", "activity")
@@ -131,6 +148,8 @@ async def run(args: argparse.Namespace) -> None:
         workflows=workflows,
         activities=activities,
         identity=identity,
+        max_concurrent_activities=args.max_concurrent_activities,
+        max_concurrent_workflow_tasks=args.max_concurrent_workflow_tasks,
         sticky_queue_schedule_to_start_timeout=timedelta(seconds=1),
     )
     ready = {

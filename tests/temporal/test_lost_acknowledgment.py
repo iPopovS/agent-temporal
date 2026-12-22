@@ -25,6 +25,11 @@ from openviking_agent.temporal.models import (
     ACTIVITY_ERROR_STORAGE,
     STATUS_SUCCEEDED,
 )
+from openviking_agent.temporal.scheduler import (
+    SchedulerConfig,
+    SchedulerWorkflow,
+    ensure_scheduler,
+)
 from openviking_agent.temporal.workflows import AgentJobWorkflow
 
 
@@ -67,10 +72,11 @@ async def test_publication_committed_ack_lost_retries_without_duplicate(
         label="worker-1",
     )
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(harness),
     ):
         handle = await temporal_env.client.start_workflow(

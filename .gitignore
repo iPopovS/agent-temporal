@@ -14,13 +14,7 @@ wheels/
 
 # Local files
 data
-docs/00-START-HERE.md
-docs/01-baseline-and-contract.md
-docs/02-workflow-retries-and-bounds.md
-docs/03-idempotency-and-cli.md
-docs/04-failure-tests.md
-docs/05-experiments-and-report.md
-docs/part2/00-START-HERE.md
+docs/part1
 docs/part2
 docs/part3
 docs/part1-design.md

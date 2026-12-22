@@ -10,6 +10,11 @@ import pytest
 from temporalio.worker import Replayer, Worker
 
 from openviking_agent.temporal.models import STATUS_SUCCEEDED
+from openviking_agent.temporal.scheduler import (
+    SchedulerConfig,
+    SchedulerWorkflow,
+    ensure_scheduler,
+)
 from openviking_agent.temporal.workflows import AgentJobWorkflow
 
 
@@ -38,10 +43,11 @@ async def test_completed_activity_results_are_reused_on_replay(
         )
     )
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(harness),
     ):
         handle = await temporal_env.client.start_workflow(
@@ -89,7 +95,7 @@ async def test_completed_activity_results_are_reused_on_replay(
     # deterministically: every completed Activity result is read from history
     # rather than computed again (the fake Activities are not invoked during
     # replay and the recorder does not change).
-    replayer = Replayer(workflows=[AgentJobWorkflow])
+    replayer = Replayer(workflows=[AgentJobWorkflow, SchedulerWorkflow])
     replay_result = await replayer.replay_workflow(history)
     assert replay_result.replay_failure is None
     assert [

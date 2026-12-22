@@ -28,6 +28,11 @@ from openviking_agent.temporal.models import (
     STATUS_FAILED,
     STATUS_SUCCEEDED,
 )
+from openviking_agent.temporal.scheduler import (
+    SchedulerConfig,
+    SchedulerWorkflow,
+    ensure_scheduler,
+)
 from openviking_agent.temporal.workflows import (
     RETRY_BACKOFF_COEFFICIENT,
     RETRY_INITIAL_INTERVAL,
@@ -145,10 +150,11 @@ async def test_transient_failure_for_known_attempts_then_recovers(
         ),
     )
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(harness),
     ):
         handle = await temporal_env.client.start_workflow(
@@ -230,10 +236,11 @@ async def test_repeated_transient_failure_exhausts_retries_and_fails_clearly(
         ),
     )
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(harness),
     ):
         handle = await temporal_env.client.start_workflow(
@@ -356,10 +363,11 @@ async def test_permanent_error_is_not_retried(
         ),
     )
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(harness),
     ):
         handle = await temporal_env.client.start_workflow(

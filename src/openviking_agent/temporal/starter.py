@@ -42,15 +42,20 @@ from .job_creation import (
 from .models import (
     ERROR_CANCELLED,
     EVENT_APPROVAL_RESPONSE,
+    POLICY_FAIR,
+    SCHEDULER_POLICIES,
     STATUS_CANCELLED,
     STATUS_FAILED,
     STATUS_TIMED_OUT,
+    TASK_QUEUE,
     ApprovalEvent,
     JobInput,
     JobResult,
     JobStateView,
     PublishResult,
+    SchedulerConfig,
 )
+from .scheduler import ensure_scheduler
 from .workflows import AgentJobWorkflow
 
 DEFAULT_TENANT = "tenant-demo"
@@ -114,6 +119,20 @@ def _add_job_arguments(parser: argparse.ArgumentParser) -> None:
         help=(
             "Optional; must match the deterministic job id derived from "
             "--tenant and --idempotency-key."
+        ),
+    )
+    parser.add_argument(
+        "--policy",
+        choices=sorted(SCHEDULER_POLICIES),
+        default=POLICY_FAIR,
+        help=f"Scheduler policy stored in SchedulerConfig (default: {POLICY_FAIR}).",
+    )
+    parser.add_argument(
+        "--scheduler-id",
+        default=None,
+        help=(
+            "Scheduler Workflow id (default: deterministic from the task "
+            "queue). The scheduler is started/reused before the job."
         ),
     )
 
@@ -228,6 +247,7 @@ def build_job_input(
     require_approval: bool = False,
     document_ids: list[str] | None = None,
     job_id: str | None = None,
+    scheduler_id: str | None = None,
     now: datetime | None = None,
 ) -> JobInput:
     """Build a JobInput with a deterministic job ID and accepted metadata."""
@@ -256,6 +276,7 @@ def build_job_input(
         question=question,
         require_approval=require_approval,
         max_steps=max_steps,
+        scheduler_id=scheduler_id,
     )
 
 
@@ -270,6 +291,7 @@ def _job_from_args(args: argparse.Namespace) -> JobInput:
         require_approval=args.require_approval,
         document_ids=list(args.document_id),
         job_id=args.job_id,
+        scheduler_id=args.scheduler_id,
     )
 
 
@@ -300,6 +322,12 @@ def _print_result(result: JobResult) -> None:
         print(result.report)
     if result.error:
         print(f"error: {result.error}")
+    if result.admission_state != "NONE":
+        print(f"admission_state: {result.admission_state}")
+    if result.permit_id:
+        print(f"permit_id: {result.permit_id}")
+    if result.queue_position is not None:
+        print(f"queue_position: {result.queue_position}")
     if result.report_uri:
         print(f"report_uri: {result.report_uri}")
     if result.draft_id:
@@ -319,6 +347,11 @@ def _print_state_view(
     if description_status is not None:
         print(f"workflow_status: {description_status}")
     print(f"step_number: {state.step_number}")
+    print(f"admission_state: {state.admission_state}")
+    if state.permit_id:
+        print(f"permit_id: {state.permit_id}")
+    if state.queue_position is not None:
+        print(f"queue_position: {state.queue_position}")
     print(f"deadline_at: {state.deadline_at.isoformat()}")
     if state.approval_id:
         print(f"approval_id: {state.approval_id}")
@@ -524,6 +557,17 @@ async def main(argv: list[str] | None = None) -> int:
     try:
         job = _job_from_args(args)
     except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
+
+    try:
+        await ensure_scheduler(
+            client,
+            SchedulerConfig(policy=args.policy),
+            task_queue=TASK_QUEUE,
+            scheduler_id=args.scheduler_id,
+        )
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
         raise SystemExit(str(exc)) from exc
 
     try:

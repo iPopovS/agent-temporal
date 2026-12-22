@@ -64,14 +64,22 @@ with workflow.unsafe.imports_passed_through():
         ACTIVITY_ERROR_CONFIGURATION,
         ACTIVITY_ERROR_INVALID_INPUT,
         ACTIVITY_ERROR_PERMISSION_DENIED,
+        ADMISSION_GRANTED,
+        ADMISSION_NONE,
+        ADMISSION_QUEUED,
+        ADMISSION_REJECTED,
         ALLOWED_TRANSITIONS,
         DECISION_APPROVED,
         DECISION_REJECTED,
+        ERROR_ADMISSION_REJECTED,
         ERROR_APPROVAL_REJECTED,
         ERROR_CANCELLED,
         ERROR_DEADLINE_EXPIRED,
+        ERROR_SCHEDULER_UNAVAILABLE,
         ERROR_STEP_LIMIT,
         EVENT_APPROVAL_RESPONSE,
+        PERMIT_STATE_GRANTED,
+        PERMIT_STATE_QUEUED,
         STATUS_CANCELLED,
         STATUS_FAILED,
         STATUS_QUEUED,
@@ -87,11 +95,15 @@ with workflow.unsafe.imports_passed_through():
         DraftInput,
         DraftRef,
         EventAck,
+        JobFinished,
         JobInput,
         JobResult,
         JobState,
         JobStateView,
         MessageRecord,
+        PermitAck,
+        PermitRelease,
+        PermitRequest,
         PublishInput,
         PublishResult,
         ReportInput,
@@ -99,6 +111,7 @@ with workflow.unsafe.imports_passed_through():
         StepRecord,
         ToolInput,
         ToolResult,
+        scheduler_workflow_id,
     )
     from .observability import bounded, log_workflow
 
@@ -182,6 +195,18 @@ PREVIEW_CHARS = 500
 
 class DeadlineExpired(Exception):
     """Internal signal: the job's absolute deadline has passed."""
+
+
+class AdmissionRejected(Exception):
+    """Internal signal: the scheduler rejected a permit request."""
+
+    def __init__(self, reason: str) -> None:
+        self.reason = reason
+        super().__init__(reason)
+
+
+class SchedulerUnavailable(Exception):
+    """Internal signal: the scheduler Workflow could not be reached."""
 
 
 def activity_type_name(activity_fn: Any) -> str:
@@ -283,6 +308,7 @@ def resolve_race_outcome(
     cancelled: bool = False,
     deadline_expired: bool = False,
     approval_rejected: bool = False,
+    admission_rejected: bool = False,
     step_completed: bool = False,
 ) -> str | None:
     """Resolve simultaneous outcomes to one deterministic terminal status.
@@ -306,6 +332,8 @@ def resolve_race_outcome(
         return STATUS_TIMED_OUT
     if approval_rejected:
         return STATUS_FAILED
+    if admission_rejected:
+        return STATUS_FAILED
     if step_completed:
         return STATUS_SUCCEEDED
     return None
@@ -322,10 +350,18 @@ class AgentJobWorkflow:
         self._approval_granted = False
         self._pending_draft: str | None = None
         self._processed_event_ids: set[str] = set()
+        self._permit_ack: PermitAck | None = None
+        self._current_permit_id: str | None = None
+        self._current_permit_step: int | None = None
+        self._job_priority = 0
+        self._scheduler_id: str | None = None
+        self._job_finished_sent = False
 
     @workflow.run
     async def run(self, job: JobInput) -> JobResult:
         self._state = self._initialize(job)
+        self._job_priority = job.priority
+        self._scheduler_id = job.scheduler_id
         self._log(
             "job_started",
             step_number=0,
@@ -341,9 +377,12 @@ class AgentJobWorkflow:
         )
         if start_outcome == STATUS_CANCELLED:
             self._record_cancelled(cancel_reason or "")
+            await self._send_job_finished(STATUS_CANCELLED, ERROR_CANCELLED)
             raise asyncio.CancelledError()
         if start_outcome == STATUS_TIMED_OUT:
-            return self._finish(STATUS_TIMED_OUT, error=ERROR_DEADLINE_EXPIRED)
+            return await self._finish_and_notify(
+                STATUS_TIMED_OUT, error=ERROR_DEADLINE_EXPIRED
+            )
         self._transition(STATUS_RUNNING, reason="started")
 
         try:
@@ -355,13 +394,63 @@ class AgentJobWorkflow:
                 )
                 if loop_outcome == STATUS_CANCELLED:
                     self._record_cancelled(cancel_reason or "")
+                    await self._release_permit("cancelled")
+                    await self._send_job_finished(STATUS_CANCELLED, ERROR_CANCELLED)
                     raise asyncio.CancelledError()
                 if loop_outcome == STATUS_TIMED_OUT:
-                    return self._finish(STATUS_TIMED_OUT, error=ERROR_DEADLINE_EXPIRED)
+                    await self._release_permit("deadline_expired")
+                    return await self._finish_and_notify(
+                        STATUS_TIMED_OUT, error=ERROR_DEADLINE_EXPIRED
+                    )
                 if self._state.step_number >= job.max_steps:
-                    return self._finish(STATUS_FAILED, error=ERROR_STEP_LIMIT)
+                    await self._release_permit("terminal")
+                    return await self._finish_and_notify(
+                        STATUS_FAILED, error=ERROR_STEP_LIMIT
+                    )
 
                 step = self._state.step_number
+                try:
+                    await self._request_permit(job, step)
+                except AdmissionRejected as exc:
+                    outcome = resolve_race_outcome(
+                        cancelled=workflow.cancellation_reason() is not None,
+                        deadline_expired=self._deadline_expired(),
+                        admission_rejected=True,
+                    )
+                    if outcome == STATUS_CANCELLED:
+                        reason = workflow.cancellation_reason() or ""
+                        self._record_cancelled(reason)
+                        await self._send_job_finished(
+                            STATUS_CANCELLED, ERROR_CANCELLED
+                        )
+                        raise asyncio.CancelledError() from None
+                    if outcome == STATUS_TIMED_OUT:
+                        return await self._finish_and_notify(
+                            STATUS_TIMED_OUT, error=ERROR_DEADLINE_EXPIRED
+                        )
+                    return await self._finish_and_notify(
+                        STATUS_FAILED,
+                        error=f"{ERROR_ADMISSION_REJECTED}:{exc.reason}",
+                    )
+                except SchedulerUnavailable:
+                    outcome = resolve_race_outcome(
+                        cancelled=workflow.cancellation_reason() is not None,
+                        deadline_expired=self._deadline_expired(),
+                    )
+                    if outcome == STATUS_CANCELLED:
+                        reason = workflow.cancellation_reason() or ""
+                        self._record_cancelled(reason)
+                        await self._send_job_finished(
+                            STATUS_CANCELLED, ERROR_CANCELLED
+                        )
+                        raise asyncio.CancelledError() from None
+                    if outcome == STATUS_TIMED_OUT:
+                        return await self._finish_and_notify(
+                            STATUS_TIMED_OUT, error=ERROR_DEADLINE_EXPIRED
+                        )
+                    return await self._finish_and_notify(
+                        STATUS_FAILED, error=ERROR_SCHEDULER_UNAVAILABLE
+                    )
                 result = await self._call_activity(
                     decide_next_action,
                     DecideInput(
@@ -395,6 +484,7 @@ class AgentJobWorkflow:
 
                 if decision.action == ACTION_CALL_TOOL:
                     await self._handle_tool(job, decision, step)
+                    await self._release_permit("step_completed")
                     self._state.step_number += 1
                     continue
 
@@ -411,11 +501,15 @@ class AgentJobWorkflow:
                         job, decision.report or "", step
                     )
 
-                return self._finish(
+                await self._release_permit("terminal")
+                return await self._finish_and_notify(
                     STATUS_FAILED, error=f"unknown_action:{decision.action}"
                 )
         except DeadlineExpired:
-            return self._finish(STATUS_TIMED_OUT, error=ERROR_DEADLINE_EXPIRED)
+            await self._release_permit("deadline_expired")
+            return await self._finish_and_notify(
+                STATUS_TIMED_OUT, error=ERROR_DEADLINE_EXPIRED
+            )
         except ActivityError as exc:
             # A cancelled in-flight Activity surfaces as an ActivityError whose
             # cause is CancelledError. Cancellation outranks failure, so record
@@ -423,21 +517,224 @@ class AgentJobWorkflow:
             if is_cancelled_exception(exc):
                 reason = workflow.cancellation_reason()
                 if reason is not None:
+                    await self._release_permit("cancelled")
                     if self._state.status != STATUS_CANCELLED:
                         self._record_cancelled(reason)
+                    await self._send_job_finished(
+                        STATUS_CANCELLED, ERROR_CANCELLED
+                    )
                     raise asyncio.CancelledError()
             if self._deadline_expired():
-                return self._finish(STATUS_TIMED_OUT, error=ERROR_DEADLINE_EXPIRED)
-            return self._finish(STATUS_FAILED, error=activity_failure_error(exc))
+                await self._release_permit("deadline_expired")
+                return await self._finish_and_notify(
+                    STATUS_TIMED_OUT, error=ERROR_DEADLINE_EXPIRED
+                )
+            await self._release_permit("activity_failed")
+            return await self._finish_and_notify(
+                STATUS_FAILED, error=activity_failure_error(exc)
+            )
         except asyncio.CancelledError:
             reason = workflow.cancellation_reason()
             if reason is None:
                 # Inner asyncio task cancellation, not a job cancel request:
                 # preserve it without changing Workflow state.
                 raise
+            await self._release_permit("cancelled")
             if self._state.status != STATUS_CANCELLED:
                 self._record_cancelled(reason)
+            await self._send_job_finished(STATUS_CANCELLED, ERROR_CANCELLED)
             raise
+
+    def _resolve_scheduler_id(self) -> str:
+        if self._scheduler_id:
+            return self._scheduler_id
+        return scheduler_workflow_id(workflow.info().task_queue)
+
+    @workflow.signal
+    def permit_ack(self, ack: PermitAck) -> None:
+        """Receive a scheduler permit acknowledgement for the current step."""
+        state = self._state
+        if (
+            state is None
+            or ack.job_id != state.job_id
+            or ack.permit_id != self._current_permit_id
+        ):
+            state_step = state.step_number if state is not None else 0
+            log_workflow(
+                "permit_ack_ignored",
+                job_id=state.job_id if state is not None else ack.job_id,
+                tenant_id=state.tenant_id if state is not None else ack.tenant_id,
+                step_number=state_step,
+                permit_id=ack.permit_id,
+                reason="stale_or_mismatched_permit",
+                status=ack.state,
+            )
+            return
+        self._permit_ack = ack
+
+    async def _request_permit(self, job: JobInput, step: int) -> None:
+        """Request the permit for one logical step and wait for the grant."""
+        assert self._state is not None
+        state = self._state
+        permit_id = f"{job.job_id}:{step}"
+        self._current_permit_id = permit_id
+        self._current_permit_step = step
+        self._permit_ack = None
+        state.admission_state = ADMISSION_QUEUED
+        state.permit_id = permit_id
+        state.queue_position = None
+        request = PermitRequest(
+            permit_id=permit_id,
+            job_id=job.job_id,
+            tenant_id=job.tenant_id,
+            step_number=step,
+            priority=job.priority,
+        )
+        self._log(
+            "slot_requested",
+            step_number=step,
+            permit_id=permit_id,
+            priority=job.priority,
+            admission_state=ADMISSION_QUEUED,
+            reason="request",
+        )
+        handle = workflow.get_external_workflow_handle(self._resolve_scheduler_id())
+        try:
+            await handle.signal("request_permit", request)
+        except Exception as exc:  # noqa: BLE001 - missing scheduler is explicit
+            self._log(
+                "scheduler_unavailable",
+                step_number=step,
+                permit_id=permit_id,
+                reason=ERROR_SCHEDULER_UNAVAILABLE,
+                error=bounded(str(exc)),
+            )
+            self._current_permit_id = None
+            self._current_permit_step = None
+            state.admission_state = ADMISSION_NONE
+            state.permit_id = None
+            raise SchedulerUnavailable(str(exc)) from None
+        while True:
+            if self._permit_ack is None:
+                remaining = self._remaining()
+                if remaining <= timedelta(0):
+                    raise DeadlineExpired()
+                try:
+                    await workflow.wait_condition(
+                        lambda: self._permit_ack is not None, timeout=remaining
+                    )
+                except TimeoutError:
+                    raise DeadlineExpired() from None
+            ack = self._permit_ack
+            if ack is None:
+                continue
+            if ack.state == PERMIT_STATE_QUEUED:
+                state.admission_state = ADMISSION_QUEUED
+                state.queue_position = ack.queue_position
+                self._permit_ack = None
+                self._log(
+                    "admission_deferred",
+                    step_number=step,
+                    permit_id=permit_id,
+                    priority=job.priority,
+                    admission_state=ADMISSION_QUEUED,
+                    queue_position=ack.queue_position,
+                    reason=ack.reason or "queued",
+                )
+                continue
+            if ack.state == PERMIT_STATE_GRANTED:
+                state.admission_state = ADMISSION_GRANTED
+                state.queue_position = None
+                self._log(
+                    "slot_granted",
+                    step_number=step,
+                    permit_id=permit_id,
+                    priority=job.priority,
+                    admission_state=ADMISSION_GRANTED,
+                    wait_seconds=ack.wait_seconds,
+                    reason=ack.reason or "granted",
+                )
+                return
+            # REJECTED: the scheduler did not enqueue or grant this request.
+            state.admission_state = ADMISSION_REJECTED
+            state.queue_position = None
+            self._current_permit_id = None
+            self._current_permit_step = None
+            self._log(
+                "admission_rejected",
+                step_number=step,
+                permit_id=permit_id,
+                priority=job.priority,
+                admission_state=ADMISSION_REJECTED,
+                reason=ack.reason or "queue_full",
+            )
+            raise AdmissionRejected(ack.reason or "queue_full")
+
+    async def _release_permit(self, reason: str) -> None:
+        """Release the current step's permit exactly once (idempotent)."""
+        permit_id = self._current_permit_id
+        step = self._current_permit_step
+        if permit_id is None or step is None:
+            return
+        # Clear locally before awaiting so a replayed/duplicate path cannot
+        # send a second release for the same logical step.
+        self._current_permit_id = None
+        self._current_permit_step = None
+        state = self._state
+        if state is not None:
+            state.admission_state = ADMISSION_NONE
+            state.permit_id = None
+            state.queue_position = None
+        release = PermitRelease(
+            permit_id=permit_id,
+            job_id=state.job_id if state is not None else permit_id.split(":", 1)[0],
+            tenant_id=state.tenant_id if state is not None else "",
+            step_number=step,
+            reason=reason,
+        )
+        handle = workflow.get_external_workflow_handle(self._resolve_scheduler_id())
+        try:
+            await handle.signal("release_permit", release)
+        except Exception as exc:  # noqa: BLE001 - release failure is logged
+            self._log(
+                "slot_release_failed",
+                step_number=step,
+                permit_id=permit_id,
+                reason=reason,
+                error=bounded(str(exc)),
+            )
+            return
+        self._log(
+            "slot_released",
+            step_number=step,
+            permit_id=permit_id,
+            priority=self._job_priority,
+            reason=reason,
+            admission_state=ADMISSION_NONE,
+        )
+
+    async def _send_job_finished(self, status: str, error: str | None) -> None:
+        """Tell the scheduler the job is terminal (idempotent per job run)."""
+        if self._job_finished_sent or self._state is None:
+            return
+        self._job_finished_sent = True
+        finished = JobFinished(
+            job_id=self._state.job_id,
+            tenant_id=self._state.tenant_id,
+            status=status,
+            error=error,
+            steps_completed=self._state.step_number,
+        )
+        handle = workflow.get_external_workflow_handle(self._resolve_scheduler_id())
+        try:
+            await handle.signal("job_finished", finished)
+        except Exception as exc:  # noqa: BLE001 - signal failure is logged
+            self._log(
+                "job_finished_signal_failed",
+                step_number=self._state.step_number,
+                status=status,
+                error=bounded(str(exc)),
+            )
 
     async def _handle_tool(self, job: JobInput, decision: Decision, step: int) -> None:
         assert self._state is not None
@@ -527,6 +824,10 @@ class AgentJobWorkflow:
                 result_ref=draft_ref.uri,
             )
         )
+        # The draft step is done: release the execution slot before the job
+        # waits for the external approval event. A job in WAITING_EVENT holds
+        # no permit and another job can use the released slot.
+        await self._release_permit("approval_wait")
         self._transition(
             STATUS_WAITING_EVENT,
             reason="approval_requested",
@@ -575,7 +876,10 @@ class AgentJobWorkflow:
         )
         if outcome == STATUS_FAILED:
             self._state.rejection_reason = self._rejection_reason
-            return self._finish(STATUS_FAILED, error=ERROR_APPROVAL_REJECTED)
+            await self._release_permit("terminal")
+            return await self._finish_and_notify(
+                STATUS_FAILED, error=ERROR_APPROVAL_REJECTED
+            )
 
         self._transition(
             STATUS_RUNNING,
@@ -638,11 +942,12 @@ class AgentJobWorkflow:
             deadline_expired=self._deadline_expired(),
             step_completed=True,
         )
+        await self._release_permit("terminal")
         if outcome == STATUS_CANCELLED:
             raise asyncio.CancelledError()
         if outcome == STATUS_TIMED_OUT:
             raise DeadlineExpired()
-        return self._finish(STATUS_SUCCEEDED)
+        return await self._finish_and_notify(STATUS_SUCCEEDED)
 
     @workflow.update
     def submit_event(self, event: ApprovalEvent) -> EventAck:
@@ -714,6 +1019,9 @@ class AgentJobWorkflow:
             publication=state.publication,
             error=state.error,
             cancel_reason=state.cancel_reason,
+            admission_state=state.admission_state,
+            permit_id=state.permit_id,
+            queue_position=state.queue_position,
         )
 
     def _initialize(self, job: JobInput) -> JobState:
@@ -912,6 +1220,14 @@ class AgentJobWorkflow:
         )
         return result
 
+    async def _finish_and_notify(
+        self, status: str, *, error: str | None = None
+    ) -> JobResult:
+        """Finish the job and tell the scheduler it is terminal."""
+        result = self._finish(status, error=error)
+        await self._send_job_finished(status, error)
+        return result
+
     def _finish(self, status: str, *, error: str | None = None) -> JobResult:
         assert self._state is not None
         if status == STATUS_TIMED_OUT and error == ERROR_DEADLINE_EXPIRED:
@@ -936,4 +1252,7 @@ class AgentJobWorkflow:
             draft_id=self._state.draft_id,
             draft_uri=self._state.draft_uri,
             rejection_reason=self._state.rejection_reason,
+            admission_state=self._state.admission_state,
+            permit_id=self._state.permit_id,
+            queue_position=self._state.queue_position,
         )

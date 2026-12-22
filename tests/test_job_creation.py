@@ -57,6 +57,11 @@ from openviking_agent.temporal.models import (
     ToolInput,
     ToolResult,
 )
+from openviking_agent.temporal.scheduler import (
+    SchedulerConfig,
+    SchedulerWorkflow,
+    ensure_scheduler,
+)
 from openviking_agent.temporal.storage import (
     SqlitePublicationStore,
     prepare_storage_paths,
@@ -508,6 +513,7 @@ async def test_same_key_same_tenant_creates_one_workflow_running_and_closed(
 ):
     client = await Client.connect(temporal_address)
     task_queue = f"test-job-creation-{uuid.uuid4().hex[:8]}"
+    await ensure_scheduler(client, SchedulerConfig(), task_queue=task_queue)
     key = f"key-running-{uuid.uuid4().hex[:8]}"
     job = _job(tenant_id="tenant-a", idempotency_key=key)
     gate = asyncio.Event()
@@ -516,7 +522,7 @@ async def test_same_key_same_tenant_creates_one_workflow_running_and_closed(
         async with Worker(
             client,
             task_queue=task_queue,
-            workflows=[AgentJobWorkflow],
+            workflows=[AgentJobWorkflow, SchedulerWorkflow],
             activities=_activities(),
         ):
             first = await create_job(client, job, task_queue=task_queue)
@@ -602,6 +608,7 @@ async def test_same_key_same_deadline_duration_returns_same_job(
 ):
     client = await Client.connect(temporal_address)
     task_queue = f"test-job-creation-{uuid.uuid4().hex[:8]}"
+    await ensure_scheduler(client, SchedulerConfig(), task_queue=task_queue)
     key = f"key-deadline-same-{uuid.uuid4().hex[:8]}"
     first_job = _job(
         tenant_id="tenant-a",
@@ -618,7 +625,7 @@ async def test_same_key_same_deadline_duration_returns_same_job(
     async with Worker(
         client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=_activities(),
     ):
         first = await create_job(client, first_job, task_queue=task_queue)
@@ -642,6 +649,7 @@ async def test_same_key_different_deadline_duration_raises_conflict(
 ):
     client = await Client.connect(temporal_address)
     task_queue = f"test-job-creation-{uuid.uuid4().hex[:8]}"
+    await ensure_scheduler(client, SchedulerConfig(), task_queue=task_queue)
     key = f"key-deadline-conflict-{uuid.uuid4().hex[:8]}"
     first_job = _job(
         tenant_id="tenant-a",
@@ -658,7 +666,7 @@ async def test_same_key_different_deadline_duration_raises_conflict(
     async with Worker(
         client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=_activities(),
     ):
         first = await create_job(client, first_job, task_queue=task_queue)
@@ -677,6 +685,7 @@ async def test_different_tenants_same_key_do_not_collide(
 ):
     client = await Client.connect(temporal_address)
     task_queue = f"test-job-creation-{uuid.uuid4().hex[:8]}"
+    await ensure_scheduler(client, SchedulerConfig(), task_queue=task_queue)
     shared_key = f"shared-key-{uuid.uuid4().hex[:8]}"
     job_a = _job(tenant_id="tenant-a", idempotency_key=shared_key)
     job_b = _job(tenant_id="tenant-b", idempotency_key=shared_key)
@@ -685,7 +694,7 @@ async def test_different_tenants_same_key_do_not_collide(
     async with Worker(
         client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=_activities(),
     ):
         creation_a, creation_b = await asyncio.gather(
@@ -727,11 +736,16 @@ async def test_cli_create_repeat_status_and_conflict(
     monkeypatch.setenv("TEMPORAL_ADDRESS", temporal_address)
     client = await Client.connect(temporal_address)
     task_queue = f"test-job-creation-{uuid.uuid4().hex[:8]}"
+    await ensure_scheduler(client, SchedulerConfig(), task_queue=task_queue)
 
     async def _create_on_test_queue(client, job):
         return await create_job(client, job, task_queue=task_queue)
 
+    async def _ensure_on_test_queue(client, config=None, **kwargs):
+        return await ensure_scheduler(client, config, task_queue=task_queue)
+
     monkeypatch.setattr(starter, "create_job", _create_on_test_queue)
+    monkeypatch.setattr(starter, "ensure_scheduler", _ensure_on_test_queue)
     key = f"key-cli-{uuid.uuid4().hex[:8]}"
     question = "CLI question?"
     base_args = [
@@ -746,7 +760,7 @@ async def test_cli_create_repeat_status_and_conflict(
     async with Worker(
         client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=_activities(),
     ):
         assert await starter.main(base_args) == 0
@@ -769,6 +783,18 @@ async def test_cli_create_repeat_status_and_conflict(
         handle = client.get_workflow_handle(expected_id, result_type=JobResult)
         result = await asyncio.wait_for(handle.result(), timeout=30)
 
+        conflict_args = [
+            "create",
+            "A different CLI question?",
+            "--tenant",
+            "tenant-cli",
+            "--idempotency-key",
+            key,
+        ]
+        with pytest.raises(SystemExit) as exc_info:
+            await starter.main(conflict_args)
+        assert "idempotency key" in str(exc_info.value)
+
     assert result.status == STATUS_SUCCEEDED
 
     assert await starter.main(["status", expected_id]) == 0
@@ -777,18 +803,6 @@ async def test_cli_create_repeat_status_and_conflict(
     assert "status: SUCCEEDED" in status_output
     assert "done" in status_output
     assert "publication:" in status_output
-
-    conflict_args = [
-        "create",
-        "A different CLI question?",
-        "--tenant",
-        "tenant-cli",
-        "--idempotency-key",
-        key,
-    ]
-    with pytest.raises(SystemExit) as exc_info:
-        await starter.main(conflict_args)
-    assert "idempotency key" in str(exc_info.value)
 
     history = await handle.fetch_history()
     assert _started_event_count(history) == 1

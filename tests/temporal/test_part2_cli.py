@@ -29,6 +29,11 @@ from openviking_agent.temporal.models import (
     STATUS_SUCCEEDED,
     STATUS_WAITING_EVENT,
 )
+from openviking_agent.temporal.scheduler import (
+    SchedulerConfig,
+    SchedulerWorkflow,
+    ensure_scheduler,
+)
 from openviking_agent.temporal.workflows import AgentJobWorkflow
 
 
@@ -109,12 +114,13 @@ async def test_cli_event_accept_reject_duplicate_and_late(
         scripts=_approval_scripts(job.job_id), plan=plan
     )
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
     _set_cli_address(monkeypatch, temporal_env)
 
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(harness),
     ):
         handle = await temporal_env.client.start_workflow(
@@ -244,12 +250,13 @@ async def test_cli_event_rejected_decision_fails_job(
     job = fault_harness.make_job(require_approval=True, deadline_seconds=120)
     harness = fault_harness.Harness(scripts=_approval_scripts(job.job_id))
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
     _set_cli_address(monkeypatch, temporal_env)
 
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(harness),
     ):
         handle = await temporal_env.client.start_workflow(
@@ -315,6 +322,7 @@ async def test_cli_cancel_queued_and_unknown(
     job = fault_harness.make_job(deadline_seconds=120)
     harness = fault_harness.Harness()
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
     _set_cli_address(monkeypatch, temporal_env)
 
     handle = await temporal_env.client.start_workflow(
@@ -330,7 +338,7 @@ async def test_cli_cancel_queued_and_unknown(
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(harness),
     ):
         with pytest.raises(WorkflowFailureError) as exc_info:
@@ -361,12 +369,13 @@ async def test_cli_cancel_after_terminal(
     job = fault_harness.make_job(deadline_seconds=120)
     harness = fault_harness.Harness(scripts=_complete_scripts(job.job_id))
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
     _set_cli_address(monkeypatch, temporal_env)
 
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(harness),
     ):
         handle = await temporal_env.client.start_workflow(
@@ -398,12 +407,13 @@ async def test_cli_cancel_while_waiting_and_late_approval(
     job = fault_harness.make_job(require_approval=True, deadline_seconds=120)
     harness = fault_harness.Harness(scripts=_approval_scripts(job.job_id))
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
     _set_cli_address(monkeypatch, temporal_env)
 
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(harness),
     ):
         handle = await temporal_env.client.start_workflow(
@@ -475,12 +485,13 @@ async def test_cli_cancel_while_running(
     )
     harness = fault_harness.Harness(plan=plan)
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
     _set_cli_address(monkeypatch, temporal_env)
 
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(harness),
     ):
         handle = await temporal_env.client.start_workflow(
@@ -515,11 +526,12 @@ async def test_get_status_returns_cancelled_result(
     job = fault_harness.make_job(require_approval=True, deadline_seconds=120)
     harness = fault_harness.Harness(scripts=_approval_scripts(job.job_id))
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
 
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(harness),
     ):
         handle = await temporal_env.client.start_workflow(

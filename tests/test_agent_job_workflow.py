@@ -68,6 +68,11 @@ from openviking_agent.temporal.models import (
     ToolInput,
     ToolResult,
 )
+from openviking_agent.temporal.scheduler import (
+    SchedulerConfig,
+    SchedulerWorkflow,
+    ensure_scheduler,
+)
 from openviking_agent.temporal.storage import SqlitePublicationStore
 from openviking_agent.temporal.workflows import AgentJobWorkflow, resolve_race_outcome
 
@@ -288,6 +293,7 @@ def _approval_decision(job_id: str, draft: str, step: int = 0) -> DecisionResult
 @asynccontextmanager
 async def _workflow_handle(client: Client, job: JobInput, *, activities=None):
     task_queue = f"test-agent-jobs-{uuid.uuid4().hex[:8]}"
+    await ensure_scheduler(client, SchedulerConfig(), task_queue=task_queue)
     acts = activities or [
         fake_decide_next_action,
         fake_execute_tool,
@@ -298,7 +304,7 @@ async def _workflow_handle(client: Client, job: JobInput, *, activities=None):
     async with Worker(
         client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=acts,
     ):
         handle = await client.start_workflow(
@@ -713,7 +719,11 @@ async def test_workflow_logs_correlate_job_and_step(
     assert ("step_decision", 1) in events
     assert ("publication_registered", 1) in events
     assert ("job_finished", 2) in events
-    for item in payloads:
+    workflow_payloads = [
+        item for item in payloads if item.get("component") == "workflow"
+    ]
+    assert workflow_payloads
+    for item in workflow_payloads:
         assert item["component"] == "workflow"
         assert item["job_id"] == job.job_id
         assert item["tenant_id"] == "tenant-test"

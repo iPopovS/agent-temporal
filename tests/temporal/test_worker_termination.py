@@ -32,6 +32,11 @@ from openviking_agent.temporal.models import (
     ACTION_COMPLETE,
     STATUS_SUCCEEDED,
 )
+from openviking_agent.temporal.scheduler import (
+    SchedulerConfig,
+    SchedulerWorkflow,
+    ensure_scheduler,
+)
 from openviking_agent.temporal.workflows import TOOL_POLICY, AgentJobWorkflow
 
 
@@ -90,11 +95,12 @@ async def test_worker_terminated_between_steps_resumes_without_approval_event(
         scripts=scripts, recorder=recorder, label="worker-2"
     )
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
 
     workflow_worker = Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         identity="worker-1-workflow",
         sticky_queue_schedule_to_start_timeout=timedelta(seconds=1),
     )
@@ -196,7 +202,7 @@ async def test_worker_terminated_between_steps_resumes_without_approval_event(
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(worker_2),
         identity="worker-2",
         sticky_queue_schedule_to_start_timeout=timedelta(seconds=1),
@@ -324,6 +330,7 @@ async def test_worker_hard_killed_during_tool_activity_times_out_and_retries(
         tmp_path / "worker-2.json", worker_2
     )
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
     address = fault_harness.env_address(temporal_env)
 
     process_1 = fault_harness.spawn_worker_process(

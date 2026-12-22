@@ -126,6 +126,40 @@ def log_workflow(
     workflow.logger.log(level, _dumps(payload))
 
 
+def log_scheduler(
+    event: str,
+    *,
+    job_id: str | None = None,
+    tenant_id: str | None = None,
+    step_number: int | None = None,
+    level: int = logging.INFO,
+    **fields: Any,
+) -> None:
+    """Log one structured scheduler event correlated with the scheduler run.
+
+    Scheduler events carry the scheduler Workflow context plus the permit/job
+    fields supplied by the caller (``permit_id``, ``priority``, ``policy``,
+    ``queue_length``, ``active_total``, ``active_by_user``, ``reason``,
+    ``admission_state``, ``queue_position``, ``wait_seconds``).
+    """
+    if not workflow.in_workflow():
+        return
+    info = workflow.info()
+    payload: dict[str, Any] = {
+        "event": event,
+        "component": "scheduler",
+        "workflow_id": info.workflow_id,
+        "workflow_run_id": info.run_id,
+        "workflow_type": info.workflow_type,
+        "task_queue": info.task_queue,
+        "job_id": job_id,
+        "tenant_id": tenant_id,
+        "step_number": step_number,
+    }
+    payload.update(fields)
+    workflow.logger.log(level, _dumps(payload))
+
+
 def configure_logging(level: str | int | None = None) -> None:
     """Enable the structured INFO logs in the Worker process.
 
@@ -152,6 +186,7 @@ __all__ = [
     "bounded",
     "configure_logging",
     "log_activity",
+    "log_scheduler",
     "log_workflow",
     "redact",
 ]

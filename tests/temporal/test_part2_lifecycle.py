@@ -81,6 +81,11 @@ from openviking_agent.temporal.models import (
     ApprovalEvent,
     JobState,
 )
+from openviking_agent.temporal.scheduler import (
+    SchedulerConfig,
+    SchedulerWorkflow,
+    ensure_scheduler,
+)
 from openviking_agent.temporal.workflows import (
     AgentJobWorkflow,
     resolve_race_outcome,
@@ -128,7 +133,11 @@ def _logs(caplog, logger_name: str) -> list[dict]:
 
 
 def _workflow_logs(caplog) -> list[dict]:
-    return _logs(caplog, "temporalio.workflow")
+    return [
+        item
+        for item in _logs(caplog, "temporalio.workflow")
+        if item.get("component") == "workflow"
+    ]
 
 
 def _activity_logs(caplog) -> list[dict]:
@@ -240,12 +249,13 @@ async def test_approval_on_time_continues_and_completes(
     harness = fault_harness.Harness(scripts=_approval_scripts(job.job_id))
     ledger = fault_harness.EventLedger()
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
 
     with caplog.at_level(logging.INFO, logger="temporalio.workflow"):
         async with Worker(
             temporal_env.client,
             task_queue=task_queue,
-            workflows=[AgentJobWorkflow],
+            workflows=[AgentJobWorkflow, SchedulerWorkflow],
             activities=fault_harness.build_fake_activities(harness),
         ):
             handle = await temporal_env.client.start_workflow(
@@ -329,11 +339,12 @@ async def test_rejected_approval_fails_without_publication(
     harness = fault_harness.Harness(scripts=_approval_scripts(job.job_id))
     ledger = fault_harness.EventLedger()
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
 
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(harness),
     ):
         handle = await temporal_env.client.start_workflow(
@@ -378,6 +389,7 @@ async def test_queue_time_counts_toward_deadline(
     job = fault_harness.make_job(deadline_seconds=0.5)
     harness = fault_harness.Harness()
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
 
     # Start the Workflow with no Worker polling the task queue, so the job
     # waits in the queue past its absolute deadline.
@@ -389,7 +401,7 @@ async def test_queue_time_counts_toward_deadline(
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(harness),
     ):
         result = await asyncio.wait_for(handle.result(), timeout=30)
@@ -415,13 +427,14 @@ async def test_approval_wait_times_out_at_deadline(
     job = fault_harness.make_job(require_approval=True, deadline_seconds=1.0)
     harness = fault_harness.Harness(scripts=_approval_scripts(job.job_id))
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
     started = time.time()
 
     with caplog.at_level(logging.INFO, logger="temporalio.workflow"):
         async with Worker(
             temporal_env.client,
             task_queue=task_queue,
-            workflows=[AgentJobWorkflow],
+            workflows=[AgentJobWorkflow, SchedulerWorkflow],
             activities=fault_harness.build_fake_activities(harness),
         ):
             handle = await temporal_env.client.start_workflow(
@@ -494,12 +507,13 @@ async def test_duplicate_event_is_rejected_without_second_transition_or_publicat
     )
     ledger = fault_harness.EventLedger()
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
 
     with caplog.at_level(logging.INFO, logger="temporalio.workflow"):
         async with Worker(
             temporal_env.client,
             task_queue=task_queue,
-            workflows=[AgentJobWorkflow],
+            workflows=[AgentJobWorkflow, SchedulerWorkflow],
             activities=fault_harness.build_fake_activities(harness),
         ):
             handle = await temporal_env.client.start_workflow(
@@ -580,12 +594,13 @@ async def test_approval_after_cancellation_is_rejected_and_terminal_state_unchan
     harness = fault_harness.Harness(scripts=_approval_scripts(job.job_id))
     ledger = fault_harness.EventLedger()
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
 
     with caplog.at_level(logging.INFO, logger="temporalio.workflow"):
         async with Worker(
             temporal_env.client,
             task_queue=task_queue,
-            workflows=[AgentJobWorkflow],
+            workflows=[AgentJobWorkflow, SchedulerWorkflow],
             activities=fault_harness.build_fake_activities(harness),
         ):
             handle = await temporal_env.client.start_workflow(
@@ -643,11 +658,12 @@ async def test_approval_after_timeout_is_rejected_and_terminal_state_unchanged(
     harness = fault_harness.Harness(scripts=_approval_scripts(job.job_id))
     ledger = fault_harness.EventLedger()
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
 
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(harness),
     ):
         handle = await temporal_env.client.start_workflow(
@@ -694,6 +710,7 @@ async def test_cancel_while_queued(
     job = fault_harness.make_job(deadline_seconds=120)
     harness = fault_harness.Harness()
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
     probe = fault_harness.CancellationProbe(reason="cancel queued")
 
     with caplog.at_level(logging.INFO, logger="temporalio.workflow"):
@@ -704,7 +721,7 @@ async def test_cancel_while_queued(
         async with Worker(
             temporal_env.client,
             task_queue=task_queue,
-            workflows=[AgentJobWorkflow],
+            workflows=[AgentJobWorkflow, SchedulerWorkflow],
             activities=fault_harness.build_fake_activities(harness),
         ):
             with pytest.raises(WorkflowFailureError) as exc_info:
@@ -752,12 +769,13 @@ async def test_cancel_while_running(
     )
     harness = fault_harness.Harness(plan=plan)
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
 
     with caplog.at_level(logging.INFO, logger="temporalio.workflow"):
         async with Worker(
             temporal_env.client,
             task_queue=task_queue,
-            workflows=[AgentJobWorkflow],
+            workflows=[AgentJobWorkflow, SchedulerWorkflow],
             activities=fault_harness.build_fake_activities(harness),
         ):
             handle = await temporal_env.client.start_workflow(
@@ -821,12 +839,13 @@ async def test_cancel_while_waiting(
     job = fault_harness.make_job(require_approval=True, deadline_seconds=120)
     harness = fault_harness.Harness(scripts=_approval_scripts(job.job_id))
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
 
     with caplog.at_level(logging.INFO, logger="temporalio.workflow"):
         async with Worker(
             temporal_env.client,
             task_queue=task_queue,
-            workflows=[AgentJobWorkflow],
+            workflows=[AgentJobWorkflow, SchedulerWorkflow],
             activities=fault_harness.build_fake_activities(harness),
         ):
             handle = await temporal_env.client.start_workflow(
@@ -887,12 +906,13 @@ async def test_cancel_after_approval_keeps_accepted_event(
         scripts=_approval_scripts(job.job_id), plan=plan
     )
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
 
     with caplog.at_level(logging.INFO, logger="temporalio.workflow"):
         async with Worker(
             temporal_env.client,
             task_queue=task_queue,
-            workflows=[AgentJobWorkflow],
+            workflows=[AgentJobWorkflow, SchedulerWorkflow],
             activities=fault_harness.build_fake_activities(harness),
         ):
             handle = await temporal_env.client.start_workflow(
@@ -966,12 +986,13 @@ async def test_cancel_during_step_completion(
     )
     harness = fault_harness.Harness(scripts=scripts, plan=plan)
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
 
     with caplog.at_level(logging.INFO, logger="temporalio.workflow"):
         async with Worker(
             temporal_env.client,
             task_queue=task_queue,
-            workflows=[AgentJobWorkflow],
+            workflows=[AgentJobWorkflow, SchedulerWorkflow],
             activities=fault_harness.build_fake_activities(harness),
         ):
             handle = await temporal_env.client.start_workflow(
@@ -1043,12 +1064,13 @@ async def test_approval_cancel_and_step_completion_race_resolves_to_cancelled(
     )
     ledger = fault_harness.EventLedger()
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
 
     with caplog.at_level(logging.INFO, logger="temporalio.workflow"):
         async with Worker(
             temporal_env.client,
             task_queue=task_queue,
-            workflows=[AgentJobWorkflow],
+            workflows=[AgentJobWorkflow, SchedulerWorkflow],
             activities=fault_harness.build_fake_activities(harness),
         ):
             handle = await temporal_env.client.start_workflow(
@@ -1120,11 +1142,12 @@ async def test_cancel_after_terminal_does_not_change_state(
     harness = fault_harness.Harness(scripts=_complete_scripts(job.job_id))
     ledger = fault_harness.EventLedger()
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
 
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(harness),
     ):
         handle = await temporal_env.client.start_workflow(
@@ -1168,11 +1191,12 @@ async def test_cancelled_workflow_replays(
     job = fault_harness.make_job(require_approval=True, deadline_seconds=120)
     harness = fault_harness.Harness(scripts=_approval_scripts(job.job_id))
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
 
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(harness),
     ):
         handle = await temporal_env.client.start_workflow(
@@ -1184,7 +1208,7 @@ async def test_cancelled_workflow_replays(
             await asyncio.wait_for(handle.result(), timeout=30)
         history = await handle.fetch_history()
 
-    replayer = Replayer(workflows=[AgentJobWorkflow])
+    replayer = Replayer(workflows=[AgentJobWorkflow, SchedulerWorkflow])
     replay_result = await replayer.replay_workflow(history)
     assert replay_result.replay_failure is None
 
@@ -1213,11 +1237,12 @@ async def test_invalid_event_transitions_are_rejected_with_machine_readable_reas
     )
     ledger = fault_harness.EventLedger()
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
 
     async with Worker(
         temporal_env.client,
         task_queue=task_queue,
-        workflows=[AgentJobWorkflow],
+        workflows=[AgentJobWorkflow, SchedulerWorkflow],
         activities=fault_harness.build_fake_activities(harness),
     ):
         handle = await temporal_env.client.start_workflow(
@@ -1380,6 +1405,7 @@ async def test_logs_correlate_job_step_attempt_and_event(
     harness = fault_harness.Harness(scripts=_approval_scripts(job.job_id))
     ledger = fault_harness.EventLedger()
     task_queue = fault_harness.unique_task_queue()
+    await ensure_scheduler(temporal_env.client, SchedulerConfig(), task_queue=task_queue)
 
     with (
         caplog.at_level(logging.INFO, logger="temporalio.workflow"),
@@ -1388,7 +1414,7 @@ async def test_logs_correlate_job_step_attempt_and_event(
         async with Worker(
             temporal_env.client,
             task_queue=task_queue,
-            workflows=[AgentJobWorkflow],
+            workflows=[AgentJobWorkflow, SchedulerWorkflow],
             activities=fault_harness.build_fake_activities(harness),
         ):
             handle = await temporal_env.client.start_workflow(

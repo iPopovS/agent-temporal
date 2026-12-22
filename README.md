@@ -729,6 +729,148 @@ Test isolation: every test sets `REPORTS_DIR`, `PUBLICATIONS_DB` and
 Workers receive `--storage-root` and set their own process environment from it.
 Nothing uses the repository's `reports/` or `data/` as scratch space.
 
+### Part 3 concurrency, admission and scheduling model (Stages 2–3)
+
+- **Scheduler Workflow** (`src/openviking_agent/temporal/scheduler.py`,
+  `SchedulerWorkflow`): the single source of truth for the total concurrent
+  step limit (`TOTAL_LIMIT=8`), per-user limit (`PER_USER_LIMIT=2`), pending
+  queue bound (`QUEUE_LIMIT=32`), admission and grant ordering. Its state lives
+  in Temporal Workflow history (no external scheduler service or state store)
+  and is carried across Continue-As-New.
+- **Permits at step boundaries**: a job requests a deterministic permit
+  `permit_id="{job_id}:{step_number}"` before `decide_next_action` and holds it
+  for the whole logical step (`decide_next_action` + `execute_tool`, the draft
+  step, or the final save + publication). It releases the permit after the
+  step's `StepRecord` and on every exit path (completion, terminal status,
+  cancellation, deadline expiry, Activity failure). A running step is not
+  forcibly interrupted, so a long step holds its slot for its whole duration
+  and short jobs can wait behind long steps at step boundaries.
+- **Approval-wait slot release**: `_handle_approval` releases the permit with
+  `reason="approval_wait"` after the draft `StepRecord` and before
+  `WAITING_EVENT`/`wait_condition`; the job re-requests a new permit for the
+  next step after the approval event resumes. A `WAITING_EVENT` job holds no
+  permit and does not count toward `active_total`/`active_by_user`.
+- **Admission outcome**: the queue limit counts pending permit requests only.
+  Overflow is rejected with `PermitAck(state="REJECTED", reason="queue_full")`;
+  the job ends `FAILED` with `error="admission_rejected:queue_full"` and
+  `admission_state=REJECTED` (initial rejection has `steps_completed=0`). A
+  deferred job stays `status=RUNNING` with `admission_state=QUEUED` (observable
+  via `get_state`/`status`), an optional `queue_position`, and keeps its
+  absolute deadline (queue time counts) and cancellability.
+- **Permit protocol idempotency**: per-job high-water marks and stored acks
+  deduplicate repeated requests/releases (no double-grant/double-release);
+  `job_high_water`/completed markers are retained. `PublishInput` and its
+  idempotency key are unchanged.
+- **No naive lease auto-release**: `lease_expires_at` is recorded for
+  observability only (`stale_permits` in `get_scheduler_state`); permits are
+  released explicitly on every exit path or by an operator
+  `force_release_permit` with `attested_stopped=True` and structured evidence.
+- **Scheduler Continue-As-New**: full `SchedulerState` snapshot (config, active
+  permits, ordered queue, `next_enqueue_sequence`, `job_high_water`/`job_state`,
+  counters, policy state, job↔permit maps) is passed to the new run; the
+  trigger uses `is_continue_as_new_suggested()` or configurable history
+  length/size thresholds at the `workflow.all_handlers_finished()` safe point;
+  the Workflow ID stays the same so queries/handles keep working.
+- **Policy selection**: `SchedulerConfig.policy` (`"fair"` default, `"fifo"`
+  comparison) is immutable for a scheduler run, carried in the Continue-As-New
+  snapshot and verified by `ensure_scheduler` (`SchedulerConfigMismatchError`
+  when an existing scheduler has a different policy/limits). The CLI
+  `--policy` and `--scheduler-id` pass the same setting to the scheduler before
+  `create_job`; the job Workflow contract is unchanged (the policy is
+  scheduler-side only).
+- **Fair policy (default): equal-priority round-robin across tenants, FIFO
+  within a tenant.** Exact rule (`SchedulerWorkflow._select_next_request` /
+  `_select_fair` in `src/openviking_agent/temporal/scheduler.py`): the
+  scheduler keeps `PolicyState.rr_ring` (tenants with queued requests, in
+  first-enqueue order) and `PolicyState.rr_pointer` (index of the next tenant
+  to consider). A tenant is eligible when it has a queued request and
+  `active_by_user[tenant] < PER_USER_LIMIT`. The scheduler scans `rr_ring` from
+  `rr_pointer`, grants the head request (lowest `enqueue_sequence`) of the
+  first eligible tenant, and advances `rr_pointer` to the next tenant
+  (`_grant_request` -> `_update_policy_ring`). No weights, no `round_grants`.
+  `queued_by_user` is derived from the single global `queued` list, so the
+  per-tenant view cannot drift. The ring and pointer are part of the
+  Continue-As-New snapshot, so the round-robin position survives Continue-As-New
+  and replay; selection uses only replay-derived state, and all scheduler time
+  (`enqueued_at`, `granted_at`, queue age) comes from `workflow.now()`.
+- **Fairness property (no starvation across users)**: a heavy tenant cannot
+  indefinitely displace other tenants' queued work. While a tenant has queued
+  work and is below `PER_USER_LIMIT`, it receives at most one grant per round
+  before the scan moves to the next tenant in the ring; within a tenant,
+  requests are served FIFO by `enqueue_sequence`, so no request is starved by
+  later requests of the same tenant. A tenant at its per-user limit is skipped
+  (not blocking others) and is considered again as soon as it has capacity.
+  Tested by `test_heavy_tenant_does_not_starve_light_tenants` (ten heavy
+  requests enqueued first: each light tenant is granted before the heavy
+  tenant's third grant, while FIFO serves all ten heavy requests first).
+- **Priority is carried but not interpreted**: `JobInput.priority` (default 0)
+  is recorded in the permit request, the scheduler logs and `ActivePermit`, but
+  the fair policy treats all jobs as equal priority. Because priority is not
+  used for ordering, no aging/starvation protection for priorities is
+  implemented; the fairness property comes from round-robin across tenants plus
+  FIFO within a tenant. Tested by `test_priority_is_carried_but_not_interpreted`.
+- **FIFO comparison mode**: `SchedulerConfig.policy="fifo"` runs the same
+  scheduler, limits, task queue, Worker(s) and incoming job stream with one
+  shared global queue ordered by `enqueue_sequence` (`_select_fifo`): the
+  oldest eligible request is granted. `PER_USER_LIMIT` is **kept** in FIFO mode
+  (controlled comparison with the same resources; no FIFO-without-per-user-limit
+  variant is implemented). A request from a tenant at its limit stays in its
+  original queue position and is skipped until the tenant has capacity. The
+  only difference between the two runs is `SchedulerConfig.policy`.
+- **Scheduler metrics/query**: `get_scheduler_state` returns `config` (including
+  `policy`), `active_total`/`active_by_user` (also `active_steps`), `queue_length`
+  and the ordered `queued` requests, `oldest_queued_age_seconds`, `stale_permits`,
+  `policy_state` (`rr_ring`/`rr_pointer`), `job_high_water`/`job_to_permit` and
+  `counters` (requests, grants, queued, rejected, released, duplicate
+  requests/releases, grants/completions/rejections by user, `rejected_at_step_0`,
+  `rejected_later`, `wait_seconds_by_user`, `max_wait_seconds`,
+  `max_wait_seconds_by_user`, `permit_held_seconds_by_user`,
+  `max_permit_held_seconds`, `max_queue_length`, `max_active_total`,
+  `max_active_by_user`, `max_observed_queue_age_seconds`, `completed_jobs_total`,
+  `finished_by_status`, force-release counters). Structured scheduler logs
+  (`component="scheduler"`) carry `policy`, `job_id`, `tenant_id`, `step_number`,
+  `permit_id`, `priority`, `queue_length`, `active_total`, `active_by_user`,
+  `reason`, `admission_state`, `queue_position` and `wait_seconds`.
+  **Active steps = granted/active permits** (`active_total`/`active_steps`),
+  which is what the scheduler enforces; it is not a count of physically
+  executing Activities. The experiment measures executing Activities separately
+  from the harness (normally `executing_activities <= active_steps`, but a
+  cancelled step's Activity may still run briefly after its permit is released).
+- **Temporal native Fairness is not implemented (non-selected alternative)**:
+  no `Priority(fairness_key=...)` is set on `start_workflow`. Temporal Task
+  Queue Fairness would require `matching.enableFairness=true` on the server
+  (the dev server does not set it by default; tests would need
+  `WorkflowEnvironment.start_local(dev_server_extra_args=[...])` and the
+  experiment's server the same flag), only orders backlogged tasks, is
+  per-partition and non-deterministic, and does not provide per-user limits,
+  admission or metrics. It is a dispatch-ordering layer only and does not
+  replace the scheduler Workflow.
+- **Worker settings are a safety net**: `max_concurrent_activities` (default
+  100, `MAX_CONCURRENT_ACTIVITIES` override) and `max_concurrent_workflow_tasks`
+  (default `max(100, TOTAL_LIMIT * 4)`) are per-Worker; they count Activities
+  (including storage/publish) and are not the global or per-user limit. The
+  load experiment's single Activity Worker must set
+  `max_concurrent_activities >= TOTAL_LIMIT`.
+- **Submission atomicity**: `create_job` remains the durable submission point
+  (deterministic Workflow ID, `USE_EXISTING`/`REJECT_DUPLICATE`, memo
+  fingerprint). A caller-supplied idempotency key is required for retry
+  deduplication; without one the CLI generates a random key.
+- **CLI**: `create`/`run` accept `--policy` and `--scheduler-id`, start or reuse
+  the scheduler (`ensure_scheduler`, config verification) before `create_job`,
+  and `status` prints `admission_state`, `permit_id` and `queue_position` where
+  present.
+- **Tests**: `tests/temporal/test_part3_concurrency.py` covers total/per-user
+  limits, queue rejection/deferral, approval-wait release/re-acquire, permit
+  idempotency, release on cancel/deadline, lease safety, Continue-As-New and
+  submission atomicity. `tests/temporal/test_part3_fair_scheduling.py` covers
+  the fair round-robin order, the FIFO comparison with the same limits and job
+  stream, skipping a tenant at its per-user limit, the heavy-tenant fairness
+  property, priority being carried but not interpreted, the round-robin pointer
+  surviving Continue-As-New, policy selection/mismatch (scheduler and CLI),
+  queue limit/dedup/release under both policies, and an end-to-end
+  `AgentJobWorkflow` stream under both policies. Existing Part 1/2 tests run
+  with a scheduler on their task queue.
+
 ### Part 2 experiments and measurements
 
 The measured Part 2 results, run identifiers, environment details, raw file
@@ -875,8 +1017,14 @@ the closed execution (see the scope boundary above).
 - Part 2 experiments and measurements: `tests/temporal/part2_experiment.py`,
   `docs/part2-report.md` and `docs/measurements/part2-runs.json`/`.csv` with
   per-run raw files (see "Part 2 experiments and measurements" above).
-- Pending Part 3: fair scheduling, concurrency/admission limits and the
-  load/FIFO comparison experiment.
+- Part 3 (Stages 2–3): total/per-user concurrency limits, admission/queue
+  bound, permit protocol and approval-wait slot release, the fair round-robin
+  scheduling policy, the FIFO comparison mode, starvation protection (priority
+  is carried but not interpreted, so all jobs are equal and no aging is
+  needed), the scheduler metrics query/logs and the policy selection.
+- Pending Part 3 (Stage 5): the seeded load experiment (four tenants, two job
+  classes, three phases, three repetitions per policy) and
+  `docs/part3-report.md`.
 - No HTTP API is provided.
 
 ```bash
@@ -960,6 +1108,8 @@ wipe the repository's `reports/` or `data/`.
   are not duplicate publications.
 - Job-creation idempotency relies on Temporal namespace retention of closed
   executions (see the scope boundary above).
-- Part 3 fair scheduling, concurrency/admission limits and load experiments
-  remain out of scope. No HTTP API is provided.
+- Part 3 scheduling is implemented in the scheduler Workflow (round-robin fair
+  policy and FIFO comparison); the load experiment and report remain out of
+  scope for this stage. Temporal native Fairness is not used. No HTTP API is
+  provided.
 
