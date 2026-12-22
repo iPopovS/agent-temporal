@@ -847,10 +847,11 @@ Nothing uses the repository's `reports/` or `data/` as scratch space.
   replace the scheduler Workflow.
 - **Worker settings are a safety net**: `max_concurrent_activities` (default
   100, `MAX_CONCURRENT_ACTIVITIES` override) and `max_concurrent_workflow_tasks`
-  (default `max(100, TOTAL_LIMIT * 4)`) are per-Worker; they count Activities
-  (including storage/publish) and are not the global or per-user limit. The
-  load experiment's single Activity Worker must set
-  `max_concurrent_activities >= TOTAL_LIMIT`.
+  (default `max(100, TOTAL_LIMIT * 4)`) are per-Worker;
+  `max_concurrent_activities` counts executing Activities (not logical steps,
+  and including storage/publish) and is not the global or per-user limit. The
+  load experiment's single Activity Worker sets `max_concurrent_activities=12`
+  (`TOTAL_LIMIT + 4`).
 - **Submission atomicity**: `create_job` remains the durable submission point
   (deterministic Workflow ID, `USE_EXISTING`/`REJECT_DUPLICATE`, memo
   fingerprint). A caller-supplied idempotency key is required for retry
@@ -859,6 +860,14 @@ Nothing uses the repository's `reports/` or `data/` as scratch space.
   the scheduler (`ensure_scheduler`, config verification) before `create_job`,
   and `status` prints `admission_state`, `permit_id` and `queue_position` where
   present.
+- **Job classes (experiment-only)**: `short` (~1s step) and `long` (~10s step)
+  are experiment-only; `JobInput`/production models do not carry `job_class`;
+  the experiment manifest maps `job_id -> job_class` and the scheduler does not
+  need it.
+- **Metrics/measurements**: `docs/part3-report.md` and
+  `docs/measurements/part3-runs.json`/`.csv`, `part3-waiting.csv`,
+  `part3-share.csv`, `part3-phases.csv`, `part3-jobs.csv` and
+  `raw/<run_id>/` (see "Part 3 experiments and measurements" below).
 - **Tests**: `tests/temporal/test_part3_concurrency.py` covers total/per-user
   limits, queue rejection/deferral, approval-wait release/re-acquire, permit
   idempotency, release on cancel/deadline, lease safety, Continue-As-New and
@@ -905,13 +914,26 @@ uv run --locked pytest tests/temporal -q
 uv run --locked pytest -q
 ```
 
-The Part 3 load experiment (Stage 5; the experiment script is added in that
-stage) uses the same scheduler, deterministic simulated Activities and isolated
-temporary storage against the running Temporal Server:
+The Part 3 load experiment uses the same scheduler, deterministic simulated
+Activities and isolated temporary storage against the running Temporal Server.
+It uses four tenants (`tenant-heavy` + `tenant-a`/`tenant-b`/`tenant-c`), two
+experiment-only job classes (`short` ~1s steps, `long` ~10s steps), three
+phases (steady, burst, recovery), three recorded seeds and both policies
+(`fair`, `fifo`); each run uses one Activity Worker process
+(`worker_process.py --role activity`) with `max_concurrent_activities >=
+total_limit` and an in-process Workflow Worker for the scheduler and job
+Workflows. It writes `docs/measurements/part3-runs.json`/`.csv`,
+`part3-waiting.csv`, `part3-share.csv`, `part3-phases.csv`, `part3-jobs.csv`
+and `raw/<run_id>/` files:
 
 ```bash
 uv run --locked python tests/temporal/part3_experiment.py \
   --output-dir docs/measurements
+# optional: --address localhost:7233 --work-dir C:\temp\part3-experiment \
+#           --run-id part3-local --repetitions 3
+# one seed/policy at a time (merges into part3-runs.json):
+uv run --locked python tests/temporal/part3_experiment.py \
+  --output-dir docs/measurements --seeds 20261223 --policies fair
 ```
 
 Temporal native Fairness is **not** used in Part 3 (the scheduler's
@@ -922,6 +944,176 @@ used, the server would need `--dynamic-config-value
 matching.enableFairness=true` and the test environment would need
 `WorkflowEnvironment.start_local(dev_server_extra_args=["--dynamic-config-value", "matching.enableFairness=true"])`,
 plus a negative control with Fairness disabled.
+
+### Part 3 experiments and measurements
+
+The measured Part 3 results, run identifiers, environment details, raw file
+locations, result tables, trade-offs, limitations and report answers are in
+[`docs/part3-report.md`](docs/part3-report.md). Raw machine-readable
+measurements are in `docs/measurements/`:
+
+- `part3-runs.json` / `part3-runs.csv` — all 6 runs (3 seeds × 2 policies) with
+  the scheduler limits, policy, seed, per-run metrics, per-job records, waiting
+  observations, phase summaries, scheduler final state/history and assertions;
+- `part3-waiting.csv` — per-run × tenant × class × scope waiting-time stats
+  (`n`, p50, p95, min, max, mean);
+- `part3-share.csv` — per-run × tenant share of submitted/grants/completions/
+  succeeded/permit-held/Activity-execution work;
+- `part3-phases.csv` — per-run × phase summary (queue length, active steps,
+  executing Activities, submitted/completed/succeeded/rejected, grants, max
+  wait, oldest queued age);
+- `part3-jobs.csv` — per-job timestamps, completion duration, status/error,
+  attempts, publications, waiting times, permit-held/Activity-execution seconds;
+- `raw/<run_id>/run.json`, `manifest.json`, `events.jsonl`,
+  `workflow-logs.jsonl`, `scheduler-samples.jsonl`, `history.json`,
+  `harness-config.json`, `scheduler-final.json` — per-run raw files.
+
+Experiment configuration: `TOTAL_LIMIT=8`, `PER_USER_LIMIT=2`, `QUEUE_LIMIT=32`,
+`tick_seconds=1.0`; four tenants (`tenant-heavy` 40% + `tenant-a`/`tenant-b`/
+`tenant-c` 20% each); two experiment-only job classes (`short` 1.0s step delay,
+`long` 10.0s step delay; 2 logical steps per job; `job_class` is not in
+`JobInput`/production models); three phases (steady 0–24s, 12 jobs; burst
+24–39s, 60 jobs; recovery 39–59s, 8 jobs; 80 jobs/run); seeds 20261223,
+20261224, 20261225; deadline 120s; one Activity Worker process with
+`max_concurrent_activities=12` (`total_limit + 4`) and
+`max_concurrent_workflow_tasks=100`; deterministic fake
+`decide_next_action`/`execute_tool` and real `save_final_report`/
+`publish_report` against isolated temp storage; `get_scheduler_state` sampled
+every 0.5s.
+
+Measurement points: waiting time = enqueue -> permit grant
+(`wait_seconds = granted_at - enqueued_at` from the scheduler's
+`workflow.now()`); step-start latency (secondary) = scheduler
+`permit_requested` log timestamp -> first `decide_next_action` Activity
+`started` timestamp (wall clock); **active steps = granted/active permits**
+(`active_total`/`active_steps`), not physically executing Activities;
+`executing_activities` is measured separately from the Activity event log
+(overlapping `started` to `completed`/`failed`/`cancelled` intervals);
+completion duration = submission -> `job_finished` Workflow log timestamp;
+throughput = succeeded/terminal jobs / (last completion - first submission).
+Percentiles are nearest-rank with the absolute observation count `n` reported
+alongside p95.
+
+Measured results (experiment run `part3-20261222T165814Z-919854`, 6 runs, 0
+assertion failures): fair 164 succeeded / 76 rejected / 0 deadline-expired;
+FIFO 162 succeeded / 78 rejected / 0 deadline-expired (240 jobs per policy).
+Pooled succeeded throughput 0.393 jobs/s (fair) vs 0.376 jobs/s (FIFO); max
+active steps 8 and max executing Activities 8 in every run; max queue length
+32 (the queue limit); max wait 58.8s (fair) / 58.4s (FIFO); max oldest queued
+age 57.9s (fair) / 57.9s (FIFO); 0 duplicate logical publications and 0
+duplicate publication commits. The heavy tenant's permit p95 waiting time is
+54–56s in both policies; the light tenants' permit p95 is 15.8–24.4s (fair) vs
+17.2–24.5s (FIFO). The fair policy reduces some light-tenant tail waiting times
+and the overall completion p95 (96.9s vs 102.5s) at the cost of a slightly
+higher completion p50 (25.4s vs 24.1s); the per-user limit is the dominant
+isolation mechanism. Token usage is `not applicable (simulated)`; monetary cost
+is `not reported (pricing unknown)`. Temporal native Fairness is not used (no
+`matching.enableFairness=true` flag; no negative control applicable).
+
+
+#### Part 3 report answers
+
+- **Where is job state stored?** Job orchestration state (`JobInput`,
+  `JobState`, `agent_state`, `completed_steps`, Activity inputs/results,
+  approval events, terminal `JobResult`) is in Temporal Workflow history and is
+  rebuilt by replay. Scheduler state (active permits, ordered queue,
+  `next_enqueue_sequence`, per-job high-water marks, counters, policy state,
+  job↔permit maps) is in the scheduler Workflow history and is rebuilt by
+  replay/Continue-As-New. External artifacts: drafts/final reports in
+  `REPORTS_DIR`, publication rows in `PUBLICATIONS_DB` (SQLite, primary key
+  `idempotency_key`), publication artifacts in `PUBLICATIONS_DIR`, corpus in
+  `data/`.
+- **What happens if a failure occurs between a state update and publication of
+  the next event?** The Workflow's state is not a separate database write; it
+  is the deterministic result of replaying the Workflow history. A state update
+  (e.g. appending a `StepRecord`, setting `status`/`admission_state`) is an
+  in-memory mutation re-derived on replay. The next event (scheduling an
+  Activity, sending a signal, creating a timer) is a Workflow command recorded
+  atomically with the Workflow task completion. If a Worker fails before the
+  Workflow task completes, the task is retried and the Workflow replays from
+  history, re-issuing the same commands; if it fails after the task completes,
+  the commands are durable (the Activity task is in the task queue, the signal
+  is delivered, the timer is set). For the scheduler, signal handlers mutate
+  state and append acks to the in-memory outbox; if a Worker fails before the
+  ack signal is recorded, replay re-runs the handler, rebuilds the outbox and
+  re-sends the ack; the job's `permit_ack` handler is idempotent. For external
+  side effects, the Activity is at-least-once and the publication idempotency
+  key prevents duplicate logical publications.
+- **Which operations may be repeated, and how do you limit the consequences of
+  retries?** LLM/tool Activities (`decide_next_action`, `execute_tool`) may be
+  repeated; they are compute/read-only (the BM25 cache write is idempotent).
+  Repeated LLM calls may cost tokens and return a different decision; the
+  Workflow uses the first completed result recorded in history.
+  `save_draft`/`save_final_report` are idempotent atomic overwrites of the same
+  path with identical content. `publish_report` is idempotent via the SQLite
+  primary key `idempotency_key`; a retry returns the existing row with
+  `duplicate=True` and the same `publication_id`. Permit requests/releases are
+  idempotent via per-job high-water marks and stored acks; duplicate requests
+  return the same ack; duplicate releases are ignored (no double-decrement).
+  `create_job` is idempotent via the deterministic Workflow ID and
+  `USE_EXISTING`/`REJECT_DUPLICATE` + memo fingerprint; a retry with the same
+  tenant/key returns the same job; a conflicting payload is rejected.
+  `submit_event` is idempotent via `event_id` dedup. Retry consequences are
+  limited by bounded attempts, exponential backoff, non-retryable error types,
+  deadline-capped timeouts and the idempotency mechanisms above.
+- **How do you resolve races between cancellation, deadline expiry and
+  completion?** `resolve_race_outcome` encodes the precedence `CANCELLED` >
+  `TIMED_OUT` > `FAILED` > `SUCCEEDED`; Temporal history order is the
+  tie-breaker. It is applied at the start of `run()`, at the top of every loop
+  iteration, after `wait_condition` resumes after an approval wait, and after
+  `publish_report` returns. An admission rejection is a `FAILED` outcome, but a
+  cancel or deadline observed at the same time outranks it. Terminal states are
+  immutable.
+
+
+- **What ensures fairness, and what happens during sustained overload?**
+  Fairness: the scheduler's equal-priority round-robin across tenants with
+  queued work, skipping tenants at `PER_USER_LIMIT`, FIFO within a tenant; no
+  weights/aging; priority is carried but not interpreted. A heavy tenant gets
+  at most one grant per round while it has queued work and is below its
+  per-user limit; light tenants are not starved. FIFO comparison keeps the
+  per-user limit and serves the oldest eligible request. Sustained overload:
+  the queue limit (32 pending permit requests) bounds accepted work; overflow
+  is rejected with `admission_rejected:queue_full` (`FAILED`,
+  `admission_state=REJECTED`); deferred jobs stay `RUNNING` with
+  `admission_state=QUEUED` and keep their deadline (queue time counts) and
+  cancellability; the scheduler never exceeds `TOTAL_LIMIT`/`PER_USER_LIMIT`;
+  jobs whose deadline expires while queued end `TIMED_OUT`/`deadline_expired`
+  and release their queued request. The system does not silently drop or block
+  forever.
+- **Which guarantees come from Temporal and which are implemented in
+  application code?** Temporal: durable Workflow history/replay, durable
+  timers, `wait_condition`, updates/signals/queries, Workflow cancellation,
+  cross-Workflow signals via external handles, Activity dispatch and retry
+  scheduling, Worker concurrency options, Workflow ID policies
+  (`USE_EXISTING`/`REJECT_DUPLICATE`), Continue-As-New, at-least-once Activity
+  execution. Application code: the concurrency model (total/per-user limits,
+  queue limit, admission), the scheduler Workflow's state machine and
+  fair/FIFO policies, the permit protocol and idempotency (high-water marks),
+  release on every exit path, approval-wait slot release, step-boundary
+  scheduling, the state model and transitions, deadline checks, cancellation
+  boundaries, the race-resolution rule, event deduplication, idempotent
+  publication (SQLite key), deterministic job creation (Workflow ID + memo
+  fingerprint), structured logs, metrics/query and the experiment.
+- **What happens if the CLI crashes after submission, and how does the
+  scheduler recover or continue as new?** `create_job` is the durable
+  submission point: the CLI calls `start_workflow` with a deterministic
+  Workflow ID and `USE_EXISTING`/`REJECT_DUPLICATE`; once the Workflow is
+  started, the job is durable in Temporal history and runs independently of the
+  CLI. If the CLI crashes after `start_workflow` returns (or before it prints
+  the job ID), the job continues; a retry of `create` with the same tenant/key
+  returns the same job (memo fingerprint and original timestamps) and creates
+  no duplicate. If the CLI crashes before `start_workflow` is accepted, no job
+  exists; a retry creates it. The scheduler is a separate long-running
+  Workflow; it recovers by replay from its history and continues as new with
+  the full `SchedulerState` snapshot (config, active permits, ordered queue,
+  `next_enqueue_sequence`, `job_high_water`/`job_state`, counters, policy
+  state, job↔permit maps) when the history thresholds are reached, at the
+  `workflow.all_handlers_finished()` safe point. The Workflow ID stays the
+  same, so external handles and `get_scheduler_state` queries keep working.
+  The job Workflow re-sends permit requests/releases on replay; the scheduler
+  dedups them via per-job high-water marks.
+
 
 ### Part 2 experiments and measurements
 
@@ -1074,9 +1266,11 @@ the closed execution (see the scope boundary above).
   scheduling policy, the FIFO comparison mode, starvation protection (priority
   is carried but not interpreted, so all jobs are equal and no aging is
   needed), the scheduler metrics query/logs and the policy selection.
-- Pending Part 3 (Stage 5): the seeded load experiment (four tenants, two job
-  classes, three phases, three repetitions per policy) and
-  `docs/part3-report.md`.
+- Part 3 (Stage 5): the seeded load experiment
+  (`tests/temporal/part3_experiment.py`; four tenants, two experiment-only job
+  classes, three phases, three seeds × two policies), `docs/part3-report.md`
+  and `docs/measurements/part3-*` with per-run raw files (see "Part 3
+  experiments and measurements" above).
 - No HTTP API is provided.
 
 ```bash
@@ -1161,7 +1355,14 @@ wipe the repository's `reports/` or `data/`.
 - Job-creation idempotency relies on Temporal namespace retention of closed
   executions (see the scope boundary above).
 - Part 3 scheduling is implemented in the scheduler Workflow (round-robin fair
-  policy and FIFO comparison); the load experiment and report remain out of
-  scope for this stage. Temporal native Fairness is not used. No HTTP API is
-  provided.
+  policy and FIFO comparison); the load experiment and report are in
+  `tests/temporal/part3_experiment.py` and `docs/part3-report.md`. The
+  scheduler enforces `TOTAL_LIMIT`/`PER_USER_LIMIT` on granted/active permits
+  (`active_steps` is not a count of physically executing Activities); permits
+  are not auto-released on a timer; a hard-terminated Workflow's permit is held
+  until an operator `force_release_permit` with attestation/evidence. FIFO
+  keeps `PER_USER_LIMIT`; no weights/aging; priority is carried but not
+  interpreted. Temporal native Fairness is not used (no
+  `matching.enableFairness=true` flag; no negative control applicable). No HTTP
+  API is provided.
 

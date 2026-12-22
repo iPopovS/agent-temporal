@@ -1,0 +1,1694 @@
+{
+  "event_log": "C:\\Users\\75BD~1\\AppData\\Local\\Temp\\part3-experiment-o5bxdfya\\part3-20261222T165814Z-919854-fifo-s20261225\\events.jsonl",
+  "fault_rules": [],
+  "job_class_delays": {
+    "long": 10.0,
+    "short": 1.0
+  },
+  "job_classes": {
+    "job-090623c7b55f9f83d79060c9e16301cd": "long",
+    "job-0ac69faf6855a1953ee23695cb6bea4c": "short",
+    "job-0cae972b20313462bfb713a8893159c1": "long",
+    "job-0d4fad6ce47e79377d554f8abe2f148f": "long",
+    "job-0f1ac6902b5d5f6f110fd6c511e87783": "short",
+    "job-1a2c45ff25c1997ccbacfbd7cbef5e69": "long",
+    "job-1b3b5552fcddb2b0a7f68b22a5443802": "short",
+    "job-1d694d0757108c63bd0ccf66cf2ded5e": "short",
+    "job-1f2b84fe50b42a8840127d6debd78794": "long",
+    "job-200e03c8818e6281fc71b1b4c7880fbf": "long",
+    "job-226ad8e3ed04dff02561c9f2c2a7047b": "short",
+    "job-267ea2c4c20985a70eb1f8f43136a470": "long",
+    "job-2708ded9a82517c7602f3e7c1a4306f3": "short",
+    "job-29a4c4e47a6c536d9e617c4b034fac06": "short",
+    "job-2d1ba970b217023951facbc5ef6cc5d8": "long",
+    "job-2ef5045de518a5cb1d455f6a56b4e46e": "long",
+    "job-3267b389b2ccf7eb61a4d84179ea665b": "short",
+    "job-34d45f3f01bfa9db45678c1c7334b5c1": "short",
+    "job-3a26f18b50baa6e785520776617bfb64": "long",
+    "job-3a3f260fc62be17f90e06548b404fc71": "short",
+    "job-4379bb37f048d03fed6ddcd12290e8b3": "short",
+    "job-4484bebf26638b4ece30ebf74bef0c07": "short",
+    "job-48b50c243c0c135a61d040d0f5cd9c58": "long",
+    "job-49667b0408d8c8e47395a611aec5fd09": "long",
+    "job-5254aa9466c4220d1a127d617716fdee": "short",
+    "job-5347e2df941ec81a6573a64313abaf8f": "long",
+    "job-58a986f4926967a7f7ce848f5b749df1": "short",
+    "job-5a4a91996adf1a4d6412a8b7d0903a9f": "short",
+    "job-5ade4c56bca5084cfb569992e63a6006": "long",
+    "job-5b0a43cf20ad3be1b727842d3a9ce4d3": "short",
+    "job-5d31d357ecc356a7921a4ac242403247": "short",
+    "job-5f91ddce9fd6486311552b13f26fa5e7": "long",
+    "job-5fd284157d0056a7468ba9623f9f730e": "long",
+    "job-64146533d84d69a0eb88ef309249b8ef": "long",
+    "job-663fcb196fc9389c0df58b3ee00dd8cf": "short",
+    "job-690fd807841d580468a6234b96121665": "long",
+    "job-6a51311f8f523bfe00d002c60f4a0cba": "short",
+    "job-6b5eca787a3d136cc6331a03f12a2903": "long",
+    "job-6d4282a0e0c5de196327bc5fe532cec3": "short",
+    "job-70035da563d836a204cd35fcaa90e279": "long",
+    "job-7226483aa73a004e2a61589ba91df561": "short",
+    "job-743220652079e75a9b63b9da82034bcc": "short",
+    "job-7500332f85317f9b12002d16524c8bcf": "short",
+    "job-78cf5a8a1fee9012c4956104c3ba3085": "long",
+    "job-81fc4dcb97465a60b86f7632ce9cb011": "long",
+    "job-8d18a3ee67f3d7d905fef5d6984ebe36": "long",
+    "job-8d841eed29e2f41c8db3528ee18caded": "long",
+    "job-8fd2fe0405d1d31ae3fbc8fc2065fb53": "short",
+    "job-9070138e263ddaf32538a6e022075085": "short",
+    "job-9523b5f6142c8f788325df2070328e64": "long",
+    "job-961da4af908f74f2776e5074cee0dc4a": "short",
+    "job-96cdb7c60dfe27c0640092093adaf9a6": "long",
+    "job-9718e9a40be8bd909e02556af1b35985": "short",
+    "job-996e9cd9c4a2a80fb124f5046ae950b8": "long",
+    "job-a38a41591cac4311d3a487a07b275988": "long",
+    "job-aaa19740bb248d97378886a7e8a5361f": "short",
+    "job-ab04a4113f385c64c40bfc8537608c59": "short",
+    "job-ae45318d8b76ce7b1578ec7f792cdaca": "short",
+    "job-b14a18ff07d25d49f69d4abb3d335d79": "short",
+    "job-b7e3740d90f6d6b3296035567ad7bb55": "short",
+    "job-ba202b81835944c4e535aee560a5dea6": "long",
+    "job-bd5abdbb9028b2178afcf68bbe145311": "short",
+    "job-c2b0612b3a04f1e39346dca1033e9a96": "long",
+    "job-c46fd29023dd411d5a31bce26584c8f3": "long",
+    "job-ca7933bdc748c4037fe08c6a0481cabd": "short",
+    "job-cd6cf2836209406dd7ef7dd0ce98316f": "long",
+    "job-d160e932fbe3ead05cfc916a6e1c89c3": "long",
+    "job-d4f0c49b7ba8c7606bfc5b9c021a74d4": "long",
+    "job-daf8340132de9ed9176a2908ffc79da6": "long",
+    "job-e3a9a3540cc4f4de5e9bbb2e18075ff5": "long",
+    "job-e75acbd2001242052128a0fa616afb7d": "short",
+    "job-e8afb9a16d67d021827cb49f3a6c5b1b": "long",
+    "job-e938a860673b5d4d5dc8184d0935e5d4": "short",
+    "job-ea7d684eb92381e748fd4caebf908ed8": "long",
+    "job-ec1a3217932c18b09b598c39ccc72f88": "long",
+    "job-f0a888677ec120a9fa68dcd40458da01": "long",
+    "job-f2ddddbf6afa1b357ba1eb81e0927968": "long",
+    "job-f346f9f57e0ca3888f2025a7dbc1732f": "short",
+    "job-fa4aac5b0e090d56eca4739443a9220d": "short",
+    "job-ff4f67abda32715eb08fd98937879b49": "long"
+  },
+  "label": "part3-20261222T165814Z-919854-fifo-s20261225",
+  "scripts": [
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-0"
+      },
+      "call_id": null,
+      "job_id": "job-f2ddddbf6afa1b357ba1eb81e0927968",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-f2ddddbf6afa1b357ba1eb81e0927968",
+      "report": "deterministic report for job-f2ddddbf6afa1b357ba1eb81e0927968",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-1"
+      },
+      "call_id": null,
+      "job_id": "job-5f91ddce9fd6486311552b13f26fa5e7",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-5f91ddce9fd6486311552b13f26fa5e7",
+      "report": "deterministic report for job-5f91ddce9fd6486311552b13f26fa5e7",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-2"
+      },
+      "call_id": null,
+      "job_id": "job-6b5eca787a3d136cc6331a03f12a2903",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-6b5eca787a3d136cc6331a03f12a2903",
+      "report": "deterministic report for job-6b5eca787a3d136cc6331a03f12a2903",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-3"
+      },
+      "call_id": null,
+      "job_id": "job-b7e3740d90f6d6b3296035567ad7bb55",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-b7e3740d90f6d6b3296035567ad7bb55",
+      "report": "deterministic report for job-b7e3740d90f6d6b3296035567ad7bb55",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-4"
+      },
+      "call_id": null,
+      "job_id": "job-6a51311f8f523bfe00d002c60f4a0cba",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-6a51311f8f523bfe00d002c60f4a0cba",
+      "report": "deterministic report for job-6a51311f8f523bfe00d002c60f4a0cba",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-5"
+      },
+      "call_id": null,
+      "job_id": "job-29a4c4e47a6c536d9e617c4b034fac06",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-29a4c4e47a6c536d9e617c4b034fac06",
+      "report": "deterministic report for job-29a4c4e47a6c536d9e617c4b034fac06",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-6"
+      },
+      "call_id": null,
+      "job_id": "job-2708ded9a82517c7602f3e7c1a4306f3",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-2708ded9a82517c7602f3e7c1a4306f3",
+      "report": "deterministic report for job-2708ded9a82517c7602f3e7c1a4306f3",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-7"
+      },
+      "call_id": null,
+      "job_id": "job-0d4fad6ce47e79377d554f8abe2f148f",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-0d4fad6ce47e79377d554f8abe2f148f",
+      "report": "deterministic report for job-0d4fad6ce47e79377d554f8abe2f148f",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-8"
+      },
+      "call_id": null,
+      "job_id": "job-c2b0612b3a04f1e39346dca1033e9a96",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-c2b0612b3a04f1e39346dca1033e9a96",
+      "report": "deterministic report for job-c2b0612b3a04f1e39346dca1033e9a96",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-9"
+      },
+      "call_id": null,
+      "job_id": "job-8d18a3ee67f3d7d905fef5d6984ebe36",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-8d18a3ee67f3d7d905fef5d6984ebe36",
+      "report": "deterministic report for job-8d18a3ee67f3d7d905fef5d6984ebe36",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-10"
+      },
+      "call_id": null,
+      "job_id": "job-f346f9f57e0ca3888f2025a7dbc1732f",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-f346f9f57e0ca3888f2025a7dbc1732f",
+      "report": "deterministic report for job-f346f9f57e0ca3888f2025a7dbc1732f",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-11"
+      },
+      "call_id": null,
+      "job_id": "job-cd6cf2836209406dd7ef7dd0ce98316f",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-cd6cf2836209406dd7ef7dd0ce98316f",
+      "report": "deterministic report for job-cd6cf2836209406dd7ef7dd0ce98316f",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-12"
+      },
+      "call_id": null,
+      "job_id": "job-4484bebf26638b4ece30ebf74bef0c07",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-4484bebf26638b4ece30ebf74bef0c07",
+      "report": "deterministic report for job-4484bebf26638b4ece30ebf74bef0c07",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-13"
+      },
+      "call_id": null,
+      "job_id": "job-c46fd29023dd411d5a31bce26584c8f3",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-c46fd29023dd411d5a31bce26584c8f3",
+      "report": "deterministic report for job-c46fd29023dd411d5a31bce26584c8f3",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-14"
+      },
+      "call_id": null,
+      "job_id": "job-267ea2c4c20985a70eb1f8f43136a470",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-267ea2c4c20985a70eb1f8f43136a470",
+      "report": "deterministic report for job-267ea2c4c20985a70eb1f8f43136a470",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-15"
+      },
+      "call_id": null,
+      "job_id": "job-ff4f67abda32715eb08fd98937879b49",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-ff4f67abda32715eb08fd98937879b49",
+      "report": "deterministic report for job-ff4f67abda32715eb08fd98937879b49",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-16"
+      },
+      "call_id": null,
+      "job_id": "job-f0a888677ec120a9fa68dcd40458da01",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-f0a888677ec120a9fa68dcd40458da01",
+      "report": "deterministic report for job-f0a888677ec120a9fa68dcd40458da01",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-17"
+      },
+      "call_id": null,
+      "job_id": "job-96cdb7c60dfe27c0640092093adaf9a6",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-96cdb7c60dfe27c0640092093adaf9a6",
+      "report": "deterministic report for job-96cdb7c60dfe27c0640092093adaf9a6",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-18"
+      },
+      "call_id": null,
+      "job_id": "job-78cf5a8a1fee9012c4956104c3ba3085",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-78cf5a8a1fee9012c4956104c3ba3085",
+      "report": "deterministic report for job-78cf5a8a1fee9012c4956104c3ba3085",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-19"
+      },
+      "call_id": null,
+      "job_id": "job-5b0a43cf20ad3be1b727842d3a9ce4d3",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-5b0a43cf20ad3be1b727842d3a9ce4d3",
+      "report": "deterministic report for job-5b0a43cf20ad3be1b727842d3a9ce4d3",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-20"
+      },
+      "call_id": null,
+      "job_id": "job-9718e9a40be8bd909e02556af1b35985",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-9718e9a40be8bd909e02556af1b35985",
+      "report": "deterministic report for job-9718e9a40be8bd909e02556af1b35985",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-21"
+      },
+      "call_id": null,
+      "job_id": "job-0cae972b20313462bfb713a8893159c1",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-0cae972b20313462bfb713a8893159c1",
+      "report": "deterministic report for job-0cae972b20313462bfb713a8893159c1",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-22"
+      },
+      "call_id": null,
+      "job_id": "job-ba202b81835944c4e535aee560a5dea6",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-ba202b81835944c4e535aee560a5dea6",
+      "report": "deterministic report for job-ba202b81835944c4e535aee560a5dea6",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-23"
+      },
+      "call_id": null,
+      "job_id": "job-690fd807841d580468a6234b96121665",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-690fd807841d580468a6234b96121665",
+      "report": "deterministic report for job-690fd807841d580468a6234b96121665",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-24"
+      },
+      "call_id": null,
+      "job_id": "job-090623c7b55f9f83d79060c9e16301cd",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-090623c7b55f9f83d79060c9e16301cd",
+      "report": "deterministic report for job-090623c7b55f9f83d79060c9e16301cd",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-25"
+      },
+      "call_id": null,
+      "job_id": "job-34d45f3f01bfa9db45678c1c7334b5c1",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-34d45f3f01bfa9db45678c1c7334b5c1",
+      "report": "deterministic report for job-34d45f3f01bfa9db45678c1c7334b5c1",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-26"
+      },
+      "call_id": null,
+      "job_id": "job-e8afb9a16d67d021827cb49f3a6c5b1b",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-e8afb9a16d67d021827cb49f3a6c5b1b",
+      "report": "deterministic report for job-e8afb9a16d67d021827cb49f3a6c5b1b",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-27"
+      },
+      "call_id": null,
+      "job_id": "job-e3a9a3540cc4f4de5e9bbb2e18075ff5",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-e3a9a3540cc4f4de5e9bbb2e18075ff5",
+      "report": "deterministic report for job-e3a9a3540cc4f4de5e9bbb2e18075ff5",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-28"
+      },
+      "call_id": null,
+      "job_id": "job-4379bb37f048d03fed6ddcd12290e8b3",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-4379bb37f048d03fed6ddcd12290e8b3",
+      "report": "deterministic report for job-4379bb37f048d03fed6ddcd12290e8b3",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-29"
+      },
+      "call_id": null,
+      "job_id": "job-49667b0408d8c8e47395a611aec5fd09",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-49667b0408d8c8e47395a611aec5fd09",
+      "report": "deterministic report for job-49667b0408d8c8e47395a611aec5fd09",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-30"
+      },
+      "call_id": null,
+      "job_id": "job-e75acbd2001242052128a0fa616afb7d",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-e75acbd2001242052128a0fa616afb7d",
+      "report": "deterministic report for job-e75acbd2001242052128a0fa616afb7d",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-31"
+      },
+      "call_id": null,
+      "job_id": "job-3267b389b2ccf7eb61a4d84179ea665b",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-3267b389b2ccf7eb61a4d84179ea665b",
+      "report": "deterministic report for job-3267b389b2ccf7eb61a4d84179ea665b",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-32"
+      },
+      "call_id": null,
+      "job_id": "job-fa4aac5b0e090d56eca4739443a9220d",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-fa4aac5b0e090d56eca4739443a9220d",
+      "report": "deterministic report for job-fa4aac5b0e090d56eca4739443a9220d",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-33"
+      },
+      "call_id": null,
+      "job_id": "job-5254aa9466c4220d1a127d617716fdee",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-5254aa9466c4220d1a127d617716fdee",
+      "report": "deterministic report for job-5254aa9466c4220d1a127d617716fdee",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-34"
+      },
+      "call_id": null,
+      "job_id": "job-9070138e263ddaf32538a6e022075085",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-9070138e263ddaf32538a6e022075085",
+      "report": "deterministic report for job-9070138e263ddaf32538a6e022075085",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-35"
+      },
+      "call_id": null,
+      "job_id": "job-743220652079e75a9b63b9da82034bcc",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-743220652079e75a9b63b9da82034bcc",
+      "report": "deterministic report for job-743220652079e75a9b63b9da82034bcc",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-36"
+      },
+      "call_id": null,
+      "job_id": "job-7226483aa73a004e2a61589ba91df561",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-7226483aa73a004e2a61589ba91df561",
+      "report": "deterministic report for job-7226483aa73a004e2a61589ba91df561",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-37"
+      },
+      "call_id": null,
+      "job_id": "job-b14a18ff07d25d49f69d4abb3d335d79",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-b14a18ff07d25d49f69d4abb3d335d79",
+      "report": "deterministic report for job-b14a18ff07d25d49f69d4abb3d335d79",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-38"
+      },
+      "call_id": null,
+      "job_id": "job-5d31d357ecc356a7921a4ac242403247",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-5d31d357ecc356a7921a4ac242403247",
+      "report": "deterministic report for job-5d31d357ecc356a7921a4ac242403247",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-39"
+      },
+      "call_id": null,
+      "job_id": "job-1b3b5552fcddb2b0a7f68b22a5443802",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-1b3b5552fcddb2b0a7f68b22a5443802",
+      "report": "deterministic report for job-1b3b5552fcddb2b0a7f68b22a5443802",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-40"
+      },
+      "call_id": null,
+      "job_id": "job-ab04a4113f385c64c40bfc8537608c59",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-ab04a4113f385c64c40bfc8537608c59",
+      "report": "deterministic report for job-ab04a4113f385c64c40bfc8537608c59",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-41"
+      },
+      "call_id": null,
+      "job_id": "job-a38a41591cac4311d3a487a07b275988",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-a38a41591cac4311d3a487a07b275988",
+      "report": "deterministic report for job-a38a41591cac4311d3a487a07b275988",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-42"
+      },
+      "call_id": null,
+      "job_id": "job-bd5abdbb9028b2178afcf68bbe145311",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-bd5abdbb9028b2178afcf68bbe145311",
+      "report": "deterministic report for job-bd5abdbb9028b2178afcf68bbe145311",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-43"
+      },
+      "call_id": null,
+      "job_id": "job-5fd284157d0056a7468ba9623f9f730e",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-5fd284157d0056a7468ba9623f9f730e",
+      "report": "deterministic report for job-5fd284157d0056a7468ba9623f9f730e",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-44"
+      },
+      "call_id": null,
+      "job_id": "job-aaa19740bb248d97378886a7e8a5361f",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-aaa19740bb248d97378886a7e8a5361f",
+      "report": "deterministic report for job-aaa19740bb248d97378886a7e8a5361f",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-45"
+      },
+      "call_id": null,
+      "job_id": "job-ca7933bdc748c4037fe08c6a0481cabd",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-ca7933bdc748c4037fe08c6a0481cabd",
+      "report": "deterministic report for job-ca7933bdc748c4037fe08c6a0481cabd",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-46"
+      },
+      "call_id": null,
+      "job_id": "job-d4f0c49b7ba8c7606bfc5b9c021a74d4",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-d4f0c49b7ba8c7606bfc5b9c021a74d4",
+      "report": "deterministic report for job-d4f0c49b7ba8c7606bfc5b9c021a74d4",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-47"
+      },
+      "call_id": null,
+      "job_id": "job-200e03c8818e6281fc71b1b4c7880fbf",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-200e03c8818e6281fc71b1b4c7880fbf",
+      "report": "deterministic report for job-200e03c8818e6281fc71b1b4c7880fbf",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-48"
+      },
+      "call_id": null,
+      "job_id": "job-8d841eed29e2f41c8db3528ee18caded",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-8d841eed29e2f41c8db3528ee18caded",
+      "report": "deterministic report for job-8d841eed29e2f41c8db3528ee18caded",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-49"
+      },
+      "call_id": null,
+      "job_id": "job-0ac69faf6855a1953ee23695cb6bea4c",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-0ac69faf6855a1953ee23695cb6bea4c",
+      "report": "deterministic report for job-0ac69faf6855a1953ee23695cb6bea4c",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-50"
+      },
+      "call_id": null,
+      "job_id": "job-1f2b84fe50b42a8840127d6debd78794",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-1f2b84fe50b42a8840127d6debd78794",
+      "report": "deterministic report for job-1f2b84fe50b42a8840127d6debd78794",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-51"
+      },
+      "call_id": null,
+      "job_id": "job-3a3f260fc62be17f90e06548b404fc71",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-3a3f260fc62be17f90e06548b404fc71",
+      "report": "deterministic report for job-3a3f260fc62be17f90e06548b404fc71",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-52"
+      },
+      "call_id": null,
+      "job_id": "job-961da4af908f74f2776e5074cee0dc4a",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-961da4af908f74f2776e5074cee0dc4a",
+      "report": "deterministic report for job-961da4af908f74f2776e5074cee0dc4a",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-53"
+      },
+      "call_id": null,
+      "job_id": "job-2d1ba970b217023951facbc5ef6cc5d8",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-2d1ba970b217023951facbc5ef6cc5d8",
+      "report": "deterministic report for job-2d1ba970b217023951facbc5ef6cc5d8",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-54"
+      },
+      "call_id": null,
+      "job_id": "job-daf8340132de9ed9176a2908ffc79da6",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-daf8340132de9ed9176a2908ffc79da6",
+      "report": "deterministic report for job-daf8340132de9ed9176a2908ffc79da6",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-55"
+      },
+      "call_id": null,
+      "job_id": "job-9523b5f6142c8f788325df2070328e64",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-9523b5f6142c8f788325df2070328e64",
+      "report": "deterministic report for job-9523b5f6142c8f788325df2070328e64",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-56"
+      },
+      "call_id": null,
+      "job_id": "job-996e9cd9c4a2a80fb124f5046ae950b8",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-996e9cd9c4a2a80fb124f5046ae950b8",
+      "report": "deterministic report for job-996e9cd9c4a2a80fb124f5046ae950b8",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-57"
+      },
+      "call_id": null,
+      "job_id": "job-64146533d84d69a0eb88ef309249b8ef",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-64146533d84d69a0eb88ef309249b8ef",
+      "report": "deterministic report for job-64146533d84d69a0eb88ef309249b8ef",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-58"
+      },
+      "call_id": null,
+      "job_id": "job-81fc4dcb97465a60b86f7632ce9cb011",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-81fc4dcb97465a60b86f7632ce9cb011",
+      "report": "deterministic report for job-81fc4dcb97465a60b86f7632ce9cb011",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-59"
+      },
+      "call_id": null,
+      "job_id": "job-d160e932fbe3ead05cfc916a6e1c89c3",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-d160e932fbe3ead05cfc916a6e1c89c3",
+      "report": "deterministic report for job-d160e932fbe3ead05cfc916a6e1c89c3",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-60"
+      },
+      "call_id": null,
+      "job_id": "job-48b50c243c0c135a61d040d0f5cd9c58",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-48b50c243c0c135a61d040d0f5cd9c58",
+      "report": "deterministic report for job-48b50c243c0c135a61d040d0f5cd9c58",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-61"
+      },
+      "call_id": null,
+      "job_id": "job-3a26f18b50baa6e785520776617bfb64",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-3a26f18b50baa6e785520776617bfb64",
+      "report": "deterministic report for job-3a26f18b50baa6e785520776617bfb64",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-62"
+      },
+      "call_id": null,
+      "job_id": "job-663fcb196fc9389c0df58b3ee00dd8cf",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-663fcb196fc9389c0df58b3ee00dd8cf",
+      "report": "deterministic report for job-663fcb196fc9389c0df58b3ee00dd8cf",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-63"
+      },
+      "call_id": null,
+      "job_id": "job-ea7d684eb92381e748fd4caebf908ed8",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-ea7d684eb92381e748fd4caebf908ed8",
+      "report": "deterministic report for job-ea7d684eb92381e748fd4caebf908ed8",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-64"
+      },
+      "call_id": null,
+      "job_id": "job-7500332f85317f9b12002d16524c8bcf",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-7500332f85317f9b12002d16524c8bcf",
+      "report": "deterministic report for job-7500332f85317f9b12002d16524c8bcf",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-65"
+      },
+      "call_id": null,
+      "job_id": "job-8fd2fe0405d1d31ae3fbc8fc2065fb53",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-8fd2fe0405d1d31ae3fbc8fc2065fb53",
+      "report": "deterministic report for job-8fd2fe0405d1d31ae3fbc8fc2065fb53",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-66"
+      },
+      "call_id": null,
+      "job_id": "job-58a986f4926967a7f7ce848f5b749df1",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-58a986f4926967a7f7ce848f5b749df1",
+      "report": "deterministic report for job-58a986f4926967a7f7ce848f5b749df1",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-67"
+      },
+      "call_id": null,
+      "job_id": "job-5a4a91996adf1a4d6412a8b7d0903a9f",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-5a4a91996adf1a4d6412a8b7d0903a9f",
+      "report": "deterministic report for job-5a4a91996adf1a4d6412a8b7d0903a9f",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-68"
+      },
+      "call_id": null,
+      "job_id": "job-ae45318d8b76ce7b1578ec7f792cdaca",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-ae45318d8b76ce7b1578ec7f792cdaca",
+      "report": "deterministic report for job-ae45318d8b76ce7b1578ec7f792cdaca",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-69"
+      },
+      "call_id": null,
+      "job_id": "job-ec1a3217932c18b09b598c39ccc72f88",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-ec1a3217932c18b09b598c39ccc72f88",
+      "report": "deterministic report for job-ec1a3217932c18b09b598c39ccc72f88",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-70"
+      },
+      "call_id": null,
+      "job_id": "job-6d4282a0e0c5de196327bc5fe532cec3",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-6d4282a0e0c5de196327bc5fe532cec3",
+      "report": "deterministic report for job-6d4282a0e0c5de196327bc5fe532cec3",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-71"
+      },
+      "call_id": null,
+      "job_id": "job-1d694d0757108c63bd0ccf66cf2ded5e",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-1d694d0757108c63bd0ccf66cf2ded5e",
+      "report": "deterministic report for job-1d694d0757108c63bd0ccf66cf2ded5e",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-72"
+      },
+      "call_id": null,
+      "job_id": "job-0f1ac6902b5d5f6f110fd6c511e87783",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-0f1ac6902b5d5f6f110fd6c511e87783",
+      "report": "deterministic report for job-0f1ac6902b5d5f6f110fd6c511e87783",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-73"
+      },
+      "call_id": null,
+      "job_id": "job-e938a860673b5d4d5dc8184d0935e5d4",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-e938a860673b5d4d5dc8184d0935e5d4",
+      "report": "deterministic report for job-e938a860673b5d4d5dc8184d0935e5d4",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-74"
+      },
+      "call_id": null,
+      "job_id": "job-1a2c45ff25c1997ccbacfbd7cbef5e69",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-1a2c45ff25c1997ccbacfbd7cbef5e69",
+      "report": "deterministic report for job-1a2c45ff25c1997ccbacfbd7cbef5e69",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-75"
+      },
+      "call_id": null,
+      "job_id": "job-70035da563d836a204cd35fcaa90e279",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-70035da563d836a204cd35fcaa90e279",
+      "report": "deterministic report for job-70035da563d836a204cd35fcaa90e279",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-76"
+      },
+      "call_id": null,
+      "job_id": "job-5347e2df941ec81a6573a64313abaf8f",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-5347e2df941ec81a6573a64313abaf8f",
+      "report": "deterministic report for job-5347e2df941ec81a6573a64313abaf8f",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-77"
+      },
+      "call_id": null,
+      "job_id": "job-226ad8e3ed04dff02561c9f2c2a7047b",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-226ad8e3ed04dff02561c9f2c2a7047b",
+      "report": "deterministic report for job-226ad8e3ed04dff02561c9f2c2a7047b",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-78"
+      },
+      "call_id": null,
+      "job_id": "job-2ef5045de518a5cb1d455f6a56b4e46e",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-2ef5045de518a5cb1d455f6a56b4e46e",
+      "report": "deterministic report for job-2ef5045de518a5cb1d455f6a56b4e46e",
+      "step_number": 1,
+      "tool_name": ""
+    },
+    {
+      "action": "tool",
+      "arguments": {
+        "query": "q-79"
+      },
+      "call_id": null,
+      "job_id": "job-5ade4c56bca5084cfb569992e63a6006",
+      "report": null,
+      "step_number": 0,
+      "tool_name": "search"
+    },
+    {
+      "action": "complete",
+      "arguments": {},
+      "call_id": null,
+      "job_id": "job-5ade4c56bca5084cfb569992e63a6006",
+      "report": "deterministic report for job-5ade4c56bca5084cfb569992e63a6006",
+      "step_number": 1,
+      "tool_name": ""
+    }
+  ],
+  "tool_results": []
+}

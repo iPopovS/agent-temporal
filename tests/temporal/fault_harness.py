@@ -434,6 +434,11 @@ class Harness:
     # Optional per-job gates for the fake ``decide_next_action`` Activity.
     # Test-scoped only (in-process); never serialized to a Worker config.
     gates: dict[str, asyncio.Event] = field(default_factory=dict)
+    # Experiment-only job classes and per-class step delays (seconds). The
+    # fake ``decide_next_action`` sleeps for the class delay; empty maps are a
+    # no-op, so existing tests are unchanged.
+    job_classes: dict[str, str] = field(default_factory=dict)
+    job_class_delays: dict[str, float] = field(default_factory=dict)
 
     @classmethod
     def from_config(cls, payload: dict[str, Any]) -> Harness:
@@ -442,12 +447,22 @@ class Harness:
             (item["job_id"], int(item["step_number"])): str(item["content"])
             for item in payload.get("tool_results", [])
         }
+        job_classes = {
+            str(key): str(value)
+            for key, value in (payload.get("job_classes") or {}).items()
+        }
+        job_class_delays = {
+            str(key): float(value)
+            for key, value in (payload.get("job_class_delays") or {}).items()
+        }
         return cls(
             scripts=DecisionScripts.from_list(payload.get("scripts", [])),
             plan=FaultPlan.from_list(payload.get("fault_rules", [])),
             recorder=EventRecorder(Path(event_log) if event_log else None),
             tool_results=tool_results,
             label=str(payload.get("label", "")),
+            job_classes=job_classes,
+            job_class_delays=job_class_delays,
         )
 
     def config_dict(self) -> dict[str, Any]:
@@ -466,6 +481,8 @@ class Harness:
                 }
                 for (job_id, step_number), content in self.tool_results.items()
             ],
+            "job_classes": dict(self.job_classes),
+            "job_class_delays": dict(self.job_class_delays),
         }
 
 
@@ -562,6 +579,11 @@ def build_fake_activities(harness: Harness) -> list[Any]:
         )
         try:
             await apply_rule(rule)
+            class_delay = harness.job_class_delays.get(
+                harness.job_classes.get(input.job_id, ""), 0.0
+            )
+            if class_delay > 0:
+                await asyncio.sleep(class_delay)
             gate = harness.gates.get(input.job_id)
             if gate is not None:
                 await gate.wait()
@@ -1037,6 +1059,8 @@ def spawn_worker_process(
     ready_file: Path | None = None,
     role: str = "both",
     log_file: Path | None = None,
+    max_concurrent_activities: int | None = None,
+    max_concurrent_workflow_tasks: int | None = None,
 ) -> subprocess.Popen:
     """Launch ``tests/temporal/worker_process.py`` as a separate process.
 
@@ -1066,6 +1090,13 @@ def spawn_worker_process(
         command += ["--ready-file", str(ready_file)]
     if log_file is not None:
         command += ["--log-file", str(log_file)]
+    if max_concurrent_activities is not None:
+        command += ["--max-concurrent-activities", str(max_concurrent_activities)]
+    if max_concurrent_workflow_tasks is not None:
+        command += [
+            "--max-concurrent-workflow-tasks",
+            str(max_concurrent_workflow_tasks),
+        ]
     return subprocess.Popen(command)
 
 
