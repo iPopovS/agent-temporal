@@ -20,9 +20,11 @@ test storage paths.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import dataclasses
 import inspect
 import json
+import logging
 import os
 import sqlite3
 import subprocess
@@ -34,12 +36,14 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from types import TracebackType
+from typing import Any, Self
 from urllib.parse import urlparse
 from urllib.request import url2pathname
 
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
+from temporalio.worker import Worker
 
 from openviking_agent.temporal.activities import (
     publish_report,
@@ -65,9 +69,12 @@ from openviking_agent.temporal.models import (
     PublishResult,
     ReportInput,
     ReportRef,
+    SchedulerConfig,
+    SchedulerStateView,
     ToolInput,
     ToolResult,
 )
+from openviking_agent.temporal.scheduler import SchedulerWorkflow, ensure_scheduler
 from openviking_agent.temporal.workflows import AgentJobWorkflow
 
 # Fault actions. ``error`` raises an ApplicationError before doing any work,
@@ -424,6 +431,9 @@ class Harness:
     recorder: EventRecorder = field(default_factory=EventRecorder)
     tool_results: dict[tuple[str, int], str] = field(default_factory=dict)
     label: str = ""
+    # Optional per-job gates for the fake ``decide_next_action`` Activity.
+    # Test-scoped only (in-process); never serialized to a Worker config.
+    gates: dict[str, asyncio.Event] = field(default_factory=dict)
 
     @classmethod
     def from_config(cls, payload: dict[str, Any]) -> Harness:
@@ -552,6 +562,9 @@ def build_fake_activities(harness: Harness) -> list[Any]:
         )
         try:
             await apply_rule(rule)
+            gate = harness.gates.get(input.job_id)
+            if gate is not None:
+                await gate.wait()
             if input.approval_granted and input.pending_draft is not None:
                 result = DecisionResult(
                     decision=Decision(
@@ -1295,4 +1308,529 @@ def publication_rows(db_path: Path) -> list[dict[str, str]]:
         }
         for row in rows
     ]
+
+
+
+# ---------------------------------------------------------------------------
+# Part 3: scheduler/slot recording harness
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class SchedulerSample:
+    """One timestamped snapshot of the scheduler ``get_scheduler_state`` query.
+
+    ``active_total``/``active_by_user`` are granted/active permits (the
+    scheduler's "active steps"), not a count of physically executing
+    Activities. The executing-Activity counts are derived separately from the
+    fake Activity recorder (:meth:`Part3Harness.max_executing_activities`).
+    """
+
+    timestamp: float
+    active_total: int
+    active_by_user: dict[str, int]
+    queue_length: int
+    oldest_queued_age_seconds: float | None
+    active_permits: tuple[str, ...]
+    queued: tuple[str, ...]
+    grants_total: int
+    released_total: int
+    rejected_total: int
+    completed_jobs_total: int
+    max_active_total: int
+    max_active_by_user: dict[str, int]
+    max_queue_length: int
+    max_wait_seconds: float
+    max_observed_queue_age_seconds: float
+    wait_seconds_by_user: dict[str, float]
+    permit_held_seconds_by_user: dict[str, float]
+    max_permit_held_seconds: float
+    policy: str
+
+
+@dataclass(frozen=True)
+class SlotEvent:
+    """One scheduler structured-log event with a wall-clock timestamp.
+
+    The scheduler emits these synchronously in grant/release/reject order, so
+    the list order is the dispatch order. ``wait_seconds`` and the counters
+    come from the scheduler's ``workflow.now()``; ``timestamp`` is the test
+    process wall clock used to order slot events against Activity records.
+    """
+
+    timestamp: float
+    event: str
+    workflow_id: str | None
+    workflow_run_id: str | None
+    job_id: str | None
+    tenant_id: str | None
+    step_number: int | None
+    permit_id: str | None
+    policy: str | None
+    reason: str | None
+    admission_state: str | None
+    queue_length: int | None
+    active_total: int | None
+    active_by_user: dict[str, int]
+    queue_position: int | None
+    wait_seconds: float | None
+    priority: int | None
+    raw: dict[str, Any]
+
+
+class SchedulerLogHandler(logging.Handler):
+    """Capture scheduler structured logs (``component="scheduler"``)."""
+
+    def __init__(
+        self,
+        events: list[SlotEvent],
+        *,
+        scheduler_id: str | None = None,
+    ) -> None:
+        super().__init__(level=logging.INFO)
+        self.events = events
+        self.scheduler_id = scheduler_id
+
+    def emit(self, record: logging.LogRecord) -> None:
+        if record.name != "temporalio.workflow":
+            return
+        try:
+            payload = json.loads(record.getMessage())
+        except (ValueError, TypeError):
+            return
+        if not isinstance(payload, dict):
+            return
+        if payload.get("component") != "scheduler":
+            return
+        if (
+            self.scheduler_id is not None
+            and payload.get("workflow_id") != self.scheduler_id
+        ):
+            return
+        self.events.append(
+            SlotEvent(
+                timestamp=time.time(),
+                event=str(payload.get("event", "")),
+                workflow_id=payload.get("workflow_id"),
+                workflow_run_id=payload.get("workflow_run_id"),
+                job_id=payload.get("job_id"),
+                tenant_id=payload.get("tenant_id"),
+                step_number=payload.get("step_number"),
+                permit_id=payload.get("permit_id"),
+                policy=payload.get("policy"),
+                reason=payload.get("reason"),
+                admission_state=payload.get("admission_state"),
+                queue_length=payload.get("queue_length"),
+                active_total=payload.get("active_total"),
+                active_by_user=dict(payload.get("active_by_user") or {}),
+                queue_position=payload.get("queue_position"),
+                wait_seconds=payload.get("wait_seconds"),
+                priority=payload.get("priority"),
+                raw=payload,
+            )
+        )
+
+
+
+class Part3Harness:
+    """Test-only Part 3 harness: scheduler sampling, slot events, Activity overlap.
+
+    Wraps a :class:`Harness` (deterministic fake Activities and the attempt
+    recorder) and records:
+
+    - timestamped scheduler query samples (active permits, queue length,
+      oldest queued age, counters);
+    - scheduler structured log events (slot granted/released, admission
+      deferred/rejected, duplicate request/release, late request, ...);
+    - executing-Activity intervals derived from the fake Activity recorder.
+
+    Fault injection remains test-scoped: the wrapped ``Harness`` has an empty
+    ``FaultPlan`` unless the test explicitly supplies one, and no environment
+    variable enables it. The harness never touches the repository's
+    ``reports/`` or ``data/`` directories; tests isolate storage with the
+    ``storage_env`` fixture.
+    """
+
+    def __init__(
+        self,
+        *,
+        harness: Harness | None = None,
+        config: SchedulerConfig | None = None,
+        sample_interval: float = 0.05,
+    ) -> None:
+        self.harness = harness or Harness()
+        self.config = config or SchedulerConfig()
+        self.sample_interval = sample_interval
+        self.samples: list[SchedulerSample] = []
+        self.slot_events: list[SlotEvent] = []
+        self.scheduler_id: str | None = None
+        self.task_queue: str | None = None
+        self._client: Any = None
+        self._sampler: asyncio.Task[None] | None = None
+        self._log_handler: SchedulerLogHandler | None = None
+        self._logger: logging.Logger | None = None
+        self._previous_level: int | None = None
+
+    async def __aenter__(self) -> Self:
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
+        await self.stop()
+
+    async def start(
+        self,
+        client: Any,
+        task_queue: str,
+        config: SchedulerConfig | None = None,
+        *,
+        scheduler_id: str | None = None,
+    ) -> str:
+        """Attach the log handler, start/reuse the scheduler and sample it."""
+        self._client = client
+        self.task_queue = task_queue
+        if config is not None:
+            self.config = config
+        self._logger = logging.getLogger("temporalio.workflow")
+        self._previous_level = self._logger.level
+        if self._logger.level == logging.NOTSET or self._logger.level > logging.INFO:
+            self._logger.setLevel(logging.INFO)
+        self._log_handler = SchedulerLogHandler(self.slot_events)
+        self._logger.addHandler(self._log_handler)
+        try:
+            scheduler = await ensure_scheduler(
+                client,
+                self.config,
+                task_queue=task_queue,
+                scheduler_id=scheduler_id,
+            )
+        except Exception:
+            self._detach_log_handler()
+            raise
+        self.scheduler_id = scheduler.id
+        self._log_handler.scheduler_id = scheduler.id
+        self._sampler = asyncio.create_task(self._sample_loop())
+        return scheduler.id
+
+    async def stop(self) -> None:
+        """Stop sampling and detach the scheduler log handler (idempotent)."""
+        if self._sampler is not None:
+            self._sampler.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await self._sampler
+            self._sampler = None
+        self._detach_log_handler()
+
+    def _detach_log_handler(self) -> None:
+        if self._logger is not None and self._log_handler is not None:
+            self._logger.removeHandler(self._log_handler)
+            if self._previous_level is not None:
+                self._logger.setLevel(self._previous_level)
+        self._log_handler = None
+        self._logger = None
+        self._previous_level = None
+
+
+    async def _sample_loop(self) -> None:
+        while True:
+            with contextlib.suppress(Exception):
+                await self.sample_now()
+            await asyncio.sleep(self.sample_interval)
+
+    async def sample_now(self) -> SchedulerSample:
+        """Query the scheduler once and record a timestamped sample."""
+        assert self._client is not None and self.scheduler_id is not None
+        view = await self._client.get_workflow_handle(self.scheduler_id).query(
+            SchedulerWorkflow.get_scheduler_state
+        )
+        sample = SchedulerSample(
+            timestamp=time.time(),
+            active_total=view.active_total,
+            active_by_user=dict(view.active_by_user),
+            queue_length=view.queue_length,
+            oldest_queued_age_seconds=view.oldest_queued_age_seconds,
+            active_permits=tuple(p.permit_id for p in view.active_permits),
+            queued=tuple(q.permit_id for q in view.queued),
+            grants_total=view.counters.grants_total,
+            released_total=view.counters.released_total,
+            rejected_total=view.counters.rejected_total,
+            completed_jobs_total=view.counters.completed_jobs_total,
+            max_active_total=view.counters.max_active_total,
+            max_active_by_user=dict(view.counters.max_active_by_user),
+            max_queue_length=view.counters.max_queue_length,
+            max_wait_seconds=view.counters.max_wait_seconds,
+            max_observed_queue_age_seconds=(
+                view.counters.max_observed_queue_age_seconds
+            ),
+            wait_seconds_by_user=dict(view.counters.wait_seconds_by_user),
+            permit_held_seconds_by_user=dict(
+                view.counters.permit_held_seconds_by_user
+            ),
+            max_permit_held_seconds=view.counters.max_permit_held_seconds,
+            policy=view.config.policy,
+        )
+        self.samples.append(sample)
+        return sample
+
+    async def view(self) -> SchedulerStateView:
+        """Return the current scheduler query snapshot."""
+        assert self._client is not None and self.scheduler_id is not None
+        return await self._client.get_workflow_handle(self.scheduler_id).query(
+            SchedulerWorkflow.get_scheduler_state
+        )
+
+    async def view_where(self, predicate: Any) -> SchedulerStateView | None:
+        """Return the scheduler view when ``predicate(view)`` is truthy."""
+        view = await self.view()
+        return view if predicate(view) else None
+
+
+    # --- recorded scheduler/slot metrics ---
+
+    def max_active_steps(self) -> int:
+        """Maximum sampled granted/active permits (the scheduler's active steps)."""
+        return max((sample.active_total for sample in self.samples), default=0)
+
+    def max_active_steps_by_user(self) -> dict[str, int]:
+        """Maximum sampled active permits per tenant."""
+        result: dict[str, int] = {}
+        for sample in self.samples:
+            for tenant, count in sample.active_by_user.items():
+                result[tenant] = max(result.get(tenant, 0), count)
+        return result
+
+    def max_queue_length(self) -> int:
+        """Maximum sampled pending permit-request queue length."""
+        return max((sample.queue_length for sample in self.samples), default=0)
+
+    def max_oldest_queued_age_seconds(self) -> float:
+        """Maximum sampled age of the oldest queued request."""
+        return max(
+            (
+                sample.oldest_queued_age_seconds or 0.0
+                for sample in self.samples
+            ),
+            default=0.0,
+        )
+
+    def slot_events_of(self, event: str) -> list[SlotEvent]:
+        """Scheduler slot events of one type, in log (dispatch) order."""
+        return [item for item in self.slot_events if item.event == event]
+
+    def grant_order(self) -> list[tuple[str, int]]:
+        """``(job_id, step_number)`` in scheduler grant order."""
+        return [
+            (item.job_id, item.step_number)
+            for item in self.slot_events
+            if item.event == "slot_granted"
+            and item.job_id is not None
+            and item.step_number is not None
+        ]
+
+    def grants_by_user(self) -> dict[str, int]:
+        """Grant count per tenant from the recorded slot events."""
+        counts: dict[str, int] = {}
+        for item in self.slot_events:
+            if item.event == "slot_granted" and item.tenant_id:
+                counts[item.tenant_id] = counts.get(item.tenant_id, 0) + 1
+        return counts
+
+    def admission_outcomes(self) -> dict[str, int]:
+        """Counts of recorded admission outcomes (grant/defer/reject)."""
+        counts: dict[str, int] = {}
+        for item in self.slot_events:
+            if item.event in (
+                "slot_granted",
+                "admission_deferred",
+                "permit_rejected",
+            ):
+                counts[item.event] = counts.get(item.event, 0) + 1
+        return counts
+
+    def events_for_job(self, job_id: str) -> list[SlotEvent]:
+        """All recorded scheduler slot events for one job, in order."""
+        return [item for item in self.slot_events if item.job_id == job_id]
+
+
+    # --- actually executing Activities (from the fake Activity recorder) ---
+
+    def activity_intervals(
+        self,
+    ) -> list[tuple[float, float, str, str, str | None, int | None]]:
+        """Return ``(start, end, job_id, activity, activity_id, attempt)``.
+
+        An Activity attempt that has not ended yet has ``end = inf``. The
+        intervals are derived from the harness ``started`` and
+        ``completed``/``failed``/``cancelled`` records, so they measure
+        physically executing Activities separately from the scheduler's
+        granted/active permits.
+        """
+        starts: dict[tuple[str, str, str | None, int | None], float] = {}
+        ends: dict[tuple[str, str, str | None, int | None], float] = {}
+        for record in self.harness.recorder.events:
+            if record.activity_id is None or record.job_id is None:
+                continue
+            key = (
+                record.job_id,
+                record.activity,
+                record.activity_id,
+                record.attempt,
+            )
+            if record.event == "started":
+                starts[key] = record.timestamp
+            elif record.event in ("completed", "failed", "cancelled"):
+                ends[key] = record.timestamp
+        intervals: list[tuple[float, float, str, str, str | None, int | None]] = []
+        for key, start in starts.items():
+            job_id, activity_name, activity_id, attempt = key
+            intervals.append(
+                (
+                    start,
+                    ends.get(key, float("inf")),
+                    job_id,
+                    activity_name,
+                    activity_id,
+                    attempt,
+                )
+            )
+        return intervals
+
+    def max_executing_activities(self) -> int:
+        """Maximum number of overlapping executing Activity attempts."""
+        intervals = self.activity_intervals()
+        max_count = 0
+        for start, _, _, _, _, _ in intervals:
+            count = sum(
+                1 for other_start, other_end, _, _, _, _ in intervals
+                if other_start <= start < other_end
+            )
+            max_count = max(max_count, count)
+        return max_count
+
+    def max_executing_activities_by_tenant(
+        self, tenant_by_job: dict[str, str]
+    ) -> dict[str, int]:
+        """Maximum overlapping executing Activity attempts per tenant."""
+        intervals = self.activity_intervals()
+        result: dict[str, int] = {}
+        for start, _, _, _, _, _ in intervals:
+            active_jobs = [
+                job_id
+                for other_start, other_end, job_id, _, _, _ in intervals
+                if other_start <= start < other_end
+            ]
+            per_tenant: dict[str, int] = {}
+            for job_id in active_jobs:
+                tenant = tenant_by_job.get(job_id)
+                if tenant is not None:
+                    per_tenant[tenant] = per_tenant.get(tenant, 0) + 1
+            for tenant, count in per_tenant.items():
+                result[tenant] = max(result.get(tenant, 0), count)
+        return result
+
+    def activity_execution_seconds_by_tenant(
+        self, tenant_by_job: dict[str, str]
+    ) -> dict[str, float]:
+        """Sum of Activity attempt durations per tenant (wall clock)."""
+        totals: dict[str, float] = {}
+        for start, end, job_id, _, _, _ in self.activity_intervals():
+            if end == float("inf"):
+                continue
+            tenant = tenant_by_job.get(job_id)
+            if tenant is None:
+                continue
+            totals[tenant] = totals.get(tenant, 0.0) + max(0.0, end - start)
+        return totals
+
+    def activity_execution_seconds_by_job(self) -> dict[str, float]:
+        """Sum of Activity attempt durations per job (wall clock)."""
+        totals: dict[str, float] = {}
+        for start, end, job_id, _, _, _ in self.activity_intervals():
+            if end == float("inf"):
+                continue
+            totals[job_id] = totals.get(job_id, 0.0) + max(0.0, end - start)
+        return totals
+
+
+
+@dataclass(frozen=True)
+class WorkerConcurrency:
+    """Per-Worker concurrency safety-net settings for a Part 3 test Worker."""
+
+    max_concurrent_activities: int
+    max_concurrent_workflow_tasks: int
+
+
+def part3_worker_concurrency(
+    total_limit: int,
+    *,
+    max_concurrent_activities: int | None = None,
+    max_concurrent_workflow_tasks: int | None = None,
+) -> WorkerConcurrency:
+    """Return Worker safety-net settings with ``max_concurrent_activities >= total_limit``.
+
+    The scheduler Workflow enforces ``total_limit``/``per_user_limit``; the
+    Worker settings are only a local safety net. The experiment/test harness
+    must not make the Worker the unintended bottleneck, so
+    ``max_concurrent_activities`` is at least ``total_limit`` and
+    ``max_concurrent_workflow_tasks`` is at least ``max(100, total_limit * 4)``.
+    """
+    activities = max(total_limit, max_concurrent_activities or 0)
+    workflow_tasks = max(
+        100, total_limit * 4, max_concurrent_workflow_tasks or 0
+    )
+    return WorkerConcurrency(
+        max_concurrent_activities=activities,
+        max_concurrent_workflow_tasks=workflow_tasks,
+    )
+
+
+def part3_worker(
+    client: Any,
+    task_queue: str,
+    harness: Harness,
+    *,
+    total_limit: int,
+    workflows: list[Any] | None = None,
+    activities: list[Any] | None = None,
+    max_concurrent_activities: int | None = None,
+    max_concurrent_workflow_tasks: int | None = None,
+    **kwargs: Any,
+) -> Worker:
+    """Build a test Worker with the scheduler Workflow and safety-net limits.
+
+    ``SchedulerWorkflow`` is always registered so the scheduler started by
+    :meth:`Part3Harness.start` can run on this Worker. When ``activities`` is
+    omitted the deterministic fake Activities from ``harness`` are used.
+    """
+    resolved_workflows = (
+        list(workflows)
+        if workflows is not None
+        else [AgentJobWorkflow, SchedulerWorkflow]
+    )
+    if SchedulerWorkflow not in resolved_workflows:
+        resolved_workflows.append(SchedulerWorkflow)
+    resolved_activities = (
+        list(activities)
+        if activities is not None
+        else build_fake_activities(harness)
+    )
+    settings = part3_worker_concurrency(
+        total_limit,
+        max_concurrent_activities=max_concurrent_activities,
+        max_concurrent_workflow_tasks=max_concurrent_workflow_tasks,
+    )
+    return Worker(
+        client,
+        task_queue=task_queue,
+        workflows=resolved_workflows,
+        activities=resolved_activities,
+        max_concurrent_activities=settings.max_concurrent_activities,
+        max_concurrent_workflow_tasks=settings.max_concurrent_workflow_tasks,
+        **kwargs,
+    )
 

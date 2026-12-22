@@ -996,9 +996,13 @@ async def test_scheduler_continue_as_new_preserves_full_state(temporal_env):
                 return description
             return None
 
-        await fault_harness.wait_until(
+        description = await fault_harness.wait_until(
             continued, timeout=30, description="scheduler Continue-As-New"
         )
+        # Continue-As-New keeps the Workflow ID (only the run ID changes), so
+        # external handles and the get_scheduler_state query keep working.
+        assert description.id == sid
+        assert description.run_id != initial_run_id
         view = await fault_harness.wait_until(
             lambda: _view_where(
                 client,

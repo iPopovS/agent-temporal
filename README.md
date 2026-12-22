@@ -868,8 +868,60 @@ Nothing uses the repository's `reports/` or `data/` as scratch space.
   property, priority being carried but not interpreted, the round-robin pointer
   surviving Continue-As-New, policy selection/mismatch (scheduler and CLI),
   queue limit/dedup/release under both policies, and an end-to-end
-  `AgentJobWorkflow` stream under both policies. Existing Part 1/2 tests run
-  with a scheduler on their task queue.
+  `AgentJobWorkflow` stream under both policies. `tests/temporal/test_part3_stage4.py`
+  adds the Stage 4 repeatable suite using the `Part3Harness` in
+  `tests/temporal/fault_harness.py` (scheduler query sampling, scheduler
+  slot-event recording and executing-Activity overlap): total/per-user limits
+  with executing Activities measured separately, admission deferral/rejection,
+  step-boundary scheduling and the short-job waiting limitation, scheduler
+  metrics/query and the permit-vs-Activity distinction, scheduler replay and
+  duplicate request/release after a Worker restart, terminated-Workflow permit
+  lease safety, submission atomicity after a simulated crash before/after
+  `start_workflow`, `admission_state` transitions via query and CLI `status`,
+  release on Activity failure, the single-scheduler invariant, late-request
+  high-water retention, fair-vs-FIFO harness order/waiting times, approval-wait
+  slot release/re-acquire, low-priority equal treatment and the Worker safety
+  net. Existing Part 1/2 tests run with a scheduler on their task queue.
+
+### Part 3 automated tests and load experiment
+
+The Part 3 automated suite uses the ephemeral `WorkflowEnvironment` (started
+and shut down by the tests), deterministic fake Activities and the
+`Part3Harness`; no paid model, API key or OpenViking corpus is required. Every
+test isolates `REPORTS_DIR`, `PUBLICATIONS_DB` and `PUBLICATIONS_DIR` under
+pytest `tmp_path` (`storage_env`); nothing uses the repository's `reports/` or
+`data/` as scratch space. Fault injection is test-scoped (`FaultPlan` passed
+explicitly to a test Worker) and disabled by default; no environment variable
+enables it.
+
+```bash
+# Part 3 automated suite (ephemeral WorkflowEnvironment, no model/API key)
+uv run --locked pytest tests/temporal/test_part3_concurrency.py -q
+uv run --locked pytest tests/temporal/test_part3_fair_scheduling.py -q
+uv run --locked pytest tests/temporal/test_part3_stage4.py -q
+# all Temporal failure/recovery + Part 2 + Part 3 tests
+uv run --locked pytest tests/temporal -q
+# full suite (the non-temporal integration tests use TEMPORAL_ADDRESS/localhost:7233)
+uv run --locked pytest -q
+```
+
+The Part 3 load experiment (Stage 5; the experiment script is added in that
+stage) uses the same scheduler, deterministic simulated Activities and isolated
+temporary storage against the running Temporal Server:
+
+```bash
+uv run --locked python tests/temporal/part3_experiment.py \
+  --output-dir docs/measurements
+```
+
+Temporal native Fairness is **not** used in Part 3 (the scheduler's
+`fair`/`fifo` policies are the scheduling mechanism), so the server does not
+need `--dynamic-config-value matching.enableFairness=true` and the tests do not
+start `WorkflowEnvironment` with `dev_server_extra_args`. If Fairness were
+used, the server would need `--dynamic-config-value
+matching.enableFairness=true` and the test environment would need
+`WorkflowEnvironment.start_local(dev_server_extra_args=["--dynamic-config-value", "matching.enableFairness=true"])`,
+plus a negative control with Fairness disabled.
 
 ### Part 2 experiments and measurements
 
