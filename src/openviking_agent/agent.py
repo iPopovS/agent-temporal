@@ -95,6 +95,25 @@ def _should_finalize(messages: Sequence[AnyMessage]) -> bool:
     return len(calls) >= 2 and calls[-1] in calls[:-1]
 
 
+# Per-call output-token ceiling, used unless LLM_MAX_OUTPUT_TOKENS overrides it.
+MAX_OUTPUT_TOKENS = 2048
+
+
+def _max_output_tokens() -> int:
+    raw = os.getenv("LLM_MAX_OUTPUT_TOKENS")
+    if not raw:
+        return MAX_OUTPUT_TOKENS
+    try:
+        value = int(raw)
+    except ValueError as exc:
+        raise RuntimeError(
+            f"LLM_MAX_OUTPUT_TOKENS must be an integer, got {raw!r}."
+        ) from exc
+    if value <= 0:
+        raise RuntimeError("LLM_MAX_OUTPUT_TOKENS must be positive.")
+    return value
+
+
 def make_model() -> ChatOpenAI:
     """Build the chat model from ``LLM_URL``, ``LLM_API_KEY`` and ``MODEL``."""
     settings = {
@@ -113,6 +132,9 @@ def make_model() -> ChatOpenAI:
         base_url=settings["LLM_URL"],
         api_key=settings["LLM_API_KEY"],
         temperature=0,
+        # Bounds the tokens one completion may produce (sent to the provider as
+        # max_completion_tokens); override with LLM_MAX_OUTPUT_TOKENS.
+        max_tokens=_max_output_tokens(),
         # The router forwards to OpenRouter, where "none" disables thinking.
         extra_body={"reasoning_effort": "none"},
     )
@@ -159,6 +181,7 @@ def build_agent(
 
 
 __all__ = [
+    "MAX_OUTPUT_TOKENS",
     "SYSTEM_PROMPT",
     "AgentState",
     "build_agent",

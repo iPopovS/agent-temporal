@@ -1,0 +1,8 @@
+{
+  "publication_id": "pub-8990c3948562a7b0",
+  "idempotency_key": "job-f77367aa18699d101955a1e6cd6ed245:publish:final",
+  "job_id": "job-f77367aa18699d101955a1e6cd6ed245",
+  "tenant_id": "tenant-real-llm",
+  "report_uri": "file:///C:/agent-temporal/reports/part1-real-llm/tenant-real-llm/job-f77367aa18699d101955a1e6cd6ed245/final.md",
+  "created_at": "2026-12-21T18:00:48.925410+00:00"
+}
