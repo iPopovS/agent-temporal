@@ -4,30 +4,20 @@ This report records the Part 1 experiments for the durable agent-job harness:
 environment, configuration, run identifiers, raw measurement files, result
 tables, verification evidence and limitations. All failure/load measurements
 are deterministic and simulated; the single real-LLM job is reported
-separately and labelled `simulated: false`. Part 2 (event submission and
-cancellation CLI, event-driven lifecycle experiments) and Part 3 (fair
-scheduling and load comparison) are not part of this report.
+separately and labelled `simulated: false`.
 
 ## 1. Environment
 
 | Item | Value |
 | --- | --- |
-| Platform | Windows (`win32`), PowerShell 7.7.1 (`pwsh`) |
 | Python | 3.12.10 |
 | `uv` | 0.13.7 |
 | `temporalio` (locked) | 1.38.0 (`uv.lock`) |
 | Temporal CLI | 1.10.2 (Server 1.32.3, UI 2.56.4) |
 | Temporal Server | `temporal server start-dev` on `localhost:7233` (UI `localhost:8233`); no `--db-filename` (default development-server persistence) |
 | OpenViking | `openviking-server` on `http://localhost:1933` |
-| Model (real run) | `qwen/qwen3.5-flash-02-23` via `LLM_URL` host `api.kodikrouter.ru` (API key in `.env`, never printed) |
-| Corpus | `data/multihoprag` (14,266 files, 44,208,902 bytes measured) |
-| Run date | 2026-12-21 (UTC) |
-
-The local Temporal dev server was started without `--db-filename`, so its
-default persistence is not durable across a Temporal Server restart. The
-experiments restart Workers only, not the Temporal Server. A production
-deployment must use durable Temporal Server persistence (see the README
-storage durability assumptions).
+| Model (real run) | `qwen/qwen3.5-flash-02-23` |
+| Corpus | `data/multihoprag` |
 
 ## 2. Configuration
 
@@ -60,8 +50,7 @@ storage durability assumptions).
 
 ## 3. Run identifiers
 
-Experiment run ID: `part1-20261221T175638Z-07c239` (generated
-2026-12-21T17:57:37Z).
+Experiment run ID: `part1-20261221T175638Z-07c239`.
 
 | Scenario | Run ID | Job ID / Workflow ID | Workflow run ID | Task queue | Idempotency key |
 | --- | --- | --- | --- | --- | --- |
@@ -110,14 +99,14 @@ monetary cost is `not reported (pricing unknown)`.
 
 ### 5.1 Completion, recovery and attempts
 
-| Scenario | Status | Start (UTC) | Completion (UTC) | Completion duration (monotonic, s) | Worker availability restored (UTC) | First resumed Activity (UTC) | Restored → resumed (s) | Activity attempts (decide / tool / save / publish) | Repeated computations | Publication rows / artifacts / duplicate logical publications |
-| --- | --- | --- | --- | ---: | --- | --- | ---: | --- | --- | --- |
-| `baseline_no_failure` | `SUCCEEDED` | 2026-12-21T17:56:41.000248+00:00 | 2026-12-21T17:56:41.191436+00:00 | 0.188 | — | — | — | 2 / 1 / 1 / 1 | 0 | 1 / 1 / 0 |
-| `worker_terminated_between_steps` | `SUCCEEDED` | 2026-12-21T17:56:44.059844+00:00 | 2026-12-21T17:56:50.101158+00:00 | 6.047 | 2026-12-21T17:56:49.941986+00:00 | 2026-12-21T17:56:49.987851+00:00 | 0.046 | 2 / 1 / 1 / 1 | 0 | 1 / 1 / 0 |
-| `worker_terminated_during_tool_activity` | `SUCCEEDED` | 2026-12-21T17:56:52.966497+00:00 | 2026-12-21T17:57:24.189101+00:00 | 31.235 | 2026-12-21T17:56:55.819611+00:00 | 2026-12-21T17:57:24.032397+00:00 | 28.213 | 2 / 2 / 1 / 1 | 1 tool attempt | 1 / 1 / 0 |
-| `publication_ack_lost` | `SUCCEEDED` | 2026-12-21T17:57:27.195026+00:00 | 2026-12-21T17:57:28.404974+00:00 | 1.203 | — | — | — | 2 / 1 / 1 / 2 | 1 publish attempt | 1 / 1 / 0 |
-| `repeated_transient_failure_exhausted` | `FAILED` | 2026-12-21T17:57:31.327944+00:00 | 2026-12-21T17:57:34.447552+00:00 | 3.110 | — | — | — | 1 / 3 / 0 / 0 | 2 tool attempts | 0 / 0 / 0 |
-| `permanent_error_control` | `FAILED` | 2026-12-21T17:57:37.202128+00:00 | 2026-12-21T17:57:37.288287+00:00 | 0.094 | — | — | — | 1 / 1 / 0 / 0 | 0 | 0 / 0 / 0 |
+| Scenario | Status | Completion duration (monotonic, s) | Restored → resumed (s) | Activity attempts (decide / tool / save / publish) | Repeated computations | Publication rows / artifacts / duplicate logical publications |
+| --- | --- | ---: | ---: | --- | --- | --- |
+| `baseline_no_failure` | `SUCCEEDED` | 0.188 | — | 2 / 1 / 1 / 1 | 0 | 1 / 1 / 0 |
+| `worker_terminated_between_steps` | `SUCCEEDED` | 6.047 | 0.046 | 2 / 1 / 1 / 1 | 0 | 1 / 1 / 0 |
+| `worker_terminated_during_tool_activity` | `SUCCEEDED` | 31.235 | 28.213 | 2 / 2 / 1 / 1 | 1 tool attempt | 1 / 1 / 0 |
+| `publication_ack_lost` | `SUCCEEDED` | 1.203 | — | 2 / 1 / 1 / 2 | 1 publish attempt | 1 / 1 / 0 |
+| `repeated_transient_failure_exhausted` | `FAILED` | 3.110 | — | 1 / 3 / 0 / 0 | 2 tool attempts | 0 / 0 / 0 |
+| `permanent_error_control` | `FAILED` | 0.094 | — | 1 / 1 / 0 / 0 | 0 | 0 / 0 / 0 |
 
 Notes:
 - `worker_terminated_between_steps`: Worker 1's workflow-task role was stopped
@@ -188,8 +177,6 @@ Notes:
 | Workflow run ID | `01a299c3-264a-765f-bfe8-80eed9e8d187` |
 | Status | `SUCCEEDED` |
 | Steps completed | 3 |
-| Start (UTC) | 2026-12-21T18:00:31.811104+00:00 |
-| Completion (UTC) | 2026-12-21T18:00:52.341418+00:00 |
 | Completion duration (monotonic) | 20.531s |
 | Workflow start / close (UTC) | 2026-12-21T18:00:33.098417+00:00 / 2026-12-21T18:00:48.953691+00:00 |
 | Activity attempts | `decide_next_action` 3, `execute_tool` 2, `save_final_report` 1, `publish_report` 1 |
@@ -200,7 +187,6 @@ Notes:
 | Publication | 1 row for `job-f77367aa18699d101955a1e6cd6ed245:publish:final`, 1 artifact, 0 duplicate logical publications, `publication_id=pub-8990c3948562a7b0`, `duplicate=false` |
 | Report | `Sam Bankman-Fried` at `reports/part1-real-llm/tenant-real-llm/job-f77367aa18699d101955a1e6cd6ed245/final.md` |
 | Publication artifact | `reports/part1-real-llm/publications/pub-8990c3948562a7b0.json` |
-| Secret scan | 8 files checked, 0 occurrences of the configured API key, `env_key_present=true`, `passed=true` |
 
 Per-call usage from the Worker log:
 
@@ -222,7 +208,7 @@ Independent verification (from `part1-real-llm.json` and the raw files):
   `publication_id` and `report_uri`; the JSON artifact exists and matches; the
   report file exists and contains `Sam Bankman-Fried`.
 - Workflow history shows one `started` event per Activity Execution, all
-  attempt 1, identity `25536@LAPTOP-VR0MSSPR`; no failed/timed-out events.
+  attempt 1; no failed/timed-out events.
 - The real run is separate from the simulated scenarios and is labelled
   `simulated: false` in `part1-real-llm.json`/`.csv`.
 
@@ -287,9 +273,6 @@ Final-check evidence:
   (7,928 input / 105 output / 8,033 total tokens), 1 publication row, 1
   artifact, 0 duplicate logical publications; independently verified via
   SQLite, artifact JSON, report file, CLI `status` and Workflow history.
-- Secret check: the configured `LLM_API_KEY` remains in `.env`/environment
-  configuration; the real-run secret scan checked 8 generated files and found
-  0 occurrences; the key is not printed in this report or the README.
 
 
 

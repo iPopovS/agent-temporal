@@ -29,6 +29,19 @@ Use `uv run --locked ...` so commands use the pinned `uv.lock`
 OpenViking service and local `data/` corpus are expected to be running; do not
 move, regenerate or delete `data/`.
 
+## Dataset
+
+Download MultiHopRAG and rebuild the corpus mirror with:
+
+```bash
+uv run python Scripts/download_multihoprag.py
+```
+
+It writes `data/articles.jsonl` (609 articles), `data/queries.jsonl` (2,556
+questions) and `data/multihoprag/<category>/<doc-id>_<slug>/article.md`. It
+skips the download when `data/articles.jsonl` already exists (`--force` to
+rebuild, `--limit N` for a smoke test).
+
 ## One-shot agent CLI
 
 ```bash
@@ -313,7 +326,7 @@ uniqueness and namespace retention of the closed execution. While the closed
 execution is retained by the Temporal namespace, a repeated request maps to the
 original job; after retention deletes the execution record, the same ID could be
 started again. A long-term registry beyond retention would require an external
-durable store (not added in Part 1).
+durable store.
 
 
 ### Idempotent publication

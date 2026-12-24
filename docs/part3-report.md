@@ -3,10 +3,9 @@
 This report records the Part 3 load experiment for backpressure and fair
 scheduling: environment, configuration, run identifiers, raw measurement files,
 result tables, trade-offs, limitations, the assignment's report answers and
-reproduction commands. All measurements are deterministic and simulated
-(deterministic fake LLM/tool Activities; no real model, API key or OpenViking
-corpus is used). Token usage is `not applicable (simulated)` and monetary cost
-is `not reported (pricing unknown)`. Temporal native Fairness is **not used**:
+reproduction commands. All measurements are deterministic and simulated. Token
+usage is `not applicable (simulated)` and monetary cost
+is `not reported (pricing unknown)`. Temporal native Fairness is not used:
 the scheduler's `fair`/`fifo` policies are the scheduling mechanism, so no
 `matching.enableFairness=true` server flag is required and no negative control
 is applicable.
@@ -15,7 +14,6 @@ is applicable.
 
 | Item | Value |
 | --- | --- |
-| Platform | Windows (`win32`), PowerShell 7.7.1 (`pwsh`) |
 | Python | 3.12.10 |
 | `uv` | 0.13.7 |
 | `temporalio` (locked) | 1.38.0 (`uv.lock`) |
@@ -23,8 +21,6 @@ is applicable.
 | Temporal Server | already-running dev server on `localhost:7233` (UI `localhost:8233`); the experiment does not start another server |
 | OpenViking | not used (simulated Activities) |
 | Model / API key | not used (simulated Activities); secrets remain in `.env`/environment and are never printed |
-| Run date | 2026-12-22 (UTC) |
-| Temporal Fairness | not used; no `matching.enableFairness=true` flag; no negative control applicable |
 
 ## 2. Configuration and settings
 
@@ -71,8 +67,7 @@ durations use `time.monotonic()`; cross-process correlation uses UTC timestamps
 
 ## 3. Run identifiers
 
-Experiment run ID: `part3-20261222T165814Z-919854` (started
-2026-12-22T16:58:14Z, finished 2026-12-22T17:13:24Z; 3 seeds × 2 policies = 6
+Experiment run ID: `part3-20261222T165814Z-919854` (3 seeds × 2 policies = 6
 runs).
 
 | Policy | Seed | Run ID | Task queue | Scheduler ID |
@@ -179,10 +174,9 @@ only). Pooled across the 3 runs per policy.
 
 Notes:
 - The heavy tenant (`tenant-heavy`, 40% of jobs) has the highest waiting times
-  in both policies (permit p50 32–41s, p95 54–56s), because its backlog is the
+  in both policies, because its backlog is the
   largest and `PER_USER_LIMIT=2` caps it at 2 of the 8 slots.
-- The light tenants have lower waiting times (permit p50 3.8–16.4s, p95
-  15.8–24.4s under fair; p50 4.8–11.8s, p95 17.2–24.5s under FIFO). The fair
+- The light tenants have lower waiting times. The fair
   policy reduces the light-tenant p95 for `tenant-a` long (15.8s vs 17.2s),
   `tenant-c` long (18.5s vs 22.9s) and `tenant-c` short (20.1s vs 22.9s), while
   `tenant-b` long is higher under fair (23.2s vs 18.5s) and `tenant-b` short is
@@ -405,14 +399,6 @@ Notes:
   publications (SQLite primary key) and 0 duplicate commits (`duplicate=True`).
 - Per-job timestamps, durations, statuses, attempts and publication counts are
   in `part3-jobs.csv` and `raw/<run_id>/run.json`.
-
-### 5.10 Token usage and monetary cost
-
-Token usage: `not applicable (simulated)`. Monetary cost: `not reported
-(pricing unknown)`. No real model was used; no token usage or cost is
-estimated.
-
-
 
 ## 6. Trade-offs
 

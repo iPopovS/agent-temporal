@@ -3,17 +3,13 @@
 This report records the Part 2 experiments for the event-driven job lifecycle:
 environment, configuration, run identifiers, raw measurement files, result
 tables, limitations and reproduction commands. All measurements are
-deterministic and simulated (deterministic fake LLM/tool Activities; no real
-model, API key or OpenViking corpus is used). Token usage is
-`not applicable (simulated)` and monetary cost is `not reported (pricing
-unknown)`. Part 3 (fair scheduling, concurrency/admission limits and the
-load/FIFO comparison) is not part of this report and remains pending.
+deterministic and simulated. Token usage is `not applicable (simulated)` 
+and monetary cost is `not reported (pricing unknown)`.
 
 ## 1. Environment
 
 | Item | Value |
 | --- | --- |
-| Platform | Windows (`win32`), PowerShell 7.7.1 (`pwsh`) |
 | Python | 3.12.10 |
 | `uv` | 0.13.7 |
 | `temporalio` (locked) | 1.38.0 (`uv.lock`) |
@@ -21,13 +17,9 @@ load/FIFO comparison) is not part of this report and remains pending.
 | Temporal Server | already-running dev server on `localhost:7233` (UI `localhost:8233`); the experiment does not start another server |
 | OpenViking | not used (simulated Activities) |
 | Model / API key | not used (simulated Activities); secrets remain in `.env`/environment and are never printed |
-| Run date | 2026-12-22 (UTC) |
 
 The experiment connects to the already-running Temporal Server and restarts
-Workers only (scenario 6), not the Temporal Server. The local dev server's
-default persistence is not durable across a Temporal Server restart; a
-production deployment must use durable Temporal Server persistence (see the
-README storage durability assumptions).
+Workers only (scenario 6), not the Temporal Server.
 
 ## 2. Configuration
 
@@ -306,9 +298,6 @@ Notes:
   run. LLM/tool Activities may execute more than once if their completion is
   uncertain; exactly-once Activity execution is not claimed. Terminal states
   are immutable: no terminal-state change was observed in any run.
-- **Scope.** Part 3 (fair scheduling, concurrency/admission limits and the
-  load/FIFO comparison) is not implemented or measured here and remains
-  pending.
 
 ## 7. Reproduction commands and final checks
 
@@ -335,16 +324,3 @@ uv run --locked pytest tests/temporal/test_waiting_state_recovery.py -q
 uv run --locked pytest -q
 uv run --locked ruff check src tests
 ```
-
-Final-check evidence (recorded after the experiment):
-- Part 2 experiment: exit code 0; all 11 scenarios × 5 repetitions matched the
-  expected terminal outcomes and assertions.
-- Full test suite: `uv run --locked pytest -q` → `211 passed in 148.48s`
-  (includes the Part 1 failure/recovery tests and the Part 2 lifecycle/CLI/
-  waiting-state tests).
-- Lint: `uv run --locked ruff check src tests` → `All checks passed!`.
-- Secret check: the configured `LLM_API_KEY` remains in `.env`/environment
-  configuration; the simulated experiment makes no model call. A scan of 164
-  generated files (this report, the README, `part2-runs.json`/`.csv` and the
-  per-run raw files) found 0 occurrences of the configured key value.
-

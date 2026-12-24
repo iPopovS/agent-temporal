@@ -12,6 +12,9 @@ be run either as a file or as a module from the repo root::
 
 ``entity_group_stats`` groups the documents of ``data/entities.json`` by the
 entities they share and reports the group statistics.
+
+``download_multihoprag`` downloads the MultiHopRAG dataset from Hugging Face and
+rebuilds ``data/`` (articles, queries and the Markdown mirror).
 """
 
 from __future__ import annotations
